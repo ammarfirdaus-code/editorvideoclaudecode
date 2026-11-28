@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Ammarcreava — Tema D Studio 3D</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+  /* 16:9 landscape, music-only, beat = 0.75s (80 BPM). Gaya diadaptasi dari rujukan "studio 3D" */
+  :root { --cream:#F6F1FF; --lilac:#E9E0FF; --lav:#C4B5FD; --violet:#7C3AED; --deep:#4C1D95; --pink:#EC4899; --lime:#D7F75B; --ink:#1E1636; --mute:#7B7296; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:1920px; height:1080px; overflow:hidden; background:var(--cream); }
+  body { font-family:'DM Sans', sans-serif; color:var(--ink); -webkit-font-smoothing:antialiased; }
+  .stage { position:absolute; inset:0; overflow:hidden; background:var(--cream); }
+  .scene { position:absolute; inset:0; visibility:hidden; overflow:hidden; }
+  .abs { position:absolute; }
+  .g { font-family:'Bricolage Grotesque', sans-serif; font-weight:800; letter-spacing:-0.035em; line-height:.95; }
+  .p3 { perspective:1600px; }
+  .p3d { transform-style:preserve-3d; }
+
+  /* shared props */
+  .cover { position:absolute; background-size:cover; background-position:center; border-radius:10px;
+    box-shadow: 4px 4px 0 #e8e2f5, 8px 8px 0 #d9d0ee, 26px 34px 50px rgba(76,29,149,.28); }
+  .pill { position:absolute; display:flex; align-items:center; gap:18px; border-radius:22px; background:#fff; padding:22px 30px;
+    box-shadow: 0 10px 0 #E4DAFB, 0 30px 60px rgba(76,29,149,.25); white-space:nowrap; }
+  .pill.v { background:var(--violet); color:#fff; box-shadow: 0 10px 0 var(--deep), 0 30px 60px rgba(124,58,237,.4); }
+  .pill .t { font-family:'Bricolage Grotesque'; font-weight:800; font-size:44px; letter-spacing:-.02em; }
+  .pill .s { font-size:26px; opacity:.7; font-weight:500; }
+  .ico { width:58px; height:58px; border-radius:50%; background:linear-gradient(135deg,#A78BFA,#7C3AED); display:grid; place-items:center; color:#fff; font-weight:800; font-size:30px; flex:none; }
+  .pill.v .ico { background:#fff; color:var(--violet); }
+  .note { position:absolute; width:230px; height:210px; padding:22px; font-family:'DM Sans'; font-style:italic; font-weight:500; font-size:30px; line-height:1.15;
+    box-shadow: 0 18px 30px rgba(76,29,149,.22); border-radius:4px; }
+  .n-y { background:#FFF27A; color:#5b4a00; } .n-p { background:#FFC4E4; color:#7a1648; } .n-l { background:#DCD0FF; color:#3b1d80; } .n-v { background:#8B5CF6; color:#fff; }
+  .ball { position:absolute; border-radius:50%; background: radial-gradient(circle at 32% 28%, #fff 0 6%, #C4B5FD 14%, #7C3AED 55%, #3B0F86 100%); box-shadow: 0 30px 40px rgba(76,29,149,.3); }
+  .ball.pk { background: radial-gradient(circle at 32% 28%, #fff 0 6%, #FBCFE8 14%, #EC4899 55%, #831843 100%); }
+  .cursor { position:absolute; width:120px; height:156px; filter: drop-shadow(14px 26px 18px rgba(59,15,134,.35)); }
+  .line { height:16px; border-radius:8px; background:#E6DFF5; margin:16px 0; }
+
+  /* overlays */
+  #halftone { position:absolute; inset:0; pointer-events:none; z-index:60;
+    background-image: radial-gradient(rgba(124,58,237,.22) 1.6px, transparent 2px); background-size:14px 14px;
+    -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, #000 100%); }
+  #vig { position:absolute; inset:0; pointer-events:none; z-index:61; background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(76,29,149,.22) 100%); }
+  #parts { position:absolute; inset:0; pointer-events:none; z-index:59; }
+  #parts i { position:absolute; border-radius:50%; background:#fff; box-shadow:0 0 8px rgba(255,255,255,.9); }
+  #flash { position:absolute; inset:0; background:#fff; opacity:0; z-index:70; pointer-events:none; }
+  #foot { position:absolute; left:0; right:0; bottom:36px; text-align:center; font-size:20px; color:rgba(30,22,54,.45); z-index:62; letter-spacing:.02em; }
+
+  /* room */
+  .wall { position:absolute; inset:0; background: linear-gradient(180deg,#EEE6FF 0%, #F7F2FF 60%, #EDE4FF 100%); }
+  .window { position:absolute; background:#fff; filter:blur(18px); opacity:.95; }
+  .frame { position:absolute; border:14px solid #fff; box-shadow: inset 0 0 0 2px #E2D8FA; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C4B5FD"/><stop offset=".45" stop-color="#8B5CF6"/><stop offset="1" stop-color="#6D28D9"/></linearGradient>
+    <linearGradient id="hl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E9FF8A"/><stop offset="1" stop-color="#B9E02E"/></linearGradient>
+    <symbol id="cur" viewBox="0 0 120 156">
+      <path d="M14 10 L14 118 L42 92 L62 140 L82 131 L62 85 L102 85 Z" fill="#3B0F86" transform="translate(8,10)" stroke="#3B0F86" stroke-width="10" stroke-linejoin="round"/>
+      <path d="M14 10 L14 118 L42 92 L62 140 L82 131 L62 85 L102 85 Z" fill="url(#cg)" stroke="url(#cg)" stroke-width="10" stroke-linejoin="round"/>
+      <path d="M22 26 L22 60" stroke="#fff" stroke-opacity=".7" stroke-width="7" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="cup" viewBox="0 0 200 260">
+      <g stroke-linecap="round" stroke-width="12"><line x1="70" y1="120" x2="40" y2="10" stroke="#EC4899"/><line x1="95" y1="120" x2="100" y2="0" stroke="#F59E0B"/><line x1="120" y1="120" x2="150" y2="14" stroke="#7C3AED"/><line x1="140" y1="120" x2="185" y2="40" stroke="#22C55E"/><line x1="82" y1="120" x2="70" y2="22" stroke="#F43F5E"/></g>
+      <path d="M40 110 L160 110 L148 250 L52 250 Z" fill="#E9DFFF"/><path d="M40 110 L160 110 L156 140 L44 140 Z" fill="#fff" opacity=".6"/>
+      <ellipse cx="100" cy="110" rx="60" ry="12" fill="#C9B8F5"/>
+    </symbol>
+    <symbol id="spark" viewBox="0 0 40 40"><path d="M20 0 C22 14 26 18 40 20 C26 22 22 26 20 40 C18 26 14 22 0 20 C14 18 18 14 20 0 Z"/></symbol>
+  </defs>
+</svg>
+
+<div class="stage" id="stage">
+<div id="world" style="position:absolute; inset:0">
+
+  <!-- S1 + S2: meja dari atas, kamera melayang -->
+  <div class="scene p3" id="s1">
+    <div class="abs p3d" id="desk" style="left:-340px; top:-560px; width:2600px; height:2200px; background:
+      radial-gradient(ellipse at 50% 40%, #FBF8FF 0%, #EFE7FF 70%); transform-origin:50% 50%;">
+      <div class="abs" style="left:640px; top:700px; width:1180px; height:760px; background:rgba(124,58,237,.08); border-radius:30px; transform:rotate(-8deg)"></div>
+      <!-- open ebook -->
+      <div class="abs" id="d-book" style="left:930px; top:860px; width:680px; height:470px; transform:rotate(-6deg)">
+        <div class="cover" style="left:0; top:0; width:330px; height:470px; background-image:url(../assets/panduan-claude-pemula.jpg)"></div>
+        <div class="abs" style="left:340px; top:0; width:330px; height:470px; background:#fff; border-radius:10px; padding:40px 34px; box-shadow:26px 34px 50px rgba(76,29,149,.22)">
+          <div style="font-family:'Space Mono'; font-size:16px; color:var(--violet); font-weight:700">BAB 03 · PROMPT</div>
+          <div class="g" style="font-size:38px; margin:14px 0 20px">Tampal &amp;<br>terus guna</div>
+          <div class="line" style="width:90%"></div><div class="line" style="width:70%"></div>
+          <div style="background:#1E1636; border-radius:10px; height:120px; margin-top:22px; padding:16px; font-family:'Space Mono'; font-size:15px; color:#C4B5FD; line-height:1.5">› Tulis kapsyen jualan<br>&nbsp;&nbsp;untuk produk saya…</div>
+        </div>
+      </div>
+      <div class="cover" style="left:1640px; top:640px; width:260px; height:372px; background-image:url(../assets/combo-siri-ai-bm.jpg); transform:rotate(12deg)"></div>
+      <div class="cover" style="left:640px; top:1240px; width:230px; height:330px; background-image:url(../assets/ai-jadi-duit.jpg); transform:rotate(-18deg)"></div>
+      <svg class="abs" style="left:700px; top:620px; width:220px; height:286px; transform:rotate(-30deg)"><use href="#cup"/></svg>
+      <div class="note n-y" style="left:1700px; top:1150px; transform:rotate(8deg)">28 ebook,<br>langkah demi langkah</div>
+      <div class="note n-p" style="left:560px; top:960px; width:170px; height:160px; transform:rotate(-12deg)"></div>
+      <div class="abs" style="left:1520px; top:1420px; width:70px; height:60px; background:#F472B6; clip-path:polygon(50% 0,100% 100%,0 100%); transform:rotate(20deg)"></div>
+      <!-- floating cards (lifted in Z) -->
+      <div class="pill v p3d" id="d-chip1" style="left:760px; top:880px; padding:16px 22px"><div class="ico" style="width:44px;height:44px;font-size:22px">✦</div><div><div class="t" style="font-size:30px">Untuk pemula</div><div class="s" style="font-size:18px">Mula dari kosong</div></div></div>
+      <div class="pill p3d" id="d-chip2" style="left:1240px; top:1110px; padding:16px 22px"><div class="ico" style="width:44px;height:44px;font-size:22px">⧉</div><div><div class="t" style="font-size:30px">Salin prompt</div><div class="s" style="font-size:18px">Terus tampal ke AI</div></div></div>
+      <div class="pill v p3d" id="d-chip3" style="left:1500px; top:820px; padding:16px 22px"><div class="ico" style="width:44px;height:44px;font-size:22px">BM</div><div><div class="t" style="font-size:30px">Bahasa Melayu</div></div></div>
+      <svg class="cursor p3d" id="d-cur" style="left:1300px; top:1000px"><use href="#cur"/></svg>
+    </div>
+    <!-- S2 close-up card (screen space) -->
+    <div class="abs" id="s2wrap" style="inset:0; opacity:0">
+      <div class="pill" id="s2card" style="left:640px; top:380px; padding:40px 56px; border-radius:34px; transform:rotate(-7deg)">
+        <div><div class="g" style="font-size:96px">Belajar Prompt</div><div style="font-size:42px; color:var(--mute); font-weight:500; margin-top:10px">Salin &amp; tampal, tanpa coding</div></div>
+        <div class="ico" style="width:90px;height:90px;font-size:44px">✦</div>
+      </div>
+      <svg class="cursor" id="s2cur" style="left:1130px; top:560px; width:300px; height:390px"><use href="#cur"/></svg>
+    </div>
+  </div>
+
+  <!-- S3: bilik + butang Belajar -->
+  <div class="scene" id="s3">
+    <div class="abs" id="room" style="inset:0; transform-origin:50% 58%">
+      <div class="wall"></div>
+      <div class="frame" style="left:560px; top:60px; width:820px; height:520px"></div>
+      <div class="window" style="left:590px; top:90px; width:760px; height:460px"></div>
+      <div class="abs" style="left:1500px; top:120px; display:grid; grid-template-columns:repeat(4,38px); gap:10px">
+        <i style="height:38px;background:#C4B5FD"></i><i style="background:#F9A8D4"></i><i style="background:#FDE68A"></i><i style="background:#A78BFA"></i>
+        <i style="height:38px;background:#FBCFE8"></i><i style="background:#8B5CF6"></i><i style="background:#DDD6FE"></i><i style="background:#F472B6"></i>
+      </div>
+      <!-- desk -->
+      <div class="abs" style="left:300px; top:640px; width:1240px; height:40px; background:#fff; border-radius:8px; box-shadow:0 30px 60px rgba(76,29,149,.18)"></div>
+      <div class="abs" style="left:360px; top:680px; width:14px; height:400px; background:#E6DDFB"></div>
+      <div class="abs" style="left:1460px; top:680px; width:14px; height:400px; background:#E6DDFB"></div>
+      <div class="abs" style="left:690px; top:380px; width:360px; height:250px; background:#fff; border-radius:14px; border:10px solid #2A2045; display:grid; place-items:center; box-shadow:0 20px 40px rgba(76,29,149,.2)">
+        <img src="../assets/logo-af.png" style="width:150px; height:150px; border-radius:50%">
+      </div>
+      <div class="abs" style="left:850px; top:630px; width:40px; height:14px; background:#2A2045"></div>
+      <div class="cover" style="left:1110px; top:440px; width:140px; height:200px; background-image:url(../assets/claude-untuk-pemasaran.jpg); transform:rotate(-6deg)"></div>
+      <svg class="abs" style="left:430px; top:470px; width:130px; height:170px"><use href="#cup"/></svg>
+      <!-- chair -->
+      <div class="abs" style="left:1500px; top:560px; width:260px; height:300px; border-radius:40px; background:radial-gradient(#fff 3px, transparent 3.5px) 0 0/30px 30px, #8B5CF6; transform:rotate(4deg); box-shadow:0 30px 50px rgba(76,29,149,.25)"></div>
+      <div class="abs" style="left:1460px; top:840px; width:320px; height:44px; border-radius:22px; background:#7C3AED"></div>
+      <svg class="cursor" id="s3cur0" style="left:820px; top:700px"><use href="#cur"/></svg>
+    </div>
+    <div class="abs" id="s3info" style="left:110px; top:300px; font-size:28px; line-height:1.5; color:rgba(30,22,54,.6)">
+      <b style="color:var(--ink)">Ammarcreava.my</b><br>Ebook AI dalam Bahasa Melayu<br><br>28 ebook · dari RM15<br>Telefon + komputer
+    </div>
+    <!-- big button -->
+    <div class="abs" id="btnwrap" style="left:560px; top:400px; width:800px; height:260px">
+      <div class="abs" id="btn-base" style="left:0; top:26px; width:800px; height:230px; border-radius:120px; background:#C9B6F7"></div>
+      <div class="abs g" id="btn" style="left:0; top:0; width:800px; height:230px; border-radius:120px; background:linear-gradient(180deg,#FFFFFF,#EDE5FF); display:grid; place-items:center; font-size:150px; color:var(--violet);
+        text-shadow: 0 2px 0 #6D28D9, 0 4px 0 #5B21B6, 0 6px 0 #4C1D95, 0 14px 20px rgba(76,29,149,.3)">Belajar</div>
+      <div class="abs" id="btn-ring" style="left:-20px; top:-20px; width:840px; height:270px; border-radius:140px; border:8px solid var(--violet); opacity:0"></div>
+      <svg class="cursor" id="s3cur" style="left:640px; top:150px; width:200px; height:260px"><use href="#cur"/></svg>
+    </div>
+  </div>
+
+  <!-- S4: highlighter atas halaman -->
+  <div class="scene p3" id="s4" style="background:#F1EAFF">
+    <div class="abs p3d" id="page" style="left:180px; top:-80px; width:1700px; height:1300px; background:#fff; border-radius:24px; box-shadow:0 60px 120px rgba(76,29,149,.25); padding:110px 120px">
+      <div style="display:inline-block; background:#EDE5FF; color:var(--violet); border-radius:40px; padding:14px 30px; font-family:'Space Mono'; font-weight:700; font-size:30px">LANGKAH 1 · KALI PERTAMA</div>
+      <div class="g" style="font-size:120px; margin:40px 0 50px; color:#2a2045">Sediakan projek</div>
+      <div style="position:relative; font-size:72px; font-weight:700; color:#3a2f5c; display:inline-block">
+        <div class="abs" id="hlbar" style="left:-14px; right:-14px; top:18px; bottom:-6px; background:url(#) ; background:linear-gradient(90deg,#E9FF8A,#C8F14A); border-radius:10px; transform-origin:left center; transform:scaleX(0); z-index:0"></div>
+        <span style="position:relative">Tulis prompt pertama anda</span>
+      </div>
+      <div class="line" style="width:80%; height:26px; margin-top:50px"></div><div class="line" style="width:64%; height:26px"></div>
+      <div style="margin-top:50px; background:#1E1636; border-radius:22px; padding:40px 50px; font-family:'Space Mono'; color:#C4B5FD; font-size:40px; line-height:1.5; width:1200px">› Salin prompt ini ke Claude.<br>&nbsp;&nbsp;Satu langkah, satu hasil.</div>
+    </div>
+    <!-- highlighter marker -->
+    <div class="abs" id="marker" style="left:0; top:0; width:120px; height:520px; transform-origin:50% 100%">
+      <div class="abs" style="left:30px; top:440px; width:60px; height:80px; background:#3A3A0A; clip-path:polygon(20% 0,80% 0,100% 100%,0 70%)"></div>
+      <div class="abs" style="left:18px; top:300px; width:84px; height:150px; background:#B9E02E; border-radius:10px"></div>
+      <div class="abs" style="left:10px; top:0; width:100px; height:320px; border-radius:46px 46px 16px 16px; background:linear-gradient(90deg,#B9E02E,#E9FF8A 40%,#C8F14A 70%,#94B81F); box-shadow:30px 40px 50px rgba(76,29,149,.3)"></div>
+    </div>
+  </div>
+
+  <!-- S5: buku terbuka, sapuan -->
+  <div class="scene p3" id="s5">
+    <div class="abs" id="s5w" style="left:-240px; top:-300px; width:2400px; height:1680px; background:radial-gradient(ellipse at 50% 45%, #FCF9FF, #EADFFF 75%); transform-origin:50% 50%">
+      <svg class="abs" style="left:700px; top:420px; width:200px; height:260px; transform:rotate(-14deg)"><use href="#cup"/></svg>
+      <div class="abs" style="left:880px; top:520px; width:900px; height:640px; transform:rotate(-3deg)">
+        <div class="abs" style="left:0; top:0; width:440px; height:640px; background:#7C3AED; border-radius:12px; padding:40px; color:#fff; box-shadow:26px 34px 50px rgba(76,29,149,.3)">
+          <div style="font-family:'Space Mono'; font-size:22px; opacity:.8">13 · STORYBOARD</div>
+          <div class="abs" style="left:70px; top:170px; width:300px; height:300px; border-radius:50%; background:#fff; display:grid; grid-template-columns:repeat(3,64px); gap:14px; place-content:center">
+            <i style="height:46px; border:5px solid #C4B5FD; border-radius:6px"></i><i style="border:5px solid #EC4899; border-radius:6px; background:#FBCFE8"></i><i style="border:5px solid #C4B5FD; border-radius:6px"></i>
+            <i style="height:64px; border-radius:50%; background:#7C3AED; grid-column:1"></i><i style="background:#DDD6FE; border-radius:50% 50% 0 0"></i><i style="font-size:56px; color:#EC4899; font-style:normal; line-height:1">♫</i>
+          </div>
+        </div>
+        <div class="cover" style="left:450px; top:0; width:450px; height:640px; background-image:url(../assets/combo-siri-ai-bm.jpg)"></div>
+      </div>
+      <div class="note n-y" style="left:1800px; top:760px; transform:rotate(6deg); font-size:34px">28 ebook<br>langkah<br>demi langkah</div>
+      <div class="abs" style="left:1260px; top:420px; width:80px; height:66px; background:#F472B6; clip-path:polygon(50% 100%,100% 0,0 0)"></div>
+      <div class="abs" style="left:900px; top:1250px; width:700px; height:14px; background:#F472B6; border-radius:7px; transform:rotate(-8deg)"></div>
+      <svg class="cursor" style="left:1700px; top:600px; width:90px; height:117px"><use href="#cur"/></svg>
+      <svg class="abs" id="swoosh" viewBox="0 0 2400 1680" style="left:0; top:0; width:2400px; height:1680px; overflow:visible">
+        <path id="sw" d="M600 1300 C 900 900, 1200 1100, 1350 800 S 1700 300, 2300 700" fill="none" stroke="url(#swg)" stroke-width="46" stroke-linecap="round"/>
+        <defs><linearGradient id="swg" x1="0" x2="1"><stop offset="0" stop-color="#EC4899"/><stop offset="1" stop-color="#7C3AED"/></linearGradient></defs>
+      </svg>
+    </div>
+  </div>
+
+  <!-- S6: nota terbang + bola -->
+  <div class="scene p3" id="s6" style="background:radial-gradient(ellipse at 50% 50%, #fff, #EFE6FF)">
+    <div class="abs p3d" id="s6w" style="inset:0"></div>
+    <div class="abs" id="rays" style="inset:0; opacity:0; background:repeating-conic-gradient(from 0deg at 50% 50%, rgba(124,58,237,.18) 0 1.2deg, transparent 1.2deg 9deg)"></div>
+  </div>
+
+  <!-- S7: langit + jenama + panel -->
+  <div class="scene" id="s7" style="background:linear-gradient(180deg,#A78BFA 0%, #DCCBFF 45%, #F6F1FF 100%)">
+    <div class="abs" id="clouds" style="inset:0"></div>
+    <div class="abs g" id="s7name" style="left:0; right:0; top:330px; text-align:center; font-size:260px; color:#fff; text-shadow:0 20px 60px rgba(76,29,149,.25)">Ammarcreava</div>
+    <div class="abs" id="s7stat" style="left:0; right:0; top:690px; text-align:center; font-size:40px; font-weight:700; color:var(--violet)"><span id="st1">0</span>+ dilatih &nbsp;·&nbsp; <span id="st2">0</span>+ institusi</div>
+    <div class="abs p3" style="left:820px; top:260px; width:280px; height:400px">
+      <div class="abs" id="flipbook" style="inset:0; transform-style:preserve-3d">
+        <div class="cover" style="inset:0; background-image:url(../assets/panduan-claude-pemula.jpg); backface-visibility:hidden"></div>
+        <div class="abs" style="inset:0; background:#fff; border-radius:10px; transform:rotateY(180deg); backface-visibility:hidden; padding:30px; box-shadow:0 30px 50px rgba(76,29,149,.3)"><div class="line"></div><div class="line" style="width:60%"></div><div class="line"></div><div style="height:120px; background:#EDE5FF; border-radius:8px; margin-top:20px"></div></div>
+      </div>
+    </div>
+    <div class="abs" id="panel" style="left:0; right:0; top:620px; height:460px; background:#F9F6FF; box-shadow:0 -20px 60px rgba(76,29,149,.12)">
+      <div class="abs g" style="left:130px; top:80px; font-size:80px; line-height:1.02"><span style="color:var(--violet)">28 ebook.</span><br>Ajar AI<br>dari asas.</div>
+      <div class="abs" id="stack" style="left:780px; top:60px; width:500px; height:330px">
+        <div class="pill v sc" style="left:0; top:0; width:500px; padding:18px 24px"><div class="ico" style="width:46px;height:46px;font-size:22px">1</div><div class="t" style="font-size:34px">Claude</div></div>
+        <div class="pill v sc" style="left:0; top:105px; width:500px; padding:18px 24px; background:#8B5CF6"><div class="ico" style="width:46px;height:46px;font-size:22px">2</div><div class="t" style="font-size:34px">ChatGPT &amp; Gemini</div></div>
+        <div class="pill v sc" style="left:0; top:210px; width:500px; padding:18px 24px; background:#EC4899; box-shadow:0 10px 0 #9D174D, 0 30px 60px rgba(236,72,153,.35)"><div class="ico" style="width:46px;height:46px;font-size:22px; color:#EC4899">3</div><div class="t" style="font-size:34px">Canva &amp; Nano Banana</div></div>
+      </div>
+      <div class="abs" id="bul" style="left:1340px; top:110px; font-size:36px; line-height:2; color:#3a2f5c">
+        <div class="b"><b style="color:var(--violet)">•</b> Dari RM15, sekali bayar</div>
+        <div class="b"><b style="color:var(--violet)">•</b> Bahasa Melayu</div>
+        <div class="b"><b style="color:var(--violet)">•</b> Telefon + komputer</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S8: cincin + folder -->
+  <div class="scene" id="s8" style="background:#FBF9FF">
+    <div class="abs g" id="s8word" style="left:0; right:0; top:390px; text-align:center; font-size:260px; color:transparent; -webkit-text-stroke:3px #DCCFFB">Claude</div>
+    <div class="abs" id="ring" style="left:460px; top:-60px; width:1200px; height:1200px; border-radius:50%; border:60px solid transparent; border-left-color:var(--violet); border-top-color:#A78BFA; filter:drop-shadow(0 20px 30px rgba(124,58,237,.3))"></div>
+    <div class="abs" id="ring2" style="left:520px; top:0; width:1080px; height:1080px; border-radius:50%; border:4px solid #C4B5FD; border-right-color:transparent"></div>
+    <div class="abs" id="folder" style="left:760px; top:420px; width:420px; height:280px">
+      <div class="abs" id="pdf" style="left:60px; top:-40px; width:300px; height:240px; background:#fff; border-radius:12px; box-shadow:0 10px 30px rgba(76,29,149,.2); padding:22px; font-family:'Space Mono'; font-weight:700; font-size:28px; color:var(--violet)">.pdf</div>
+      <div class="abs" style="left:0; top:0; width:170px; height:60px; background:#8B5CF6; border-radius:14px 14px 0 0"></div>
+      <div class="abs" style="left:0; top:36px; width:420px; height:244px; background:linear-gradient(160deg,#A78BFA,#7C3AED); border-radius:0 18px 18px 18px; box-shadow:0 30px 50px rgba(76,29,149,.35); display:grid; place-items:center">
+        <span style="font-family:'Space Mono'; font-weight:700; color:#fff; font-size:38px; transform:rotate(-6deg)">prompt-siap</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- S9: UI laman -->
+  <div class="scene" id="s9" style="background:#F7F3FF">
+    <div class="abs" id="side" style="left:0; top:0; width:330px; height:1080px; background:#EFE8FF; padding:46px 36px; font-size:26px; color:#4a4068">
+      <div style="display:flex; align-items:center; gap:14px; margin-bottom:56px"><img src="../assets/logo-af.png" style="width:56px;height:56px;border-radius:50%"><div><b style="color:var(--ink)">Ammarcreava</b><div style="font-size:18px; opacity:.6">ammarcreava.my</div></div></div>
+      <div style="line-height:2.5">▤ &nbsp;Ebook<br>▶ &nbsp;Video AI<br>☺ &nbsp;Coaching<br>✦ &nbsp;Prompt<br>▣ &nbsp;Kelas</div>
+      <div class="abs" style="left:36px; right:36px; bottom:130px; padding:18px; border-radius:12px; background:#fff; text-align:center; font-size:22px">Baca sampel</div>
+      <div class="abs" style="left:36px; right:36px; bottom:50px; padding:18px; border-radius:12px; background:var(--violet); color:#fff; text-align:center; font-size:22px; font-weight:700">Beli sekarang</div>
+    </div>
+    <div class="abs g" id="s9h" style="left:330px; right:0; top:270px; text-align:center; font-size:84px; font-weight:700">Lebih dari <span style="color:var(--violet)">template</span><span id="s9dot">.</span></div>
+    <div class="abs" id="s9row" style="left:330px; right:0; top:420px; display:flex; justify-content:center; gap:30px">
+      <div class="cover" style="position:relative; width:200px; height:286px; background-image:url(../assets/panduan-claude-pemula.jpg)"></div>
+      <div class="cover" style="position:relative; width:200px; height:286px; background-image:url(../assets/claude-untuk-pemasaran.jpg)"></div>
+      <div class="cover" style="position:relative; width:200px; height:286px; background-image:url(../assets/ai-jadi-duit.jpg)"></div>
+      <div class="cover" style="position:relative; width:200px; height:286px; background-image:url(../assets/canva-code-next-level.jpg)"></div>
+      <div class="cover" style="position:relative; width:200px; height:286px; background-image:url(../assets/nano-banana-peniaga-kecil.jpg)"></div>
+    </div>
+    <div class="abs" id="s9chips" style="left:330px; right:0; top:760px; display:flex; justify-content:center; gap:18px; font-size:26px; font-weight:700; color:#fff">
+      <span style="background:#7C3AED; padding:10px 24px; border-radius:30px">Claude</span><span style="background:#8B5CF6; padding:10px 24px; border-radius:30px">ChatGPT</span><span style="background:#A78BFA; padding:10px 24px; border-radius:30px">Gemini</span><span style="background:#EC4899; padding:10px 24px; border-radius:30px">Canva</span><span style="background:#F472B6; padding:10px 24px; border-radius:30px">+24</span>
+    </div>
+  </div>
+
+  <!-- S10: tipografi kinetik -->
+  <div class="scene" id="s10a" style="background:radial-gradient(circle at 50% 50%, #A78BFA, #6D28D9 75%)">
+    <div class="abs" id="k-bg" style="inset:0; opacity:0; background-image:radial-gradient(rgba(255,255,255,.35) 2px, transparent 2.5px); background-size:16px 16px"></div>
+    <svg class="abs" id="k-scrib" style="inset:0; width:1920px; height:1080px; opacity:0" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5">
+      <rect x="180" y="160" width="360" height="220" transform="rotate(-12 360 270)"/><rect x="1300" y="640" width="420" height="250" transform="rotate(10 1510 765)"/>
+      <rect x="1240" y="150" width="300" height="180" transform="rotate(18 1390 240)"/><rect x="260" y="700" width="330" height="210" transform="rotate(8 425 805)"/>
+      <path d="M120 560 l40 -40 l40 40 l40 -40 l40 40 l40 -40"/><path d="M1500 470 l40 -40 l40 40 l40 -40 l40 40"/>
+    </svg>
+    <div class="abs g" id="k-mula" style="left:0; right:0; top:400px; text-align:center; font-size:220px; color:#fff">mula!!!!</div>
+  </div>
+  <div class="scene" id="s10b" style="background:#FBF9FF">
+    <div class="abs g" id="k-mula2" style="left:0; right:0; top:400px; text-align:center; font-size:220px; color:var(--ink)">mula!!!!</div>
+    <div class="abs" id="k-sq" style="left:1560px; top:500px; width:56px; height:56px; background:var(--violet); border-radius:8px"></div>
+    <div class="abs" id="k-has" style="left:0; right:0; top:500px; text-align:center; font-size:80px; font-weight:700; color:var(--ink)"><span id="k-dot" style="color:var(--violet)">•</span>Hasilkan</div>
+    <div class="abs g" id="k-kerja" style="left:0; top:120px; font-size:900px; color:var(--violet); white-space:nowrap; letter-spacing:-.06em">kerja</div>
+    <div class="abs" id="k-seb" style="left:0; right:0; top:490px; text-align:center; font-size:96px; font-weight:700; color:var(--violet)">sebenar.</div>
+  </div>
+
+  <!-- S11: penutup -->
+  <div class="scene" id="s11">
+    <div class="abs" id="room2" style="inset:0">
+      <div class="wall"></div>
+      <div class="frame" style="left:120px; top:-40px; width:1700px; height:440px"></div>
+      <div class="window" style="left:150px; top:-10px; width:1640px; height:380px"></div>
+      <div class="abs" style="left:0; right:0; top:420px; bottom:0; background:linear-gradient(180deg,#FDFBFF,#EFE7FF)"></div>
+      <svg class="abs" style="left:1730px; top:600px; width:160px; height:208px"><use href="#cup"/></svg>
+      <div class="abs" style="left:300px; top:760px; width:520px; height:300px; background:#fff; border-radius:12px; transform:rotate(-6deg); box-shadow:0 20px 40px rgba(76,29,149,.12)"></div>
+      <div class="note n-l" style="left:1600px; top:820px; transform:rotate(10deg)"></div>
+    </div>
+    <div class="abs g" id="title" style="left:220px; top:220px; font-size:130px; line-height:1.08; color:#fff"></div>
+    <svg class="abs" id="ul" style="left:460px; top:640px; width:560px; height:90px" viewBox="0 0 560 90"><path id="ulp" d="M10 30 C 140 90, 420 90, 550 20" fill="none" stroke="#7C3AED" stroke-width="16" stroke-linecap="round"/></svg>
+    <div class="pill v" id="cta" style="left:260px; top:740px; padding:26px 46px; border-radius:60px"><div class="t" style="font-size:52px">Dapatkan sekarang</div></div>
+    <svg class="cursor" id="ctacur" style="left:850px; top:805px; width:100px; height:130px"><use href="#cur"/></svg>
+    <div class="abs" id="url" style="left:270px; top:900px; font-family:'Space Mono'; font-weight:700; font-size:38px; color:var(--violet)">ammarcreava.my</div>
+    <div class="abs p3" style="left:1180px; top:150px; width:500px; height:714px">
+      <div class="cover" id="endbook" style="inset:0; background-image:url(../assets/combo-siri-ai-bm.jpg); border-radius:14px"></div>
+    </div>
+    <div class="abs" id="conf" style="inset:0; pointer-events:none"></div>
+  </div>
+
+</div>
+  <div id="parts"></div>
+  <div id="halftone"></div>
+  <div id="vig"></div>
+  <div id="foot">Ammarcreava.my · Ebook AI dalam Bahasa Melayu</div>
+  <div id="flash"></div>
+</div>
+
+<script src="../vendor/gsap.min.js"></script>
+<script>
+(function () {
+  const B = 0.75;                       // satu ketukan (80 BPM)
+  const DUR = 29.5;
+  window.DURATION = DUR;
+  const tl = gsap.timeline({ paused: true });
+  const q = (s) => document.querySelector(s), qa = (s) => [...document.querySelectorAll(s)];
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const show = (id, t0, t1) => { tl.set('#' + id, { autoAlpha: 1 }, t0); if (t1 != null) tl.set('#' + id, { autoAlpha: 0 }, t1); };
+  const flash = (t, o = .7) => tl.fromTo('#flash', { opacity: o }, { opacity: 0, duration: .4, ease: 'power2.out', immediateRender: false }, t);
+  // whip: blur + slide out the outgoing scene
+  const whip = (id, t, dx = -500, dy = 0) => tl.to('#' + id, { x: dx, y: dy, filter: 'blur(26px)', duration: .28, ease: 'power3.in' }, t - .28);
+  const whipIn = (id, t, dx = 500, dy = 0) => tl.fromTo('#' + id, { x: dx, y: dy, filter: 'blur(26px)' }, { x: 0, y: 0, filter: 'blur(0px)', duration: .4, ease: 'power3.out', immediateRender: false }, t);
+
+  // ---- generated decor ----
+  const parts = q('#parts');
+  for (let i = 0; i < 46; i++) {
+    const p = document.createElement('i'); const s = 2 + rnd() * 6;
+    Object.assign(p.style, { left: rnd() * 1920 + 'px', top: rnd() * 1080 + 'px', width: s + 'px', height: s + 'px', opacity: .35 + rnd() * .6 });
+    parts.appendChild(p);
+    tl.to(p, { y: -120 - rnd() * 260, x: (rnd() - .5) * 200, duration: DUR, ease: 'none' }, 0);
+  }
+  const clouds = q('#clouds');
+  [[140,420,1],[520,560,1.3],[1180,450,1.1],[1580,560,1.4],[-60,700,1.6],[900,720,1.2],[1500,170,.8],[300,140,.7],[1000,120,.9]].forEach(([x, y, s], i) => {
+    const c = document.createElement('div'); c.className = 'abs cl';
+    c.style.cssText = `left:${x}px; top:${y}px; width:${360 * s}px; height:${170 * s}px;`;
+    c.innerHTML = `<i style="position:absolute;left:0;top:40%;width:55%;height:60%;border-radius:50%;background:#fff;filter:blur(6px)"></i>
+      <i style="position:absolute;left:25%;top:0;width:50%;height:100%;border-radius:50%;background:#fff;filter:blur(6px)"></i>
+      <i style="position:absolute;left:50%;top:30%;width:50%;height:70%;border-radius:50%;background:#fff;filter:blur(6px)"></i>`;
+    c.style.opacity = .92; clouds.appendChild(c);
+  });
+  const s6w = q('#s6w');
+  const notesTxt = ['Prompt<br>siap', 'Tanpa<br>coding', 'Kapsyen<br>jualan', 'Poster<br>AI', 'Video<br>pendek', 'Idea<br>konten', '', '', '', ''];
+  const ncls = ['n-y', 'n-p', 'n-l', 'n-v'];
+  for (let i = 0; i < 16; i++) {
+    const n = document.createElement('div'); n.className = 'note ' + ncls[i % 4];
+    n.style.cssText += `left:${200 + rnd() * 1500}px; top:${100 + rnd() * 800}px; transform:scale(${.5 + rnd() * .7}) rotate(${(rnd() - .5) * 40}deg); font-size:34px`;
+    n.innerHTML = notesTxt[i % notesTxt.length]; n.dataset.z = (rnd() * 1400 - 900) | 0; s6w.appendChild(n);
+  }
+  [[700, 470, 230, 0], [900, 380, 300, 1], [1160, 450, 250, 0], [560, 560, 160, 1], [1330, 560, 170, 0]].forEach(([x, y, s, pk]) => {
+    const b = document.createElement('div'); b.className = 'ball' + (pk ? ' pk' : ''); b.style.cssText += `left:${x}px; top:${y}px; width:${s}px; height:${s}px`; s6w.appendChild(b);
+  });
+  // title letters
+  const lines = [['Belajar', ''], ['AI ', 'v'], ['dalam', ''], ['Bahasa ', ''], ['Kita', 'v']];
+  const title = q('#title');
+  const ext = (c1, c2) => `0 2px 0 ${c1}, 0 4px 0 ${c1}, 0 6px 0 ${c2}, 0 8px 0 ${c2}, 0 10px 0 ${c2}, 0 22px 26px rgba(76,29,149,.35)`;
+  [[lines[0]], [lines[1], lines[2]], [lines[3], lines[4]]].forEach((row) => {
+    const d = document.createElement('div');
+    row.forEach(([w, c]) => [...w].forEach((ch) => {
+      const s = document.createElement('span'); s.className = 'tl'; s.textContent = ch; s.style.display = 'inline-block'; if (ch === ' ') s.style.width = '.3em';
+      s.style.color = c ? '#7C3AED' : '#fff'; s.style.textShadow = c ? ext('#6D28D9', '#4C1D95') : ext('#A78BFA', '#7C3AED');
+      d.appendChild(s);
+    }));
+    title.appendChild(d);
+  });
+  const conf = q('#conf'); const cc = ['#7C3AED', '#EC4899', '#FACC15', '#A78BFA', '#F472B6'];
+  for (let i = 0; i < 34; i++) {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); const z = 20 + rnd() * 40;
+    s.setAttribute('viewBox', '0 0 40 40'); s.innerHTML = '<use href="#spark"/>';
+    s.style.cssText = `position:absolute; left:${1050 + rnd() * 820}px; top:${80 + rnd() * 900}px; width:${z}px; height:${z}px; fill:${cc[i % 5]}`;
+    conf.appendChild(s);
+  }
+
+  // ---- global ambient ----
+  tl.fromTo('#halftone', { backgroundPosition: '0px 0px' }, { backgroundPosition: '0px 140px', duration: DUR, ease: 'none' }, 0);
+  show('foot', 0, 6 - .3);
+
+  // ===== S1 0–3s: kamera melayang atas meja =====
+  show('s1', 0, 6);
+  tl.fromTo('#desk', { rotationX: 52, rotationZ: -26, z: -500, x: 160, y: 120 }, { rotationX: 40, rotationZ: 4, z: 120, x: -40, y: 60, duration: 3.2, ease: 'sine.inOut' }, 0);
+  tl.from('#d-book', { rotation: -40, x: -200, opacity: 0, duration: 1.2, ease: 'power3.out' }, .1);
+  ['#d-chip1', '#d-chip2', '#d-chip3'].forEach((c, i) => tl.from(c, { scale: 0, z: 0, duration: .45, ease: 'back.out(2.2)' }, B * (1 + i)));
+  ['#d-chip1', '#d-chip2', '#d-chip3'].forEach((c, i) => tl.to(c, { z: 140 + i * 40, duration: 2, ease: 'sine.inOut' }, B * (1 + i)));
+  tl.fromTo('#d-cur', { x: 400, y: 300, z: 300 }, { x: 0, y: 0, z: 160, duration: 1.4, ease: 'power3.out' }, .6);
+  tl.to('#d-cur', { x: -380, y: -140, duration: .9, ease: 'power2.inOut' }, 1.9);
+
+  // ===== S2 3–6s: kad "Belajar Prompt" + kursor tolak kamera =====
+  tl.to('#desk', { rotationX: 30, rotationZ: 18, z: 500, x: -260, y: 120, filter: 'blur(10px)', duration: 3, ease: 'sine.inOut' }, 3);
+  tl.to('#s2wrap', { opacity: 1, duration: .25 }, 3);
+  tl.from('#s2card', { scale: .4, y: 220, rotation: -24, duration: .6, ease: 'back.out(1.6)' }, 3);
+  tl.to('#s2card', { scale: 1.12, x: -60, rotation: -4, duration: 2.4, ease: 'none' }, 3.6);
+  tl.from('#s2cur', { x: 600, y: 500, scale: .5, duration: .7, ease: 'power3.out' }, 3.25);
+  tl.to('#s2cur', { scale: 1.9, x: 120, y: 160, duration: 1.6, ease: 'power2.in' }, 4.4);
+  tl.to('#s2wrap', { filter: 'blur(22px)', opacity: 0, duration: .3, ease: 'power2.in' }, 5.7);
+  tl.to('#desk', { opacity: 0, duration: .3 }, 5.7);
+
+  // ===== S3 6–9s: bilik → butang Belajar ditekan =====
+  show('s3', 5.85, 9);
+  tl.fromTo('#room', { scale: 1.35, filter: 'blur(18px)' }, { scale: 1, filter: 'blur(0px)', duration: .7, ease: 'power3.out' }, 5.85);
+  tl.from('#s3info', { opacity: 0, x: -40, duration: .5 }, 6.3);
+  tl.fromTo('#s3cur0', { x: 300, y: 200 }, { x: 0, y: 0, duration: .8, ease: 'power3.out' }, 6.1);
+  tl.set('#btnwrap', { autoAlpha: 0 }, 0);
+  tl.to('#room', { scale: 1.7, y: 60, filter: 'blur(14px)', duration: .6, ease: 'power3.in' }, 6.9);
+  tl.fromTo('#btnwrap', { autoAlpha: 0, scale: .3, y: 160 }, { autoAlpha: 1, scale: 1, y: 0, duration: .55, ease: 'back.out(1.5)', immediateRender: false }, 7.2);
+  tl.fromTo('#s3cur', { x: 260, y: 260 }, { x: 0, y: 0, duration: .5, ease: 'power3.out' }, 7.3);
+  // klik pada ketukan 7.875
+  tl.to('#btn', { y: 22, duration: .08, ease: 'power2.in' }, 7.8);
+  tl.to('#s3cur', { scale: .88, duration: .08 }, 7.8);
+  tl.set('#btn', { background: 'linear-gradient(180deg,#9F67FF,#7C3AED)', color: '#fff', textShadow: '0 0 30px rgba(255,255,255,.9), 0 0 60px rgba(255,255,255,.6)' }, 7.88);
+  tl.set('#btn-base', { background: '#4C1D95' }, 7.88);
+  tl.to('#btn', { y: 0, duration: .25, ease: 'back.out(3)' }, 7.95);
+  tl.to('#s3cur', { scale: 1, duration: .2 }, 7.95);
+  tl.fromTo('#btn-ring', { opacity: .9, scale: 1 }, { opacity: 0, scale: 1.25, duration: .6, ease: 'power2.out', immediateRender: false }, 7.88);
+  flash(7.88, .35);
+  tl.to('#btnwrap', { scale: 1.08, duration: 1, ease: 'none' }, 7.95);
+  whip('s3', 9, -700, 0);
+
+  // ===== S4 9–12s: highlighter =====
+  show('s4', 9, 12);
+  tl.fromTo('#page', { rotationX: 48, rotationZ: -14, z: -200, x: 200, y: 120 }, { rotationX: 38, rotationZ: -8, z: 60, x: -60, y: 40, duration: 3, ease: 'sine.out' }, 9);
+  whipIn('s4', 9, 700, 0);
+  // marker tracks along the highlighted line (screen coords approximated to the tilted page)
+  tl.fromTo('#marker', { x: 300, y: -40, rotation: 32 }, { x: 560, y: 70, rotation: 30, duration: .5, ease: 'power2.out' }, 9.3);
+  tl.to('#hlbar', { scaleX: 1, duration: 1.5, ease: 'power1.inOut' }, 9.8);
+  tl.to('#marker', { x: 1360, y: 10, duration: 1.5, ease: 'power1.inOut' }, 9.8);
+  tl.to('#marker', { x: 1900, y: -320, rotation: 50, duration: .5, ease: 'power2.in' }, 11.4);
+  tl.to('#s4', { filter: 'blur(20px)', scale: 1.15, duration: .3, ease: 'power2.in' }, 11.72);
+
+  // ===== S5 12–15s: buku terbuka dari atas + sapuan =====
+  show('s5', 12, 15.05);
+  tl.fromTo('#s5w', { scale: 1.25, rotation: -10, filter: 'blur(16px)' }, { scale: 1, rotation: 0, filter: 'blur(0px)', duration: .7, ease: 'power3.out' }, 12);
+  tl.to('#s5w', { scale: 1.08, rotation: 3, duration: 2, ease: 'sine.inOut' }, 12.7);
+  const sw = q('#sw'); const swL = sw.getTotalLength(); sw.style.strokeDasharray = swL; sw.style.strokeDashoffset = swL;
+  tl.to('#sw', { strokeDashoffset: 0, duration: .9, ease: 'power2.inOut' }, 13.5);
+  tl.to('#s5w', { scale: 1.9, x: 300, y: -100, rotation: 14, filter: 'blur(20px)', duration: .6, ease: 'power3.in' }, 14.45);
+
+  // ===== S6 15–16.5s: nota terbang + bola, ke garisan radial =====
+  show('s6', 15, 16.5);
+  qa('#s6w .note').forEach((n, i) => {
+    tl.fromTo(n, { z: -1500, opacity: 0 }, { z: +n.dataset.z + 700, opacity: 1, rotationY: (i % 2 ? 40 : -40), duration: 1.4, ease: 'power2.out' }, 15 + (i % 5) * .05);
+  });
+  qa('#s6w .ball').forEach((b, i) => tl.from(b, { scale: 0, duration: .5, ease: 'back.out(2.5)' }, 15.35 + i * .08));
+  tl.to('#s6w', { scale: 1.6, filter: 'blur(14px)', opacity: .2, duration: .4, ease: 'power2.in' }, 16.05);
+  tl.to('#rays', { opacity: 1, rotation: 20, duration: .4 }, 16.05);
+  flash(16.45, 1);
+
+  // ===== S7 16.5–19.5s: langit + Ammarcreava + panel =====
+  show('s7', 16.45, 19.5);
+  qa('.cl').forEach((c, i) => tl.fromTo(c, { x: 0 }, { x: (i % 2 ? 1 : -1) * 120, duration: 3, ease: 'none' }, 16.45));
+  tl.from('#s7name', { scale: 1.4, opacity: 0, letterSpacing: '0.1em', duration: .8, ease: 'power3.out' }, 16.5);
+  tl.fromTo('#flipbook', { rotationY: -30, y: 40 }, { rotationY: 330, y: 0, duration: 1.5, ease: 'power2.inOut' }, 16.6);
+  tl.from('#s7stat', { opacity: 0, y: 20, duration: .4 }, 17.0);
+  const st = { a: 0, b: 0 };
+  tl.to(st, { a: 160, b: 13, duration: .9, ease: 'power2.out', onUpdate: () => { q('#st1').textContent = Math.round(st.a); q('#st2').textContent = Math.round(st.b); } }, 17.0);
+  tl.to('#s7stat', { opacity: 0, duration: .2 }, 17.95);
+  tl.fromTo('#panel', { y: 470 }, { y: 0, duration: .55, ease: 'power3.out' }, 18.0);
+  tl.to('#s7name', { y: -60, scale: .9, opacity: .25, duration: .55 }, 18.0);
+  tl.to('#flipbook', { y: -90, scale: .75, duration: .55 }, 18.0);
+  tl.from('.sc', { y: 120, opacity: 0, duration: .45, stagger: .12, ease: 'back.out(1.6)' }, 18.25);
+  tl.from('.b', { x: 60, opacity: 0, duration: .35, stagger: .15 }, 18.6);
+  whip('s7', 19.5, 0, -600);
+
+  // ===== S8 19.5–21s: cincin + folder =====
+  show('s8', 19.5, 21);
+  tl.fromTo('#ring', { rotation: -120, scale: .6 }, { rotation: 40, scale: 1, duration: 1.5, ease: 'power3.out' }, 19.5);
+  tl.fromTo('#ring2', { rotation: 60 }, { rotation: -80, duration: 1.5, ease: 'power2.out' }, 19.5);
+  tl.from('#s8word', { letterSpacing: '0.4em', opacity: 0, duration: .7, ease: 'power3.out' }, 19.55);
+  tl.fromTo('#folder', { x: -900, rotation: -25 }, { x: 0, rotation: -8, duration: .55, ease: 'back.out(1.4)' }, 19.6);
+  tl.fromTo('#pdf', { y: 60 }, { y: -110, rotation: 6, duration: .45, ease: 'back.out(2)' }, 20.2);
+  whip('s8', 21, -900, 0);
+
+  // ===== S9 21–22.5s: UI laman =====
+  show('s9', 21, 22.5);
+  whipIn('s9', 21, 900, 0);
+  tl.from('#s9h', { y: 30, opacity: 0, duration: .35 }, 21.25);
+  qa('#s9row .cover').forEach((c, i) => tl.from(c, { y: 120, opacity: 0, rotation: (i - 2) * 8, duration: .4, ease: 'back.out(1.8)' }, 21.35 + i * .07));
+  qa('#s9chips span').forEach((c, i) => tl.from(c, { scale: 0, duration: .3, ease: 'back.out(2.5)' }, 21.8 + i * .06));
+  tl.to('#s9h, #s9row, #s9chips', { scale: 1.05, duration: 1, ease: 'none' }, 21.5);
+
+  // ===== S10 22.5–25.5s: kinetik =====
+  show('s10a', 22.5, 23.25);
+  flash(22.5, .5);
+  tl.from('#k-mula', { scale: 2.2, opacity: 0, duration: .3, ease: 'expo.out' }, 22.5);
+  tl.set('#k-bg', { opacity: 1 }, 22.875); tl.set('#k-scrib', { opacity: 1 }, 22.875);
+  tl.set('#s10a', { background: 'radial-gradient(circle at 50% 50%, #FBCFE8, #EC4899 80%)' }, 22.875);
+  tl.to('#k-scrib', { rotation: 4, scale: 1.08, duration: .4, ease: 'none' }, 22.875);
+  show('s10b', 23.25, 25.5);
+  tl.set('#k-has, #k-kerja, #k-seb', { autoAlpha: 0 }, 0);
+  tl.from('#k-sq', { x: 200, opacity: 0, duration: .25, ease: 'power3.out' }, 23.3);
+  tl.set('#k-mula2, #k-sq', { autoAlpha: 0 }, 23.625);
+  tl.set('#k-has', { autoAlpha: 1 }, 23.625);
+  tl.from('#k-has', { scale: .8, duration: .3, ease: 'back.out(2)' }, 23.625);
+  tl.from('#k-dot', { x: 200, duration: .3, ease: 'power3.out' }, 23.625);
+  tl.set('#k-has', { autoAlpha: 0 }, 24.0);
+  tl.set('#k-kerja', { autoAlpha: 1 }, 24.0);
+  tl.fromTo('#k-kerja', { x: 1900, filter: 'blur(30px)' }, { x: 40, filter: 'blur(0px)', duration: .3, ease: 'expo.out' }, 24.0);
+  tl.to('#k-kerja', { x: -500, duration: .45, ease: 'none' }, 24.3);
+  tl.to('#k-kerja', { x: -2700, filter: 'blur(30px)', duration: .2, ease: 'power3.in' }, 24.75);
+  tl.set('#k-seb', { autoAlpha: 1 }, 24.95);
+  tl.fromTo('#k-seb', { scale: 1.6 }, { scale: .9, duration: .55, ease: 'power2.out' }, 24.95);
+  tl.to('#k-seb', { opacity: 0, scale: .5, duration: .15 }, 25.38);
+
+  // ===== S11 25.5–29.5s: penutup =====
+  show('s11', 25.5, null);
+  tl.fromTo('#room2', { scale: 1.2, filter: 'blur(14px)' }, { scale: 1.04, filter: 'blur(0px)', duration: .8, ease: 'power3.out' }, 25.5);
+  tl.to('#room2', { scale: 1, duration: 3.2, ease: 'none' }, 26.3);
+  tl.from('.tl', { y: -120, z: 0, opacity: 0, rotationX: -90, duration: .35, stagger: .035, ease: 'back.out(2)' }, 25.65);
+  const ulp = q('#ulp'); const ulL = ulp.getTotalLength(); ulp.style.strokeDasharray = ulL; ulp.style.strokeDashoffset = ulL;
+  tl.to('#ulp', { strokeDashoffset: 0, duration: .5, ease: 'power2.out' }, 26.5);
+  tl.fromTo('#endbook', { rotationY: -70, x: 300, opacity: 0 }, { rotationY: -18, x: 0, opacity: 1, duration: .8, ease: 'power3.out' }, 26.0);
+  tl.to('#endbook', { rotationY: -8, y: -14, duration: 2.7, ease: 'sine.inOut' }, 26.8);
+  qa('#conf svg').forEach((s, i) => {
+    tl.fromTo(s, { scale: 0, rotation: 0 }, { scale: 1, rotation: 180 + rnd() * 180, y: -60 - rnd() * 80, duration: 1.6, ease: 'power2.out', immediateRender: true }, 26.2 + (i % 8) * .05);
+  });
+  tl.from('#cta', { scale: 0, duration: .45, ease: 'back.out(2)' }, 27.0);
+  tl.from('#url', { opacity: 0, y: 20, duration: .4 }, 27.3);
+  tl.fromTo('#ctacur', { x: 300, y: 200, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: .5, ease: 'power3.out' }, 27.3);
+  tl.to('#cta', { scale: .94, duration: .08, yoyo: true, repeat: 1 }, 27.85);
+  tl.to('#ctacur', { scale: .85, duration: .08, yoyo: true, repeat: 1 }, 27.85);
+  tl.to('#cta', { scale: 1.05, duration: .375, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 28.1);
+  tl.to('#stage', { opacity: 0, duration: .4 }, DUR - .4);
+
+  window.seek = (t) => { tl.seek(t, false); };
+  window.addEventListener('load', () => document.fonts.ready.then(() => { window.seek(0); window.READY = true; }));
+  if (location.search.includes('play')) window.addEventListener('load', () => {
+    const a = new Audio('music.wav'); const t0 = performance.now(); a.play().catch(() => {});
+    (function loop() { const t = (performance.now() - t0) / 1000; window.seek(t); if (t < DUR) requestAnimationFrame(loop); })();
+  });
+})();
+</script>
+</body>
+</html>

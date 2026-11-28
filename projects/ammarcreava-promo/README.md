@@ -7,6 +7,9 @@ Tiga video 9:16 (1080×1920, 30fps) untuk TikTok, Reels dan Shorts, dibina denga
 | `a/` | Neon Kinetik | Ketiga-tiga produk (ebook, servis video, coaching) | ~28s |
 | `b/` | Masalah → Penyelesaian | Ebook untuk pemula | ~28s |
 | `c/` | Editorial Premium | Coaching dan latihan organisasi | ~34s |
+| `d/` | Studio 3D (16:9, muzik sahaja) | Perpustakaan ebook, gaya diadaptasi dari video rujukan. Lihat `d/ANALISIS.md` | 29.5s |
+
+Tema D dirender dengan `python3 build_music.py d 29.5` dan `node render.js d --size 1920x1080`. Ia tiada suara latar, jadi `render.js` hanya guna `music.wav`.
 
 ## Audio (percuma, tiada lesen pihak ketiga)
 - **Suara latar:** `facebook/mms-tts-zlm` (Meta MMS, model TTS Bahasa Melayu sumber terbuka) yang dijalankan secara lokal. Frasa dijana satu-satu, jadi masa setiap kapsyen dan babak adalah tepat.
