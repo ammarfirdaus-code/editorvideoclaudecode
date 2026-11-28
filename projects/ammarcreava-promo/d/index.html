@@ -312,7 +312,7 @@
 <script>
 (function () {
   const B = 0.75;                       // satu ketukan (80 BPM)
-  const DUR = 29.5;
+  const DUR = 27.75;   // panjang lagu rujukan (selepas dipotong 0.306s supaya ketukan jatuh pada grid 0.75s)
   window.DURATION = DUR;
   const tl = gsap.timeline({ paused: true });
   const q = (s) => document.querySelector(s), qa = (s) => [...document.querySelectorAll(s)];
@@ -380,7 +380,7 @@
   show('s1', 0, 6);
   tl.fromTo('#desk', { rotationX: 52, rotationZ: -26, z: -500, x: 160, y: 120 }, { rotationX: 40, rotationZ: 4, z: 120, x: -40, y: 60, duration: 3.2, ease: 'sine.inOut' }, 0);
   tl.from('#d-book', { rotation: -40, x: -200, opacity: 0, duration: 1.2, ease: 'power3.out' }, .1);
-  ['#d-chip1', '#d-chip2', '#d-chip3'].forEach((c, i) => tl.from(c, { scale: 0, z: 0, duration: .45, ease: 'back.out(2.2)' }, B * (1 + i)));
+  ['#d-chip1', '#d-chip2', '#d-chip3'].forEach((c, i) => tl.from(c, { scale: 0, z: 0, duration: .45, ease: 'back.out(1.5)' }, B * (1 + i)));
   ['#d-chip1', '#d-chip2', '#d-chip3'].forEach((c, i) => tl.to(c, { z: 140 + i * 40, duration: 2, ease: 'sine.inOut' }, B * (1 + i)));
   tl.fromTo('#d-cur', { x: 400, y: 300, z: 300 }, { x: 0, y: 0, z: 160, duration: 1.4, ease: 'power3.out' }, .6);
   tl.to('#d-cur', { x: -380, y: -140, duration: .9, ease: 'power2.inOut' }, 1.9);
@@ -393,7 +393,7 @@
   tl.from('#s2cur', { x: 600, y: 500, scale: .5, duration: .7, ease: 'power3.out' }, 3.25);
   tl.to('#s2cur', { scale: 1.9, x: 120, y: 160, duration: 1.6, ease: 'power2.in' }, 4.4);
   tl.to('#s2wrap', { filter: 'blur(22px)', opacity: 0, duration: .3, ease: 'power2.in' }, 5.7);
-  tl.to('#desk', { opacity: 0, duration: .3 }, 5.7);
+  tl.to('#desk', { opacity: 0, duration: .35, ease: 'power2.in' }, 5.65);
 
   // ===== S3 6–9s: bilik → butang Belajar ditekan =====
   show('s3', 5.85, 9);
@@ -405,11 +405,11 @@
   tl.fromTo('#btnwrap', { autoAlpha: 0, scale: .3, y: 160 }, { autoAlpha: 1, scale: 1, y: 0, duration: .55, ease: 'back.out(1.5)', immediateRender: false }, 7.2);
   tl.fromTo('#s3cur', { x: 260, y: 260 }, { x: 0, y: 0, duration: .5, ease: 'power3.out' }, 7.3);
   // klik pada ketukan 7.875
-  tl.to('#btn', { y: 22, duration: .08, ease: 'power2.in' }, 7.8);
+  tl.to('#btn', { y: 22, duration: .1, ease: 'power2.inOut' }, 7.78);
   tl.to('#s3cur', { scale: .88, duration: .08 }, 7.8);
   tl.set('#btn', { background: 'linear-gradient(180deg,#9F67FF,#7C3AED)', color: '#fff', textShadow: '0 0 30px rgba(255,255,255,.9), 0 0 60px rgba(255,255,255,.6)' }, 7.88);
   tl.set('#btn-base', { background: '#4C1D95' }, 7.88);
-  tl.to('#btn', { y: 0, duration: .25, ease: 'back.out(3)' }, 7.95);
+  tl.to('#btn', { y: 0, duration: .25, ease: 'back.out(1.5)' }, 7.95);
   tl.to('#s3cur', { scale: 1, duration: .2 }, 7.95);
   tl.fromTo('#btn-ring', { opacity: .9, scale: 1 }, { opacity: 0, scale: 1.25, duration: .6, ease: 'power2.out', immediateRender: false }, 7.88);
   flash(7.88, .35);
@@ -440,7 +440,7 @@
   qa('#s6w .note').forEach((n, i) => {
     tl.fromTo(n, { z: -1500, opacity: 0 }, { z: +n.dataset.z + 700, opacity: 1, rotationY: (i % 2 ? 40 : -40), duration: 1.4, ease: 'power2.out' }, 15 + (i % 5) * .05);
   });
-  qa('#s6w .ball').forEach((b, i) => tl.from(b, { scale: 0, duration: .5, ease: 'back.out(2.5)' }, 15.35 + i * .08));
+  qa('#s6w .ball').forEach((b, i) => tl.from(b, { scale: 0, duration: .5, ease: 'back.out(1.5)' }, 15.35 + i * .08));
   tl.to('#s6w', { scale: 1.6, filter: 'blur(14px)', opacity: .2, duration: .4, ease: 'power2.in' }, 16.05);
   tl.to('#rays', { opacity: 1, rotation: 20, duration: .4 }, 16.05);
   flash(16.45, 1);
@@ -467,7 +467,7 @@
   tl.fromTo('#ring2', { rotation: 60 }, { rotation: -80, duration: 1.5, ease: 'power2.out' }, 19.5);
   tl.from('#s8word', { letterSpacing: '0.4em', opacity: 0, duration: .7, ease: 'power3.out' }, 19.55);
   tl.fromTo('#folder', { x: -900, rotation: -25 }, { x: 0, rotation: -8, duration: .55, ease: 'back.out(1.4)' }, 19.6);
-  tl.fromTo('#pdf', { y: 60 }, { y: -110, rotation: 6, duration: .45, ease: 'back.out(2)' }, 20.2);
+  tl.fromTo('#pdf', { y: 60 }, { y: -110, rotation: 6, duration: .45, ease: 'back.out(1.5)' }, 20.2);
   whip('s8', 21, -900, 0);
 
   // ===== S9 21–22.5s: UI laman =====
@@ -475,7 +475,7 @@
   whipIn('s9', 21, 900, 0);
   tl.from('#s9h', { y: 30, opacity: 0, duration: .35 }, 21.25);
   qa('#s9row .cover').forEach((c, i) => tl.from(c, { y: 120, opacity: 0, rotation: (i - 2) * 8, duration: .4, ease: 'back.out(1.8)' }, 21.35 + i * .07));
-  qa('#s9chips span').forEach((c, i) => tl.from(c, { scale: 0, duration: .3, ease: 'back.out(2.5)' }, 21.8 + i * .06));
+  qa('#s9chips span').forEach((c, i) => tl.from(c, { scale: 0, duration: .3, ease: 'back.out(1.5)' }, 21.8 + i * .06));
   tl.to('#s9h, #s9row, #s9chips', { scale: 1.05, duration: 1, ease: 'none' }, 21.5);
 
   // ===== S10 22.5–25.5s: kinetik =====
@@ -490,7 +490,7 @@
   tl.from('#k-sq', { x: 200, opacity: 0, duration: .25, ease: 'power3.out' }, 23.3);
   tl.set('#k-mula2, #k-sq', { autoAlpha: 0 }, 23.625);
   tl.set('#k-has', { autoAlpha: 1 }, 23.625);
-  tl.from('#k-has', { scale: .8, duration: .3, ease: 'back.out(2)' }, 23.625);
+  tl.from('#k-has', { scale: .8, duration: .3, ease: 'back.out(1.5)' }, 23.625);
   tl.from('#k-dot', { x: 200, duration: .3, ease: 'power3.out' }, 23.625);
   tl.set('#k-has', { autoAlpha: 0 }, 24.0);
   tl.set('#k-kerja', { autoAlpha: 1 }, 24.0);
@@ -504,22 +504,22 @@
   // ===== S11 25.5–29.5s: penutup =====
   show('s11', 25.5, null);
   tl.fromTo('#room2', { scale: 1.2, filter: 'blur(14px)' }, { scale: 1.04, filter: 'blur(0px)', duration: .8, ease: 'power3.out' }, 25.5);
-  tl.to('#room2', { scale: 1, duration: 3.2, ease: 'none' }, 26.3);
-  tl.from('.tl', { y: -120, z: 0, opacity: 0, rotationX: -90, duration: .35, stagger: .035, ease: 'back.out(2)' }, 25.65);
+  tl.to('#room2', { scale: 1, duration: DUR - 26.3, ease: 'none' }, 26.3);
+  tl.from('.tl', { y: -120, z: 0, opacity: 0, rotationX: -90, duration: .35, stagger: .035, ease: 'back.out(1.5)' }, 25.65);
   const ulp = q('#ulp'); const ulL = ulp.getTotalLength(); ulp.style.strokeDasharray = ulL; ulp.style.strokeDashoffset = ulL;
   tl.to('#ulp', { strokeDashoffset: 0, duration: .5, ease: 'power2.out' }, 26.5);
   tl.fromTo('#endbook', { rotationY: -70, x: 300, opacity: 0 }, { rotationY: -18, x: 0, opacity: 1, duration: .8, ease: 'power3.out' }, 26.0);
-  tl.to('#endbook', { rotationY: -8, y: -14, duration: 2.7, ease: 'sine.inOut' }, 26.8);
+  tl.to('#endbook', { rotationY: -8, y: -14, duration: DUR - 26.8, ease: 'sine.inOut' }, 26.8);
   qa('#conf svg').forEach((s, i) => {
     tl.fromTo(s, { scale: 0, rotation: 0 }, { scale: 1, rotation: 180 + rnd() * 180, y: -60 - rnd() * 80, duration: 1.6, ease: 'power2.out', immediateRender: true }, 26.2 + (i % 8) * .05);
   });
-  tl.from('#cta', { scale: 0, duration: .45, ease: 'back.out(2)' }, 27.0);
-  tl.from('#url', { opacity: 0, y: 20, duration: .4 }, 27.3);
-  tl.fromTo('#ctacur', { x: 300, y: 200, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: .5, ease: 'power3.out' }, 27.3);
-  tl.to('#cta', { scale: .94, duration: .08, yoyo: true, repeat: 1 }, 27.85);
-  tl.to('#ctacur', { scale: .85, duration: .08, yoyo: true, repeat: 1 }, 27.85);
-  tl.to('#cta', { scale: 1.05, duration: .375, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 28.1);
-  tl.to('#stage', { opacity: 0, duration: .4 }, DUR - .4);
+  tl.from('#cta', { scale: 0, duration: .5, ease: 'back.out(1.5)' }, 26.4);
+  tl.from('#url', { opacity: 0, y: 20, duration: .45, ease: 'power2.out' }, 26.6);
+  tl.fromTo('#ctacur', { x: 300, y: 200, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: .55, ease: 'power3.out' }, 26.45);
+  tl.to('#cta', { scale: .94, duration: .1, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 27.0);
+  tl.to('#ctacur', { scale: .85, duration: .1, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 27.0);
+  
+  tl.to('#stage', { opacity: 0, duration: .25 }, DUR - .25);
 
   window.seek = (t) => { tl.seek(t, false); };
   window.addEventListener('load', () => document.fonts.ready.then(() => { window.seek(0); window.READY = true; }));

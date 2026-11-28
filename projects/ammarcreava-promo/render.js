@@ -1,4 +1,4 @@
-// Frame-accurate renderer: node render.js <themeDir> [--stills 1,5,9] [--fps 30] [--size 1920x1080]
+// Frame-accurate renderer: node render.js <themeDir> [--stills 1,5,9] [--fps 30] [--size 1920x1080] [--blur 4]
 // Seeks the paused GSAP timeline per frame, pipes JPEG frames to ffmpeg, then mixes VO + music.
 const { chromium } = require('playwright');
 const { spawn, execFileSync } = require('child_process');
@@ -9,6 +9,8 @@ const dir = path.resolve(process.argv[2]);
 const args = process.argv.slice(3);
 const stillsArg = args.includes('--stills') ? args[args.indexOf('--stills') + 1] : null;
 const fps = args.includes('--fps') ? +args[args.indexOf('--fps') + 1] : 30;
+const N = args.includes('--blur') ? +args[args.indexOf('--blur') + 1] : 1; // subframes per frame (motion blur)
+const SHUTTER = 0.6; // fraction of frame interval the shutter is open
 const [W, H] = (args.includes('--size') ? args[args.indexOf('--size') + 1] : '1080x1920').split('x').map(Number);
 const name = path.basename(dir);
 
@@ -37,13 +39,18 @@ if (fs.existsSync(path.join(dir, 'timeline.json')))
   const silent = path.join(dir, 'silent.mp4');
   const remixOnly = args.includes('--remix') && fs.existsSync(silent);
   if (!remixOnly) {
-  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
-    '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-r', String(fps), silent], { stdio: ['pipe', 'inherit', 'inherit'] });
+  // with --blur N: N subframes per frame are averaged (tmix) into one frame = real motion blur
+  const vf = N > 1 ? ['-vf', `tmix=frames=${N},select='eq(mod(n,${N}),${N - 1})',setpts=N/${fps}/TB`] : [];
+  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps * N), '-c:v', 'mjpeg', '-i', '-',
+    ...vf, '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', String(fps), silent], { stdio: ['pipe', 'inherit', 'inherit'] });
   const frames = Math.ceil(duration * fps);
   for (let i = 0; i < frames; i++) {
-    await page.evaluate((t) => window.seek(t), i / fps);
-    const buf = await page.screenshot({ type: 'jpeg', quality: 92 });
-    if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
+    for (let k = 0; k < N; k++) {
+      const t = (i + (N > 1 ? (k / (N - 1) - 0.5) * SHUTTER : 0)) / fps;
+      await page.evaluate((t) => window.seek(t), Math.max(0, t));
+      const buf = await page.screenshot({ type: 'jpeg', quality: 94 });
+      if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
+    }
     if (i % 150 === 0) console.log(`${name}: frame ${i}/${frames}`);
   }
   ff.stdin.end();
