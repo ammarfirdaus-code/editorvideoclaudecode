@@ -378,7 +378,7 @@
 
   // ===== S1 0–3s: kamera melayang atas meja =====
   show('s1', 0, 6);
-  tl.fromTo('#desk', { rotationX: 52, rotationZ: -26, z: -500, x: 160, y: 120 }, { rotationX: 40, rotationZ: 4, z: 120, x: -40, y: 60, duration: 3.2, ease: 'sine.inOut' }, 0);
+  tl.fromTo('#desk', { rotationX: 52, rotationZ: -26, z: -500, x: 160, y: 120 }, { rotationX: 40, rotationZ: 4, z: 120, x: -40, y: 60, duration: 3.0, ease: 'sine.inOut' }, 0);
   tl.from('#d-book', { rotation: -40, x: -200, opacity: 0, duration: 1.2, ease: 'power3.out' }, .1);
   ['#d-chip1', '#d-chip2', '#d-chip3'].forEach((c, i) => tl.from(c, { scale: 0, z: 0, duration: .45, ease: 'back.out(1.5)' }, B * (1 + i)));
   ['#d-chip1', '#d-chip2', '#d-chip3'].forEach((c, i) => tl.to(c, { z: 140 + i * 40, duration: 2, ease: 'sine.inOut' }, B * (1 + i)));
@@ -430,7 +430,7 @@
   // ===== S5 12–15s: buku terbuka dari atas + sapuan =====
   show('s5', 12, 15.05);
   tl.fromTo('#s5w', { scale: 1.25, rotation: -10, filter: 'blur(16px)' }, { scale: 1, rotation: 0, filter: 'blur(0px)', duration: .7, ease: 'power3.out' }, 12);
-  tl.to('#s5w', { scale: 1.08, rotation: 3, duration: 2, ease: 'sine.inOut' }, 12.7);
+  tl.to('#s5w', { scale: 1.08, rotation: 3, duration: 1.75, ease: 'sine.inOut' }, 12.7);
   const sw = q('#sw'); const swL = sw.getTotalLength(); sw.style.strokeDasharray = swL; sw.style.strokeDashoffset = swL;
   tl.to('#sw', { strokeDashoffset: 0, duration: .9, ease: 'power2.inOut' }, 13.5);
   tl.to('#s5w', { scale: 1.9, x: 300, y: -100, rotation: 14, filter: 'blur(20px)', duration: .6, ease: 'power3.in' }, 14.45);
@@ -449,7 +449,7 @@
   show('s7', 16.45, 19.5);
   qa('.cl').forEach((c, i) => tl.fromTo(c, { x: 0 }, { x: (i % 2 ? 1 : -1) * 120, duration: 3, ease: 'none' }, 16.45));
   tl.from('#s7name', { scale: 1.4, opacity: 0, letterSpacing: '0.1em', duration: .8, ease: 'power3.out' }, 16.5);
-  tl.fromTo('#flipbook', { rotationY: -30, y: 40 }, { rotationY: 330, y: 0, duration: 1.5, ease: 'power2.inOut' }, 16.6);
+  tl.fromTo('#flipbook', { rotationY: -30, y: 40 }, { rotationY: 330, y: 0, duration: 1.4, ease: 'power2.inOut' }, 16.6);
   tl.from('#s7stat', { opacity: 0, y: 20, duration: .4 }, 17.0);
   const st = { a: 0, b: 0 };
   tl.to(st, { a: 160, b: 13, duration: .9, ease: 'power2.out', onUpdate: () => { q('#st1').textContent = Math.round(st.a); q('#st2').textContent = Math.round(st.b); } }, 17.0);

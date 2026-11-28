@@ -10,7 +10,7 @@ const args = process.argv.slice(3);
 const stillsArg = args.includes('--stills') ? args[args.indexOf('--stills') + 1] : null;
 const fps = args.includes('--fps') ? +args[args.indexOf('--fps') + 1] : 30;
 const N = args.includes('--blur') ? +args[args.indexOf('--blur') + 1] : 1; // subframes per frame (motion blur)
-const SHUTTER = 0.6; // fraction of frame interval the shutter is open
+const SHUTTER = 0.5; // fraction of frame interval the shutter is open
 const [W, H] = (args.includes('--size') ? args[args.indexOf('--size') + 1] : '1080x1920').split('x').map(Number);
 const name = path.basename(dir);
 
