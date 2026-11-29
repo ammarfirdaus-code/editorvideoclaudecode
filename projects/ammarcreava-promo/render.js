@@ -4,6 +4,7 @@ const { chromium } = require('playwright');
 const { spawn, execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const http = require('http');
 
 const dir = path.resolve(process.argv[2]);
 const args = process.argv.slice(3);
@@ -18,11 +19,21 @@ if (fs.existsSync(path.join(dir, 'timeline.json')))
   fs.writeFileSync(path.join(dir, 'timeline.js'), 'window.TL=' + fs.readFileSync(path.join(dir, 'timeline.json'), 'utf8') + ';');
 
 (async () => {
-  const browser = await chromium.launch();
+  // serve the project folder over http so ES modules (three.js) load
+  const root = path.dirname(dir);
+  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff': 'font/woff', '.woff2': 'font/woff2', '.wav': 'audio/wav' };
+  const server = http.createServer((req, res) => {
+    const f = path.join(root, decodeURIComponent(req.url.split('?')[0]));
+    if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream' });
+    fs.createReadStream(f).pipe(res);
+  }).listen(0);
+  const port = server.address().port;
+  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   page.on('pageerror', (e) => console.error('PAGE ERROR', e.message));
-  await page.goto('file://' + path.join(dir, 'index.html'));
-  await page.waitForFunction(() => window.READY === true, null, { timeout: 30000 });
+  await page.goto(`http://127.0.0.1:${port}/${name}/index.html`);
+  await page.waitForFunction(() => window.READY === true, null, { timeout: 90000 });
   const duration = await page.evaluate(() => window.DURATION);
 
   if (stillsArg) {
@@ -31,7 +42,7 @@ if (fs.existsSync(path.join(dir, 'timeline.json')))
       await page.evaluate((t) => window.seek(t), t);
       await page.screenshot({ path: path.join(dir, 'stills', `t${String(t).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 80 });
     }
-    await browser.close();
+    await browser.close(); server.close();
     console.log('stills done');
     return;
   }
@@ -56,7 +67,7 @@ if (fs.existsSync(path.join(dir, 'timeline.json')))
   ff.stdin.end();
   await new Promise((r) => ff.on('close', r));
   }
-  await browser.close();
+  await browser.close(); server.close();
 
   // mix: VO (delayed 0) + music ducked under VO via sidechain, loudness-normalised
   const out = path.join(dir, `ammarcreava-promo-${name}.mp4`);
