@@ -314,7 +314,7 @@ const nA1 = note('#FFF27A', '28 ebook,|langkah demi|langkah'); nA1.position.set(
 const nA2 = note('#FFC4E4'); nA2.position.set(-2.4, 0.08, 2.6); nA2.rotation.y = 0.4; A.add(nA2);
 const tri = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.15, 3), mat.pink); tri.position.set(2.2, 0.14, 2.6); A.add(shadowy(tri));
 // floating chips
-const chipDefs = [['Untuk pemula', 'Mula dari kosong', true, '✦', [-1.2, 0.9, -0.5]], ['Salin prompt', 'Terus tampal ke AI', false, '⧉', [1.1, 1.05, 0.6]], ['Bahasa Melayu', '', true, 'BM', [1.9, 0.8, -1.1]]];
+const chipDefs = [['Untuk pemula', 'Mula dari kosong', true, '✦', [-3.3, 0.9, 0.2]], ['Salin prompt', 'Terus tampal ke AI', false, '⧉', [3.2, 1.05, 1.0]], ['Bahasa Melayu', '', true, 'BM', [2.6, 0.8, -2.4]]];
 const chips = chipDefs.map(([t, s, dark, ic, p]) => {
   const c = pill(2.3, 0.62, { color: dark ? '#7C3AED' : '#FFFFFF', draw: labelDraw(t, s, dark, ic) }); c.position.set(...p); c.rotation.x = -0.9; A.add(c); return c;
 });
@@ -325,7 +325,7 @@ const hero = pill(4.6, 1.5, { r: 0.32, depth: 0.2, draw: (x, w, h) => {
   x.fillStyle = '#7B7296'; x.font = `500 ${h * 0.16}px "DM Sans"`; x.fillText('Salin & tampal, tanpa coding', h * 0.27, h * 0.76);
   x.fillStyle = '#7C3AED'; x.beginPath(); x.arc(w - h * 0.42, h / 2, h * 0.2, 0, 7); x.fill(); x.fillStyle = '#fff'; x.font = `800 ${h * 0.2}px "Bricolage Grotesque"`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('✦', w - h * 0.42, h / 2 + 2);
 } });
-hero.position.set(0.6, 0.2, 0.9); hero.scale.setScalar(0.01); A.add(hero);
+hero.position.set(0.5, 0.2, 2.1); hero.scale.setScalar(0.01); A.add(hero);
 const curHero = cursor(1.1); curHero.position.set(2.6, 0.6, 3.2); curHero.visible = false; A.add(curHero);
 // S5 spread (further back on the same desk)
 const S5 = new THREE.Group(); S5.position.set(0, 0.06, -14); A.add(S5);
@@ -366,9 +366,9 @@ function room(x0) {
 const R = room(40);
 const tableTop = new THREE.Mesh(new RoundedBoxGeometry(6.4, 0.14, 2.2, 3, 0.05), mat.white); tableTop.position.set(-0.4, 1.55, -2.2); R.add(shadowy(tableTop));
 [[-3.4, -3], [2.6, -3], [-3.4, -1.4], [2.6, -1.4]].forEach(([x, z]) => { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.5), mat.lilac); l.position.set(x, 0.75, z); R.add(shadowy(l)); });
-const mon = new THREE.Mesh(new RoundedBoxGeometry(2.0, 1.3, 0.1, 3, 0.04), new THREE.MeshStandardMaterial({ color: '#2A2045', roughness: 0.4 })); mon.position.set(-0.6, 2.55, -2.7); R.add(shadowy(mon));
-const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.84, 1.14), new THREE.MeshBasicMaterial({ map: canvasTex(560, 350, (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(T.logo.image, w / 2 - 110, h / 2 - 110, 220, 220); }), toneMapped: false })); scr.position.set(-0.6, 2.55, -2.64); R.add(scr);
-const stand = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.5, 0.1), mat.violetDeep); stand.position.set(-0.6, 1.85, -2.75); R.add(stand);
+const mon = new THREE.Mesh(new RoundedBoxGeometry(2.0, 1.3, 0.1, 3, 0.04), new THREE.MeshStandardMaterial({ color: '#2A2045', roughness: 0.4 })); mon.position.set(-2.5, 2.55, -2.7); R.add(shadowy(mon));
+const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.84, 1.14), new THREE.MeshBasicMaterial({ map: canvasTex(560, 350, (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(T.logo.image, w / 2 - 110, h / 2 - 110, 220, 220); }), toneMapped: false })); scr.position.set(-2.5, 2.55, -2.64); R.add(scr);
+const stand = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.5, 0.1), mat.violetDeep); stand.position.set(-2.5, 1.85, -2.75); R.add(stand);
 // ebook terbuka di atas stand (latar butang Belajar, seperti rujukan)
 const standBook = new THREE.Group(); standBook.position.set(0.9, 1.62, -2.5); standBook.rotation.y = -0.12; R.add(standBook);
 { const easel = new THREE.Mesh(new RoundedBoxGeometry(2.0, 1.45, 0.06, 3, 0.02), new THREE.MeshStandardMaterial({ color: '#D9C9FF', roughness: 0.7 })); easel.position.set(0, 0.78, -0.05); easel.rotation.x = -0.22; standBook.add(easel);
@@ -376,7 +376,7 @@ const standBook = new THREE.Group(); standBook.position.set(0.9, 1.62, -2.5); st
   const pL = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 1.3), new THREE.MeshStandardMaterial({ map: T['panduan-claude-pemula'], roughness: 0.6 })); pL.position.set(-0.47, 0.8, 0.0); pL.rotation.set(-0.22, 0.12, 0); standBook.add(pL);
   const pR = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 1.3), new THREE.MeshStandardMaterial({ map: pageCanvas('Belajar|Prompt', 'BAB 02', 2), roughness: 0.8 })); pR.position.set(0.47, 0.8, 0.0); pR.rotation.set(-0.22, -0.12, 0); standBook.add(pR); shadowy(standBook); }
 const fgBook = book('ai-jadi-duit', 1.6, 2.28, 0.14, true); fgBook.visible = false; R.add(fgBook);
-const cupR = cup(0.55); cupR.position.set(-2.6, 1.62, -2.3); R.add(cupR);
+const cupR = cup(0.55); cupR.position.set(-3.2, 1.62, -2.0); R.add(cupR);
 const chair = new THREE.Group(); R.add(chair); chair.position.set(4.3, 0, -1.2); chair.rotation.y = -0.5;
 const dotTex = canvasTex(256, 256, (x) => { x.fillStyle = '#8B5CF6'; x.fillRect(0, 0, 256, 256); x.fillStyle = '#fff'; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { x.beginPath(); x.arc(16 + i * 32, 16 + j * 32, 5, 0, 7); x.fill(); } });
 const back = new THREE.Mesh(new RoundedBoxGeometry(1.6, 1.9, 0.25, 4, 0.12), new THREE.MeshStandardMaterial({ map: dotTex, roughness: 0.6 })); back.position.set(0, 2.1, -0.5); chair.add(back);
@@ -384,7 +384,7 @@ const seat = new THREE.Mesh(new RoundedBoxGeometry(1.7, 0.25, 1.5, 4, 0.1), mat.
 const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1), mat.violetDeep); leg.position.set(0, 0.5, 0.2); chair.add(leg); shadowy(chair);
 const curR = cursor(0.6); curR.position.set(1.0, 1.1, 0.8); R.add(curR);
 // big button
-const btn = new THREE.Group(); btn.position.set(0.85, 2.0, -1.55); R.add(btn); btn.scale.setScalar(0.001);
+const btn = new THREE.Group(); btn.position.set(0.85, 2.05, -1.2); R.add(btn); btn.scale.setScalar(0.001);
 const btnBase = pill(5.2, 1.6, { depth: 0.28, color: '#C9B6F7' }); btnBase.position.z = -0.3; btn.add(btnBase);
 const btnTop = pill(5.2, 1.6, { depth: 0.3, color: '#FFFFFF' }); btn.add(btnTop);
 const btnTxt = text3d('Belajar', 0.78, { depth: 0.16, front: '#7C3AED', side: '#4C1D95' }); btnTxt.position.z = 0.44; btn.add(btnTxt);
@@ -475,7 +475,7 @@ const applySkyFlip = () => { const p = skyFlip.p; skyCover.userData.set(p * 1.7)
 const F = set(200);
 const ringA = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.3, 32, 160, Math.PI * 1.25), mat.violet); ringA.position.set(0, 3, -2); F.add(shadowy(ringA));
 const ringB = new THREE.Mesh(new THREE.TorusGeometry(3.7, 0.03, 8, 160, Math.PI * 1.6), new THREE.MeshBasicMaterial({ color: '#C4B5FD' })); ringB.position.set(0, 3, -2.2); F.add(ringB);
-const ghost = text3d('Claude', 1.5, { depth: 0.1, front: '#EEE6FF', side: '#E1D5FF' }); ghost.position.set(0, 3, -3.2); F.add(ghost);
+const ghost = new THREE.Group(); F.add(ghost);
 const folder = new THREE.Group(); folder.position.set(0, 3, 0); F.add(folder);
 { const fm = new THREE.MeshPhysicalMaterial({ color: '#8B5CF6', roughness: 0.35, clearcoat: 0.6 });
   const backP = new THREE.Mesh(new RoundedBoxGeometry(2.6, 1.8, 0.08, 3, 0.04), fm); folder.add(backP);
@@ -487,6 +487,7 @@ pdf.position.set(0, 0, 0.1); folder.add(pdf);
 
 // ================= SET G: penutup (S11) =================
 const G = room(240);
+G.children.forEach((c) => { if (c.position.z < -3.5 && c.position.y > 1.5) c.position.x += 4.6; });
 const deskG = new THREE.Mesh(new RoundedBoxGeometry(14, 0.2, 5, 3, 0.06), mat.white); deskG.position.set(0, 1.0, -1.2); G.add(shadowy(deskG));
 const cupG = cup(0.8); cupG.position.set(4.9, 1.1, -2.6); G.add(cupG);
 const nG = note('#DCD0FF'); nG.position.set(5.6, 1.11, 0.4); nG.rotation.y = 0.5; G.add(nG);
@@ -518,7 +519,7 @@ const confetti = []; const cc = ['#7C3AED', '#EC4899', '#FACC15', '#A78BFA', '#F
 for (let i = 0; i < 40; i++) {
   const geo = i % 3 === 0 ? new THREE.OctahedronGeometry(0.11) : i % 3 === 1 ? new THREE.TetrahedronGeometry(0.12) : new THREE.BoxGeometry(0.16, 0.16, 0.03);
   const m = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: cc[i % 5], roughness: 0.3, clearcoat: 1 }));
-  m.userData = { a: rnd() * Math.PI * 2, r: 1.6 + rnd() * 2.2, y: (rnd() - 0.4) * 4.2, sp: 0.5 + rnd(), rot: rnd() * 6 };
+  m.userData = { a: rnd() * Math.PI * 2, r: 1.3 + rnd() * 1.1, y: (rnd() - 0.4) * 4.2, sp: 0.5 + rnd(), rot: rnd() * 6 };
   m.scale.setScalar(0.001); G.add(m); confetti.push(m);
 }
 const confState = { p: 0 };
@@ -533,7 +534,7 @@ const mkFly = marker.clone(); mkFly.scale.setScalar(0.9); mkFly.visible = false;
 // bekas pensel untuk makro S4
 const cupC = cup(1.0); cupC.position.set(-4.6, 0, -2.4); C.add(cupC);
 // reben + "AI" dalam set nota
-const ribCurve = new THREE.CatmullRomCurve3([[-9, 1.8, -5], [-6, 2.2, -3], [-4.6, 3.4, -2.4], [-5.6, 4.0, -3.0], [-6.2, 3.0, -2.6], [-4.0, 2.3, -2.6], [-1, 2.6, -2.8], [2.5, 3.0, -3.0], [5.5, 3.5, -3.6], [9, 2.8, -5]].map((p) => new THREE.Vector3(...p)), false, 'centripetal');
+const ribCurve = new THREE.CatmullRomCurve3([[-9, 1.6, -5], [-6, 1.9, -3], [-4.6, 3.1, -2.4], [-5.6, 3.7, -3.0], [-6.2, 2.7, -2.6], [-4.0, 1.7, -2.6], [-1, 1.5, -2.6], [2.5, 1.6, -2.8], [5.5, 2.1, -3.6], [9, 2.4, -5]].map((p) => new THREE.Vector3(...p)), false, 'centripetal');
 const ribGeo = new THREE.TubeGeometry(ribCurve, 300, 0.05, 10, false);
 const rib = new THREE.Mesh(ribGeo, new THREE.MeshPhysicalMaterial({ color: '#8B5CF6', roughness: 0.25, clearcoat: 1 })); shadowy(rib); Dset.add(rib);
 const ribState = { p: 0 }; const ribTotal = ribGeo.index.count;
@@ -582,37 +583,37 @@ tl.set(deskFlip, { p: 0.12 }, 0); tl.to(deskFlip, { p: 1, duration: 0.55, ease: 
 [bkA2, bkA3, bkA4].forEach((b, i) => tl.from(b.position, { x: b.position.x * 1.25, z: b.position.z * 1.25, duration: 1.2, ease: 'power2.out' }, 0));
 chips.forEach((c, i) => {
   tl.fromTo(c.scale, { x: 0.001, y: 0.001, z: 0.001 }, { x: 1, y: 1, z: 1, duration: 0.4, ease: 'back.out(1.5)' }, 0.6 + i * 0.14);
-  tl.fromTo(c.position, { y: 0.4 }, { y: c.position.y + 0.5, duration: 2.4, ease: 'power1.out' }, 0.6 + i * 0.14);
+  tl.fromTo(c.position, { y: 1.05 }, { y: 1.6, duration: 2.4, ease: 'power1.out' }, 0.6 + i * 0.14);
   tl.to(c.rotation, { z: (i - 1) * 0.15, x: -0.55, duration: 2.4, ease: 'power1.out' }, 0.6 + i * 0.14);
 });
 // kursor: di tengah buku sejak awal, kemudian naik ke arah kamera semasa kamera menyelam
-along(tl, curA, [[0.5, 1.1, 0.7], [0.2, 1.2, 0.3], [-0.5, 1.35, -0.1], [0.4, 1.9, 1.6], [1.5, 2.3, 3.0]], 0, 1.95, 'power1.inOut');
+along(tl, curA, [[0.6, 1.7, 0.8], [0.3, 1.75, 0.4], [-0.3, 1.85, 0.1], [0.5, 2.2, 1.8], [1.5, 2.5, 3.0]], 0, 1.95, 'power1.inOut');
 tl.set(hero.scale, { x: 0.001, y: 0.001, z: 0.001 }, 0);
 tl.to(hero.scale, { x: 0.55, y: 0.55, z: 0.55, duration: 0.4, ease: 'back.out(1.4)' }, 1.8);
-tl.fromTo(hero.position, { y: 0.4 }, { y: 1.7, duration: 0.5, ease: 'power3.out' }, 1.8);
+tl.fromTo(hero.position, { y: 0.6 }, { y: 2.0, duration: 0.5, ease: 'power3.out' }, 1.8);
 tl.fromTo(hero.rotation, { x: -1.2, z: -0.35 }, { x: -0.16, z: -0.12, duration: 0.55, ease: 'power3.out' }, 1.8);
 tl.to(hero.rotation, { z: -0.05, y: 0.08, duration: 1.1, ease: 'none' }, 2.35);
 tl.set(curA, { visible: false }, 1.98);
 tl.set(curHero, { visible: true }, 1.95);
-along(tl, curHero, [[3.6, -0.3, 4.2], [2.7, 0.55, 4.0], [2.3, 0.9, 3.85], [2.15, 1.05, 3.8]], 1.95, 1.05, 'power2.out');
+along(tl, curHero, [[3.6, 0.2, 4.6], [2.7, 1.0, 4.3], [2.25, 1.35, 4.1], [2.1, 1.5, 4.05]], 1.95, 1.05, 'power2.out');
 tl.set(wipeBook, { visible: true }, 2.95);
 along(tl, wipeBook, [[0.8, 1.0, 1.2], [2.6, 2.5, 4.6], [4.35, 3.5, 7.35]], 2.95, 0.27, 'power1.in');
 tl.fromTo(wipeBook.rotation, { y: -1.2, z: 0.5, x: 0.3 }, { y: 0.4, z: -0.2, x: -0.1, duration: 0.27, ease: 'none', immediateRender: false }, 2.95);
 
 // ---- 3.20–5.30 bilik: kamera senget -> lurus sambil menolak masuk; kursor mendekati kanta berterusan; objek depan lalu 3.75 ----
 showSet(R, 3.2, 9.0); bgAt(3.2, '#E3D6FF');
-ovShow('s3info', 3.45, 5.2); tl.from('#s3info > div', { opacity: 0, x: -40, duration: 0.45, ease: 'power2.out' }, 3.45);
+ovShow('s3info', 3.95, 5.15); tl.from('#s3info > div', { opacity: 0, x: -40, duration: 0.45, ease: 'power2.out' }, 3.95);
 along(tl, curR, [[0.5, 2.05, -0.4], [0.7, 2.15, 0.8], [0.95, 2.35, 2.6], [1.15, 2.6, 4.8], [1.3, 2.85, 7.2]], 3.3, 1.95, 'power1.in');
 tl.fromTo(curR.scale, { x: 0.6, y: 0.6, z: 0.6 }, { x: 1.0, y: 1.0, z: 1.0, duration: 1.95, ease: 'power1.in', immediateRender: false }, 3.3);
 tl.set(curR, { visible: false }, 5.3);
-tl.set(fgBook, { visible: true }, 3.6); tl.set(fgBook, { visible: false }, 4.15);
-along(tl, fgBook, [[-1.0, 2.4, 6.0], [0.6, 2.6, 7.0], [2.4, 2.8, 7.6]], 3.6, 0.55, 'none');
+tl.set(fgBook, { visible: true }, 3.55); tl.set(fgBook, { visible: false }, 3.92);
+along(tl, fgBook, [[-3.2, 2.0, 5.2], [-1.6, 2.3, 6.6], [0.2, 2.6, 7.8]], 3.55, 0.37, 'none');
 tl.fromTo(fgBook.rotation, { y: 0.6, z: 0.2 }, { y: -0.3, z: -0.1, duration: 0.55, ease: 'none', immediateRender: false }, 3.6);
 
 // ---- 5.30–7.33 dekat ebook di atas stand; butang Belajar muncul di depannya 5.75; klik 6.83 ----
 tl.set(btn.scale, { x: 0.001, y: 0.001, z: 0.001 }, 0);
 tl.to(btn.scale, { x: 0.34, y: 0.34, z: 0.34, duration: 0.45, ease: 'back.out(1.4)' }, 5.75);
-tl.fromTo(btn.position, { y: 1.75 }, { y: 2.0, duration: 0.55, ease: 'power3.out' }, 5.75);
+tl.fromTo(btn.position, { y: 1.85 }, { y: 2.1, duration: 0.55, ease: 'power3.out' }, 5.75);
 tl.fromTo(btn.rotation, { x: -0.6, y: 0.35 }, { x: -0.05, y: -0.08, duration: 0.6, ease: 'power3.out' }, 5.75);
 along(tl, curBtn, [[3.2, -2.0, 2.4], [2.1, -1.0, 1.5], [1.4, -0.4, 0.95], [1.35, -0.35, 0.9]], 6.0, 0.7, 'power2.out');
 tl.to(btnTop.position, { z: -0.2, duration: 0.08, ease: 'power2.in' }, 6.75);
@@ -679,15 +680,15 @@ tl.fromTo('#rays2 svg', { rotation: -30, scale: 0.8 }, { rotation: 10, scale: 1.
 showSet(E, 15.83, 18.4); bgAt(15.83, '#E6DAFF');
 clouds.forEach((c, i) => tl.to(c.position, { x: c.position.x + (i % 2 ? 1.0 : -1.0), duration: 2.6, ease: 'none' }, 15.83));
 tl.fromTo(brand.scale, { x: 0.5, y: 0.5, z: 0.5 }, { x: 1, y: 1, z: 1, duration: 0.9, ease: 'power2.out' }, 15.83);
-along(tl, skyBook, [[1.2, 4.6, -7.0], [0.6, 3.6, -4.2], [-0.2, 2.7, -1.8], [-0.4, 2.6, -1.4]], 15.83, 0.6, 'power2.out');
+along(tl, skyBook, [[1.6, 6.4, -7.0], [0.9, 5.3, -4.4], [0.0, 4.6, -2.2], [-0.2, 4.5, -2.0]], 15.83, 0.6, 'power2.out');
 tl.fromTo(skyBook.rotation, { x: 0.9, y: -2.4, z: 0.5 }, { x: 0.05, y: -0.3, z: 0.05, duration: 0.65, ease: 'power3.out', immediateRender: false }, 15.83);
 tl.set(skyFlip, { p: 0 }, 15.8); tl.to(skyFlip, { p: 1, duration: 0.8, ease: 'power1.inOut', onUpdate: applySkyFlip }, 16.3);
 tl.to(skyBook.rotation, { y: 0.15, duration: 1.5, ease: 'sine.inOut' }, 16.5);
-tl.to(skyBook.position, { y: 3.5, z: -2.2, duration: 1.4, ease: 'sine.inOut' }, 17.0);
+tl.to(skyBook.position, { y: 4.3, z: -2.6, duration: 1.4, ease: 'sine.inOut' }, 17.0);
 ovShow('s7stat', 16.3, 17.2); tl.from('#s7stat > div', { opacity: 0, y: 20, duration: 0.35, ease: 'power2.out' }, 16.3);
 const stc = { a: 0, b: 0 };
 tl.to(stc, { a: 160, b: 13, duration: 0.8, ease: 'power2.out', onUpdate: () => { q('#st1').textContent = Math.round(stc.a); q('#st2').textContent = Math.round(stc.b); } }, 16.3);
-tl.to(brand.scale, { y: 0.001, duration: 0.2, ease: 'power2.in' }, 17.1);
+tl.to(brand.scale, { y: 0.001, duration: 0.2, ease: 'power2.in' }, 17.1); tl.set(brand, { visible: false }, 17.3); tl.set(brand, { visible: true }, 15.8);
 ovShow('panelwrap', 17.35, 18.4);
 tl.fromTo('#panel', { y: 470 }, { y: 0, duration: 0.45, ease: 'power3.out' }, 17.35);
 tl.from('.sc', { y: 120, opacity: 0, duration: 0.4, stagger: 0.1, ease: 'back.out(1.5)' }, 17.55);
@@ -704,7 +705,7 @@ tl.fromTo(folder.scale, { x: 0.5, y: 0.5, z: 0.5 }, { x: 1, y: 1, z: 1, duration
 tl.fromTo(pdf.position, { y: 0, z: 0.1 }, { y: 1.15, z: 0.12, duration: 0.4, ease: 'back.out(1.5)' }, 19.0);
 tl.to(pdf.rotation, { z: 0.15, duration: 0.4 }, 19.0);
 tl.to([ringA.position, ringB.position, ghost.position], { y: 12, duration: 0.25, ease: 'power2.in' }, 19.4);
-tl.to(folder.position, { y: -3, duration: 0.25, ease: 'power2.in' }, 19.4);
+tl.to(folder.scale, { x: 0.001, y: 0.001, z: 0.001, duration: 0.18, ease: 'power2.in' }, 19.38); tl.set(folder, { visible: false }, 19.56); tl.set(folder, { visible: true }, 18.4);
 tl.fromTo(fileSlab.position, { x: 1.4, y: 1.6, z: 0 }, { x: 0.6, y: 2.4, z: 0.2, duration: 0.5, ease: 'power2.out', immediateRender: false }, 19.5);
 tl.fromTo(fileSlab.rotation, { x: -1.1, z: 0.6 }, { x: -0.6, z: 0.35, duration: 0.5, ease: 'power2.out', immediateRender: false }, 19.5);
 tl.fromTo(fileSlab.scale, { x: 0.001, y: 0.001, z: 0.001 }, { x: 1, y: 1, z: 1, duration: 0.2, ease: 'power2.out', immediateRender: false }, 19.5);
