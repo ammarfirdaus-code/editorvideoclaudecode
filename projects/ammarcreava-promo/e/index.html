@@ -101,8 +101,8 @@
 
   <div class="ov" id="speed" style="z-index:30"><svg id="speedsvg" width="1920" height="1080" style="position:absolute;inset:0"></svg></div>
   <div class="ov" id="limefill" style="z-index:31; background:radial-gradient(circle at 45% 50%, #F0FF9C, #C8F14A 55%, #94B81F)"></div>
-  <div class="ov" id="impact" style="z-index:31; background:radial-gradient(circle at 50% 50%, #A78BFA, #6D28D9 80%)"><div style="position:absolute;inset:0;background-image:radial-gradient(rgba(30,10,70,.35) 3px, transparent 3.5px);background-size:18px 18px"></div><svg id="impactsvg" width="1920" height="1080" style="position:absolute;inset:0"></svg></div>
-  <div class="ov" id="rays2" style="z-index:31; background:#FFFFFF"><svg width="1920" height="1080" viewBox="-960 -540 1920 1080" style="position:absolute;inset:0"><g id="raylines" stroke="#E4D9FF" stroke-width="3"></g><path d="M -200 -300 A 360 360 0 0 1 160 330" fill="none" stroke="#7C3AED" stroke-width="8" stroke-linecap="round"/></svg></div>
+  <div class="ov" id="impact" style="z-index:31; background:radial-gradient(circle at 50% 50%, #A78BFA, #6D28D9 80%)"><div style="position:absolute;inset:0;background-image:radial-gradient(rgba(30,10,70,.35) 3px, transparent 3.5px);background-size:18px 18px"></div><svg id="impactsvg" width="1920" height="1080" style="position:absolute;inset:0"></svg><div class="cover" style="left:860px; top:400px; width:200px; height:286px; background-image:url(../assets/panduan-claude-pemula.jpg); transform:rotate(-24deg); filter:brightness(.55) saturate(.6)"></div></div>
+  <div class="ov" id="rays2" style="z-index:31; background:#FFFFFF"><svg width="1920" height="1080" viewBox="-960 -540 1920 1080" style="position:absolute;inset:0"><g id="raylines" stroke="#E4D9FF" stroke-width="3"></g><path d="M -200 -300 A 360 360 0 0 1 160 330" fill="none" stroke="#7C3AED" stroke-width="8" stroke-linecap="round"/></svg><div class="cover" id="raybook" style="left:900px; top:470px; width:110px; height:157px; background-image:url(../assets/panduan-claude-pemula.jpg); transform:rotate(12deg)"></div></div>
   <div class="ov" id="blank" style="z-index:31; background:#F8F5FF"></div>
   <div id="parts"></div>
   <div id="halftone"></div>
@@ -314,7 +314,7 @@ const nA1 = note('#FFF27A', '28 ebook,|langkah demi|langkah'); nA1.position.set(
 const nA2 = note('#FFC4E4'); nA2.position.set(-2.4, 0.08, 2.6); nA2.rotation.y = 0.4; A.add(nA2);
 const tri = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.15, 3), mat.pink); tri.position.set(2.2, 0.14, 2.6); A.add(shadowy(tri));
 // floating chips
-const chipDefs = [['Untuk pemula', 'Mula dari kosong', true, '✦', [-1.9, 1.1, -0.6]], ['Salin prompt', 'Terus tampal ke AI', false, '⧉', [1.6, 1.3, 0.7]], ['Bahasa Melayu', '', true, 'BM', [2.7, 1.0, -1.7]]];
+const chipDefs = [['Untuk pemula', 'Mula dari kosong', true, '✦', [-1.2, 0.9, -0.5]], ['Salin prompt', 'Terus tampal ke AI', false, '⧉', [1.1, 1.05, 0.6]], ['Bahasa Melayu', '', true, 'BM', [1.9, 0.8, -1.1]]];
 const chips = chipDefs.map(([t, s, dark, ic, p]) => {
   const c = pill(2.3, 0.62, { color: dark ? '#7C3AED' : '#FFFFFF', draw: labelDraw(t, s, dark, ic) }); c.position.set(...p); c.rotation.x = -0.9; A.add(c); return c;
 });
@@ -339,12 +339,13 @@ const sbTex = canvasTex(630, 900, (x, w, h) => {
 const sp1 = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.12, 3), [mat.pageEdge, mat.pageEdge, new THREE.MeshStandardMaterial({ map: sbTex, roughness: 0.7 }), mat.pageEdge, mat.pageEdge, mat.pageEdge]);
 sp1.position.set(-1.07, 0.06, 0); shadowy(sp1); S5.add(sp1);
 const sp2 = book('combo-siri-ai-bm'); sp2.position.set(1.07, 0.07, 0); S5.add(sp2);
-S5.rotation.y = -0.06;
+S5.rotation.y = 0;
 const n5 = note('#FFF27A', '28 ebook|langkah|demi langkah'); n5.position.set(3.2, 0.03, -0.3); n5.rotation.y = -0.15; S5.add(n5);
 const cup5 = cup(0.9); cup5.position.set(-3.0, 0, -1.6); S5.add(cup5);
 const cur5 = cursor(0.55); cur5.position.set(2.4, 0.9, 1.2); cur5.rotation.x = -1.2; S5.add(cur5);
-const swCurve = new THREE.CatmullRomCurve3([[-4.2, 0.25, 2.4], [-2, 0.5, 0.6], [-0.2, 0.45, 1.3], [1.2, 0.55, -0.4], [2.8, 0.4, -1.8], [5, 0.3, -1.2]].map((p) => new THREE.Vector3(...p)));
-const swGeo = new THREE.TubeGeometry(swCurve, 240, 0.11, 12, false);
+const swCurve = new THREE.CatmullRomCurve3([[-4.6, 0.2, 1.9], [-2.4, 0.3, 1.2], [-0.6, 0.32, 1.6], [0.8, 0.35, 0.3], [2.4, 0.3, -1.3], [3.6, 0.28, -0.4], [5.2, 0.25, -1.6]].map((p) => new THREE.Vector3(...p)));
+const swGeo = new THREE.TubeGeometry(swCurve, 240, 0.05, 12, false);
+const papers = [[-3.6, 1.2], [-1.8, 2.2], [2.9, 1.9], [3.8, -0.6]].map(([x, z], i) => { const pp = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.01, 1.7), mat.paper); pp.position.set(x, 0.02, z); pp.rotation.y = (i - 1.5) * 0.3; S5.add(shadowy(pp)); return pp; });
 const swMesh = new THREE.Mesh(swGeo, new THREE.MeshPhysicalMaterial({ color: '#EC4899', roughness: 0.25, clearcoat: 1 })); shadowy(swMesh); S5.add(swMesh);
 const swState = { p: 0 }; const swTotal = swGeo.index.count, swStep = 12 * 6;
 const applySw = () => swGeo.setDrawRange(0, Math.floor(swState.p * swTotal / swStep) * swStep);
@@ -368,7 +369,13 @@ const tableTop = new THREE.Mesh(new RoundedBoxGeometry(6.4, 0.14, 2.2, 3, 0.05),
 const mon = new THREE.Mesh(new RoundedBoxGeometry(2.0, 1.3, 0.1, 3, 0.04), new THREE.MeshStandardMaterial({ color: '#2A2045', roughness: 0.4 })); mon.position.set(-0.6, 2.55, -2.7); R.add(shadowy(mon));
 const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.84, 1.14), new THREE.MeshBasicMaterial({ map: canvasTex(560, 350, (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(T.logo.image, w / 2 - 110, h / 2 - 110, 220, 220); }), toneMapped: false })); scr.position.set(-0.6, 2.55, -2.64); R.add(scr);
 const stand = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.5, 0.1), mat.violetDeep); stand.position.set(-0.6, 1.85, -2.75); R.add(stand);
-const bkR = book('claude-untuk-pemasaran', 0.75, 1.07, 0.1, true); bkR.position.set(1.2, 2.16, -2.6); bkR.rotation.y = -0.2; R.add(bkR);
+// ebook terbuka di atas stand (latar butang Belajar, seperti rujukan)
+const standBook = new THREE.Group(); standBook.position.set(0.9, 1.62, -2.5); standBook.rotation.y = -0.12; R.add(standBook);
+{ const easel = new THREE.Mesh(new RoundedBoxGeometry(2.0, 1.45, 0.06, 3, 0.02), new THREE.MeshStandardMaterial({ color: '#D9C9FF', roughness: 0.7 })); easel.position.set(0, 0.78, -0.05); easel.rotation.x = -0.22; standBook.add(easel);
+  const lip = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.08, 0.2), mat.violetDeep); lip.position.set(0, 0.08, 0.12); standBook.add(lip);
+  const pL = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 1.3), new THREE.MeshStandardMaterial({ map: T['panduan-claude-pemula'], roughness: 0.6 })); pL.position.set(-0.47, 0.8, 0.0); pL.rotation.set(-0.22, 0.12, 0); standBook.add(pL);
+  const pR = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 1.3), new THREE.MeshStandardMaterial({ map: pageCanvas('Belajar|Prompt', 'BAB 02', 2), roughness: 0.8 })); pR.position.set(0.47, 0.8, 0.0); pR.rotation.set(-0.22, -0.12, 0); standBook.add(pR); shadowy(standBook); }
+const fgBook = book('ai-jadi-duit', 1.6, 2.28, 0.14, true); fgBook.visible = false; R.add(fgBook);
 const cupR = cup(0.55); cupR.position.set(-2.6, 1.62, -2.3); R.add(cupR);
 const chair = new THREE.Group(); R.add(chair); chair.position.set(4.3, 0, -1.2); chair.rotation.y = -0.5;
 const dotTex = canvasTex(256, 256, (x) => { x.fillStyle = '#8B5CF6'; x.fillRect(0, 0, 256, 256); x.fillStyle = '#fff'; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { x.beginPath(); x.arc(16 + i * 32, 16 + j * 32, 5, 0, 7); x.fill(); } });
@@ -377,7 +384,7 @@ const seat = new THREE.Mesh(new RoundedBoxGeometry(1.7, 0.25, 1.5, 4, 0.1), mat.
 const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1), mat.violetDeep); leg.position.set(0, 0.5, 0.2); chair.add(leg); shadowy(chair);
 const curR = cursor(0.6); curR.position.set(1.0, 1.1, 0.8); R.add(curR);
 // big button
-const btn = new THREE.Group(); btn.position.set(-0.4, 2.3, 1.4); R.add(btn); btn.scale.setScalar(0.001);
+const btn = new THREE.Group(); btn.position.set(0.85, 2.0, -1.55); R.add(btn); btn.scale.setScalar(0.001);
 const btnBase = pill(5.2, 1.6, { depth: 0.28, color: '#C9B6F7' }); btnBase.position.z = -0.3; btn.add(btnBase);
 const btnTop = pill(5.2, 1.6, { depth: 0.3, color: '#FFFFFF' }); btn.add(btnTop);
 const btnTxt = text3d('Belajar', 0.78, { depth: 0.16, front: '#7C3AED', side: '#4C1D95' }); btnTxt.position.z = 0.44; btn.add(btnTxt);
@@ -417,7 +424,7 @@ const marker = new THREE.Group(); page.add(marker);
   const cap = new THREE.Mesh(new THREE.SphereGeometry(0.22, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), lime); cap.position.y = 2.65; marker.add(cap);
   const nose = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.14, 0.35, 32), new THREE.MeshStandardMaterial({ color: '#9BBE1F' })); nose.position.y = 0.3; marker.add(nose);
   const tip = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.18, 0.08), new THREE.MeshStandardMaterial({ color: '#3A3A0A' })); tip.position.y = 0.06; marker.add(tip); shadowy(marker); }
-marker.rotation.set(0.35, 0, -0.5); marker.scale.setScalar(0.75);
+marker.rotation.set(0.12, 0, -0.2); marker.scale.setScalar(0.75);
 const mk = { p: 0, lift: 1 };
 const applyMk = () => { marker.position.set(hl.x0 + hlLen * mk.p, 0.07 + mk.lift * 1.2, hl.z + 0.12); hlMesh.scale.x = Math.max(0.0001, hlLen * hlState.p); };
 const hlState = { p: 0 };
@@ -427,13 +434,25 @@ const Dset = set(120);
 const flyers = [];
 const nCols = [['#FFF27A', '#5b4a00'], ['#FFC4E4', '#7a1648'], ['#DCD0FF', '#3b1d80'], ['#8B5CF6', '#ffffff']];
 const nTxt = ['Prompt|siap', 'Tanpa|coding', 'Kapsyen|jualan', 'Poster|AI', 'Video|pendek', 'Idea|konten', '', ''];
-for (let i = 0; i < 18; i++) {
+for (let i = 0; i < 28; i++) {
   const [c, ink] = nCols[i % 4]; const n = note(c, nTxt[i % 8], ink); n.rotation.x = Math.PI / 2;
   const holder = new THREE.Group(); holder.add(n); Dset.add(holder);
-  holder.userData = { x: (rnd() - 0.5) * 9, y: 1 + rnd() * 5, z: -2 - rnd() * 14, ry: (rnd() - 0.5) * 1.6, rz: (rnd() - 0.5) * 0.8, s: 0.6 + rnd() * 0.8 };
+  const hx = (rnd() - 0.5) * 12; holder.userData = { x: Math.abs(hx) < 3.4 ? hx + Math.sign(hx || 1) * 3.4 : hx, y: 0.4 + rnd() * 5.6, z: -1 - rnd() * 9, ry: (rnd() - 0.5) * 1.4, rz: (rnd() - 0.5) * 0.8, s: 0.9 + rnd() * 1.0 };
   holder.scale.setScalar(holder.userData.s); flyers.push(holder);
 }
-const balls = [[-1.6, 3.2, -3, 0.9, 0], [0, 3.6, -4, 1.2, 1], [1.5, 3.1, -3.4, 0.95, 0], [-2.8, 2.6, -2.5, 0.55, 1], [2.8, 2.7, -2.6, 0.6, 0]].map(([x, y, z, r, pk]) => { const b = ball(r, pk); b.position.set(x, y, z); b.scale.setScalar(0.001); Dset.add(b); return b; });
+// "ebook": huruf 3D per aksara; bola diletak di tempat setiap huruf (bola -> huruf seperti rujukan)
+const ebookLetters = []; const balls = [];
+{ const word = 'ebook', size = 1.5, cols = [['#8B5CF6', '#4C1D95'], ['#EC4899', '#9D174D'], ['#A78BFA', '#5B21B6'], ['#F472B6', '#9D174D'], ['#7C3AED', '#3B0F86']];
+  const res = font.data.resolution; let x = 0; const xs = [];
+  [...word].forEach((ch) => { xs.push(x); x += font.data.glyphs[ch].ha * size / res; });
+  const total = x;
+  [...word].forEach((ch, i) => {
+    const geo = new TextGeometry(ch, { font, size, depth: 0.6, curveSegments: 12, bevelEnabled: true, bevelThickness: 0.14, bevelSize: 0.05, bevelSegments: 4 });
+    geo.computeBoundingBox(); const bb = geo.boundingBox; const cx = (bb.max.x + bb.min.x) / 2; geo.translate(-cx, -size * 0.36, -0.3);
+    const m = new THREE.Mesh(geo, [new THREE.MeshPhysicalMaterial({ color: cols[i][0], roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.05 }), new THREE.MeshStandardMaterial({ color: cols[i][1], roughness: 0.35 })]);
+    const px = xs[i] + cx - total / 2; m.position.set(px, 3.2, -3.0); m.scale.setScalar(0.001); Dset.add(shadowy(m)); ebookLetters.push(m);
+    const b = ball(0.62 + (i % 2) * 0.12, i % 2 === 1); b.position.set(px, 3.2 + (i % 2 ? 0.15 : -0.1), -3.0); b.scale.setScalar(0.001); Dset.add(b); balls.push(b);
+  }); }
 const flyState = { p: 0 };
 const applyFly = () => flyers.forEach((h) => { const u = h.userData; const k = flyState.p; h.position.set(u.x * (1 + k * 0.4), u.y, u.z + k * 16); h.rotation.set(0, u.ry * (0.3 + k), u.rz); });
 
@@ -473,14 +492,21 @@ const cupG = cup(0.8); cupG.position.set(4.9, 1.1, -2.6); G.add(cupG);
 const nG = note('#DCD0FF'); nG.position.set(5.6, 1.11, 0.4); nG.rotation.y = 0.5; G.add(nG);
 const paperG = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.02, 1.8), mat.paper); paperG.position.set(-4.4, 1.11, 0.3); paperG.rotation.y = -0.2; G.add(shadowy(paperG));
 const titleG = new THREE.Group(); titleG.position.set(-5.9, 4.6, -1.6); G.add(titleG);
-const words = [];
-[[['Belajar', 0], ['AI', 1]], [['dengan', 0], ['Ebook', 0]], [['serendah', 0], ['RM19', 1]]].forEach((line, li) => {
-  let x = 0; const size = li === 2 ? 0.7 : 0.62;
-  line.forEach(([w, hot]) => {
-    const m = text3d(w, size, { depth: 0.32, front: hot ? '#7C3AED' : '#FFFFFF', side: hot ? '#4C1D95' : '#8B5CF6', align: 'left' });
-    m.position.set(x, -li * 0.9, 0); titleG.add(m); words.push(m); m.userData.x = x; x += m.userData.width + size * 0.3;
-  });
-});
+const words = []; const letters = [];
+{ const res = font.data.resolution;
+  [[['Belajar', 0], ['AI', 1]], [['dengan', 0], ['Ebook', 0]], [['serendah', 0], ['RM19', 1]]].forEach((line, li) => {
+    let x = 0; const size = li === 2 ? 0.7 : 0.62;
+    line.forEach(([w, hot]) => {
+      const wx = x; const fm = new THREE.MeshPhysicalMaterial({ color: hot ? '#7C3AED' : '#FFFFFF', roughness: 0.3, clearcoat: 0.6 }), sm = new THREE.MeshStandardMaterial({ color: hot ? '#4C1D95' : '#8B5CF6', roughness: 0.45 });
+      [...w].forEach((ch) => {
+        const geo = new TextGeometry(ch, { font, size, depth: 0.32, curveSegments: 10, bevelEnabled: true, bevelThickness: 0.06, bevelSize: size * 0.018, bevelSegments: 3 });
+        geo.computeBoundingBox(); const cx = (geo.boundingBox.max.x + geo.boundingBox.min.x) / 2; geo.translate(-cx, -size * 0.36, -0.16);
+        const m = new THREE.Mesh(geo, [fm, sm]); m.position.set(x + cx, -li * 0.9, 0); titleG.add(shadowy(m)); letters.push(m);
+        x += font.data.glyphs[ch].ha * size / res;
+      });
+      words.push({ userData: { x: wx, width: x - wx } }); x += size * 0.3;
+    });
+  }); }
 const lw = words[words.length - 1], ux0 = lw.userData.x - 0.1, ux1 = lw.userData.x + lw.userData.width + 0.15;
 const ulG = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(ux0, -2.3, 0.2), new THREE.Vector3((ux0 + ux1) / 2, -2.7, 0.3), new THREE.Vector3(ux1, -2.2, 0.2)), 80, 0.06, 10), mat.violet);
 titleG.add(shadowy(ulG)); const ulTotal = ulG.geometry.index.count; const ulState = { p: 0 };
@@ -500,19 +526,24 @@ const applyConf = (t) => confetti.forEach((m) => { const u = m.userData; const k
   m.position.set(3.6 + Math.cos(a) * u.r * (0.4 + 0.6 * k), 2.9 + u.y * (0.5 + 0.5 * k) + Math.sin(t * u.sp + u.rot) * 0.15, -0.8 + Math.sin(a) * u.r * 0.6);
   m.rotation.set(t * u.sp + u.rot, t * 1.3 * u.sp, 0); m.scale.setScalar(Math.max(0.001, k)); });
 
+const wipeBook = book('combo-siri-ai-bm', 2.0, 2.86, 0.18, true); wipeBook.visible = false; A.add(wipeBook);
+const mkPass = marker.clone(); mkPass.visible = false; C.add(mkPass);
 // highlighter terbang ke kanta (bilik)
 const mkFly = marker.clone(); mkFly.scale.setScalar(0.9); mkFly.visible = false; R.add(mkFly);
 // bekas pensel untuk makro S4
 const cupC = cup(1.0); cupC.position.set(-4.6, 0, -2.4); C.add(cupC);
 // reben + "AI" dalam set nota
-const ribCurve = new THREE.CatmullRomCurve3([[-7, 1.2, -6], [-3, 2.6, -3.5], [0, 2.2, -2.5], [3, 3.6, -3.5], [7, 2.8, -6]].map((p) => new THREE.Vector3(...p)));
-const ribGeo = new THREE.TubeGeometry(ribCurve, 200, 0.09, 10, false);
+const ribCurve = new THREE.CatmullRomCurve3([[-9, 1.8, -5], [-6, 2.2, -3], [-4.6, 3.4, -2.4], [-5.6, 4.0, -3.0], [-6.2, 3.0, -2.6], [-4.0, 2.3, -2.6], [-1, 2.6, -2.8], [2.5, 3.0, -3.0], [5.5, 3.5, -3.6], [9, 2.8, -5]].map((p) => new THREE.Vector3(...p)), false, 'centripetal');
+const ribGeo = new THREE.TubeGeometry(ribCurve, 300, 0.05, 10, false);
 const rib = new THREE.Mesh(ribGeo, new THREE.MeshPhysicalMaterial({ color: '#8B5CF6', roughness: 0.25, clearcoat: 1 })); shadowy(rib); Dset.add(rib);
 const ribState = { p: 0 }; const ribTotal = ribGeo.index.count;
 const applyRib = () => ribGeo.setDrawRange(0, Math.floor(ribState.p * ribTotal / 60) * 60);
-const aiTxt = text3d('AI', 1.9, { depth: 0.7, front: '#8B5CF6', side: '#4C1D95' }); aiTxt.position.set(0, 3.3, -3.4); aiTxt.scale.setScalar(0.001); Dset.add(aiTxt);
+
 // kad fail yang terbang keluar dari folder
-const fileCards = ['.pdf', 'prompt.txt', '.pdf'].map((lab, i) => { const c = pill(1.7, 1.2, { r: 0.08, depth: 0.02, color: i === 1 ? '#EC4899' : '#FFFFFF', draw: (x, w, h) => { x.fillStyle = i === 1 ? '#fff' : '#7C3AED'; x.font = `700 ${h * 0.15}px "Space Mono"`; x.fillText(lab, 26, 60); x.fillStyle = i === 1 ? 'rgba(255,255,255,.5)' : '#E6DFF5'; rr(x, 26, 100, w - 70, 16, 8); x.fill(); rr(x, 26, 136, w - 140, 16, 8); x.fill(); } }); c.scale.setScalar(0.001); folder.parent.add(c); c.position.set(0, 2.5, 0); return c; });
+// 19.5: papan ungu + kad .pdf terapung; 19.75: kipas kad bertindan (seperti .pdf/.epub dalam rujukan)
+const fileSlab = new THREE.Mesh(new RoundedBoxGeometry(2.6, 1.7, 0.18, 4, 0.08), new THREE.MeshPhysicalMaterial({ color: '#8B5CF6', roughness: 0.35, clearcoat: 0.8 })); fileSlab.scale.setScalar(0.001); F.add(shadowy(fileSlab));
+const fileCard = pill(1.5, 1.95, { r: 0.08, depth: 0.02, draw: (x, w, h) => { x.fillStyle = '#7C3AED'; x.font = `700 ${w * 0.12}px "Space Mono"`; x.fillText('.pdf', 26, 56); x.fillStyle = '#E6DFF5'; for (let i = 0; i < 5; i++) { rr(x, 26, 90 + i * 34, w - 60 - (i % 2) * 50, 14, 7); x.fill(); } } }); fileCard.scale.setScalar(0.001); F.add(fileCard);
+const fan = [...Array(6).keys()].map((i) => { const c = pill(1.1, 1.4, { r: 0.07, depth: 0.03, color: i % 2 ? '#EC4899' : '#8B5CF6', draw: (x, w, h) => { x.fillStyle = '#fff'; x.beginPath(); x.arc(w / 2, h * 0.42, w * 0.22, 0, 7); x.fill(); x.fillStyle = i % 2 ? '#EC4899' : '#7C3AED'; x.font = `800 ${w * 0.2}px "Bricolage Grotesque"`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('AF', w / 2, h * 0.43); x.fillStyle = 'rgba(255,255,255,.7)'; rr(x, 20, h * 0.75, w - 40, 12, 6); x.fill(); } }); c.scale.setScalar(0.001); F.add(c); return c; });
 // ---------- HTML particles ----------
 const parts = q('#parts');
 const partEls = [];
@@ -543,53 +574,47 @@ partEls.forEach((p) => tl.to(p, { y: -120 - rnd() * 260, x: (rnd() - 0.5) * 200,
 tl.fromTo('#halftone', { backgroundPosition: '0px 0px' }, { backgroundPosition: '0px 140px', duration: DUR, ease: 'none' }, 0);
 tl.set('#foot', { autoAlpha: 1 }, 0); tl.to('#foot', { autoAlpha: 0, duration: 0.2 }, 2.85);
 
-// ---- 0.00–2.00  meja dari atas, kamera berpusing & turun; 1.55–2.05 swoop ke sudut serong ----
-showSet(A, 0, 3.05); bgAt(0, '#E6DAFF');
-camSet(0, { x: 0.8, y: 12.5, z: 1.4, tx: 0.2, ty: 0, tz: 0, fov: 34, roll: 0.9, ap: 0.6 });
-camTo(0, 1.6, { x: 0.6, y: 9.6, z: 2.2, tx: 0.3, roll: 0.25 });
-camTo(1.6, 0.45, { x: 2.9, y: 3.6, z: 6.4, tx: 0.5, ty: 0.9, tz: 0.5, roll: 0.06, ap: 1.4 }, 'power2.inOut');
-tl.from(openBook.rotation, { y: -0.7, duration: 1.4, ease: 'power2.out' }, 0);
-tl.set(deskFlip, { p: 0 }, 0); tl.to(deskFlip, { p: 1, duration: 0.95, ease: 'power1.inOut', onUpdate: applyDeskFlip }, 0.02);
-tl.from(openBook.position, { x: -1.2, z: 0.6, duration: 1.4, ease: 'power2.out' }, 0);
-[bkA2, bkA3, bkA4].forEach((b, i) => tl.from(b.position, { x: b.position.x * 1.8, z: b.position.z * 1.8, duration: 0.9, ease: 'power3.out' }, 0.1 + i * 0.08));
+// ---- 0.00–1.40 meja tepat dari atas, buku terbuka helai demi helai, kamera berpusing & undur sedikit ----
+// ---- 1.40–1.90 menyelam ke sudut serong; 2.00–2.95 kad "Belajar Prompt" kecil + kursor besar; 2.95–3.20 buku terbang menutup kanta ----
+showSet(A, 0, 3.22); bgAt(0, '#E6DAFF');
+tl.from(openBook.rotation, { y: -0.35, duration: 1.4, ease: 'power2.out' }, 0);
+tl.set(deskFlip, { p: 0.12 }, 0); tl.to(deskFlip, { p: 1, duration: 0.55, ease: 'power1.out', onUpdate: applyDeskFlip }, 0);
+[bkA2, bkA3, bkA4].forEach((b, i) => tl.from(b.position, { x: b.position.x * 1.25, z: b.position.z * 1.25, duration: 1.2, ease: 'power2.out' }, 0));
 chips.forEach((c, i) => {
-  tl.fromTo(c.scale, { x: 0.001, y: 0.001, z: 0.001 }, { x: 1, y: 1, z: 1, duration: 0.45, ease: 'back.out(1.6)' }, 0.55 + i * 0.25);
-  tl.to(c.position, { y: c.position.y + 0.55, duration: 2.6, ease: 'sine.out' }, 0.55 + i * 0.25);
-  tl.to(c.rotation, { z: (i - 1) * 0.15, x: -0.6, duration: 2.6, ease: 'sine.out' }, 0.55 + i * 0.25);
+  tl.fromTo(c.scale, { x: 0.001, y: 0.001, z: 0.001 }, { x: 1, y: 1, z: 1, duration: 0.4, ease: 'back.out(1.5)' }, 0.6 + i * 0.14);
+  tl.fromTo(c.position, { y: 0.4 }, { y: c.position.y + 0.5, duration: 2.4, ease: 'power1.out' }, 0.6 + i * 0.14);
+  tl.to(c.rotation, { z: (i - 1) * 0.15, x: -0.55, duration: 2.4, ease: 'power1.out' }, 0.6 + i * 0.14);
 });
-along(tl, curA, [[5, 4, 4], [2.2, 2.4, 2.4], [0.6, 1.85, 1.3], [-0.4, 1.75, 0.6], [-1.2, 1.7, -0.1]], 0.35, 1.7, 'power2.out');
+// kursor: di tengah buku sejak awal, kemudian naik ke arah kamera semasa kamera menyelam
+along(tl, curA, [[0.5, 1.1, 0.7], [0.2, 1.2, 0.3], [-0.5, 1.35, -0.1], [0.4, 1.9, 1.6], [1.5, 2.3, 3.0]], 0, 1.95, 'power1.inOut');
+tl.set(hero.scale, { x: 0.001, y: 0.001, z: 0.001 }, 0);
+tl.to(hero.scale, { x: 0.55, y: 0.55, z: 0.55, duration: 0.4, ease: 'back.out(1.4)' }, 1.8);
+tl.fromTo(hero.position, { y: 0.4 }, { y: 1.7, duration: 0.5, ease: 'power3.out' }, 1.8);
+tl.fromTo(hero.rotation, { x: -1.2, z: -0.35 }, { x: -0.16, z: -0.12, duration: 0.55, ease: 'power3.out' }, 1.8);
+tl.to(hero.rotation, { z: -0.05, y: 0.08, duration: 1.1, ease: 'none' }, 2.35);
+tl.set(curA, { visible: false }, 1.98);
+tl.set(curHero, { visible: true }, 1.95);
+along(tl, curHero, [[3.6, -0.3, 4.2], [2.7, 0.55, 4.0], [2.3, 0.9, 3.85], [2.15, 1.05, 3.8]], 1.95, 1.05, 'power2.out');
+tl.set(wipeBook, { visible: true }, 2.95);
+along(tl, wipeBook, [[0.8, 1.0, 1.2], [2.6, 2.5, 4.6], [4.35, 3.5, 7.35]], 2.95, 0.27, 'power1.in');
+tl.fromTo(wipeBook.rotation, { y: -1.2, z: 0.5, x: 0.3 }, { y: 0.4, z: -0.2, x: -0.1, duration: 0.27, ease: 'none', immediateRender: false }, 2.95);
 
-// ---- 2.00–3.00  kad "Belajar Prompt" + kursor besar di depan ----
-tl.to(hero.scale, { x: 1, y: 1, z: 1, duration: 0.45, ease: 'back.out(1.4)' }, 1.75);
-tl.to(hero.position, { y: 1.95, duration: 0.55, ease: 'power3.out' }, 1.75);
-tl.fromTo(hero.rotation, { x: -1.2, z: -0.4 }, { x: -0.14, z: -0.14, duration: 0.6, ease: 'power3.out' }, 1.75);
-tl.to(hero.rotation, { z: -0.06, y: 0.1, duration: 1.0, ease: 'none' }, 2.35);
-camTo(2.05, 0.8, { x: 2.2, y: 3.3, z: 6.0, tx: 0.6, ty: 1.55, tz: 0.6, roll: 0.02, fov: 31 });
-tl.set(curHero, { visible: true }, 2.0);
-along(tl, curHero, [[3.4, -0.6, 3.6], [2.3, 0.6, 2.8], [1.9, 1.05, 2.65], [1.7, 1.3, 2.95]], 2.0, 1.0, 'power2.out');
-// whip out
-camTo(2.85, 0.2, { x: 2.6, tx: 4.5, ty: 1.4, roll: -0.3 }, 'power2.in');
+// ---- 3.20–5.30 bilik: kamera senget -> lurus sambil menolak masuk; kursor mendekati kanta berterusan; objek depan lalu 3.75 ----
+showSet(R, 3.2, 9.0); bgAt(3.2, '#E3D6FF');
+ovShow('s3info', 3.45, 5.2); tl.from('#s3info > div', { opacity: 0, x: -40, duration: 0.45, ease: 'power2.out' }, 3.45);
+along(tl, curR, [[0.5, 2.05, -0.4], [0.7, 2.15, 0.8], [0.95, 2.35, 2.6], [1.15, 2.6, 4.8], [1.3, 2.85, 7.2]], 3.3, 1.95, 'power1.in');
+tl.fromTo(curR.scale, { x: 0.6, y: 0.6, z: 0.6 }, { x: 1.0, y: 1.0, z: 1.0, duration: 1.95, ease: 'power1.in', immediateRender: false }, 3.3);
+tl.set(curR, { visible: false }, 5.3);
+tl.set(fgBook, { visible: true }, 3.6); tl.set(fgBook, { visible: false }, 4.15);
+along(tl, fgBook, [[-1.0, 2.4, 6.0], [0.6, 2.6, 7.0], [2.4, 2.8, 7.6]], 3.6, 0.55, 'none');
+tl.fromTo(fgBook.rotation, { y: 0.6, z: 0.2 }, { y: -0.3, z: -0.1, duration: 0.55, ease: 'none', immediateRender: false }, 3.6);
 
-// ---- 3.00–3.33 whip masuk bilik; 3.33–5.00 bilik lebar, tolak perlahan; 4.30–5.00 kursor terbang ke kanta ----
-showSet(R, 3.0, 9.0); bgAt(3.0, '#E3D6FF');
-camSet(3.0, { x: 34.5, y: 3.0, z: 7.5, tx: 36.5, ty: 2.2, tz: -2, fov: 34, roll: 0.35, ap: 0.9 });
-camTo(3.0, 0.4, { x: 41.6, y: 3.5, z: 9.8, tx: 40.0, ty: 2.45, tz: -1.6, roll: 0.07 }, 'power3.out');
-camTo(3.4, 1.6, { x: 41.0, y: 3.15, z: 8.0, tx: 39.85, ty: 2.35, tz: -1.6, roll: -0.03 }, 'sine.out');
-glBlur(3.05, 14, 0.35);
-ovShow('s3info', 3.45, 4.9); tl.from('#s3info > div', { opacity: 0, x: -40, duration: 0.45, ease: 'power2.out' }, 3.45);
-along(tl, curR, [[0.3, 2.0, -0.6], [0.5, 2.05, 0.1], [0.65, 2.15, 0.9], [0.85, 2.5, 3.6], [1.05, 3.0, 7.4]], 3.35, 1.65, 'power2.in');
-tl.to(curR.scale, { x: 1.6, y: 1.6, z: 1.6, duration: 0.8, ease: 'power2.in' }, 4.2);
-tl.set(curR, { visible: false }, 5.0);
-// 5.00–5.50 lalu menembusi, 5.50–6.00 tolak ke meja, butang naik
-camTo(5.0, 1.0, { x: 39.85, y: 2.65, z: 8.6, tx: 39.6, ty: 2.3, tz: 1.4, roll: 0.0, fov: 30, ap: 1.3 }, 'power2.out');
-glBlur(5.05, 12, 0.5);
-tl.to(btn.scale, { x: 1, y: 1, z: 1, duration: 0.5, ease: 'back.out(1.3)' }, 5.55);
-tl.fromTo(btn.position, { y: 1.6 }, { y: 2.3, duration: 0.6, ease: 'power3.out' }, 5.55);
-tl.fromTo(btn.rotation, { x: -0.7, y: 0.5 }, { x: -0.06, y: -0.1, duration: 0.7, ease: 'power3.out' }, 5.55);
-
-// ---- 6.00–7.33 butang Belajar dekat, klik pada 6.83 ----
-camTo(6.0, 1.2, { x: 40.25, y: 2.45, z: 7.5, roll: -0.04, ap: 1.6 });
-along(tl, curBtn, [[3.0, -1.8, 2.2], [2.0, -0.9, 1.4], [1.35, -0.35, 0.9]], 6.1, 0.62, 'power2.out');
+// ---- 5.30–7.33 dekat ebook di atas stand; butang Belajar muncul di depannya 5.75; klik 6.83 ----
+tl.set(btn.scale, { x: 0.001, y: 0.001, z: 0.001 }, 0);
+tl.to(btn.scale, { x: 0.34, y: 0.34, z: 0.34, duration: 0.45, ease: 'back.out(1.4)' }, 5.75);
+tl.fromTo(btn.position, { y: 1.75 }, { y: 2.0, duration: 0.55, ease: 'power3.out' }, 5.75);
+tl.fromTo(btn.rotation, { x: -0.6, y: 0.35 }, { x: -0.05, y: -0.08, duration: 0.6, ease: 'power3.out' }, 5.75);
+along(tl, curBtn, [[3.2, -2.0, 2.4], [2.1, -1.0, 1.5], [1.4, -0.4, 0.95], [1.35, -0.35, 0.9]], 6.0, 0.7, 'power2.out');
 tl.to(btnTop.position, { z: -0.2, duration: 0.08, ease: 'power2.in' }, 6.75);
 tl.to(btnTxt.position, { z: 0.24, duration: 0.08, ease: 'power2.in' }, 6.75);
 tl.to(curBtn.position, { z: 0.6, duration: 0.08, ease: 'power2.in' }, 6.75);
@@ -600,113 +625,99 @@ tl.to(curBtn.position, { z: 0.9, duration: 0.3, ease: 'power2.out' }, 6.86);
 tl.fromTo(btnRing.material, { opacity: 0.9 }, { opacity: 0, duration: 0.55, ease: 'power2.out', immediateRender: false }, 6.84);
 tl.fromTo(btnRing.scale, { x: 2.9, y: 1.0 }, { x: 3.6, y: 1.3, duration: 0.55, ease: 'power2.out', immediateRender: false }, 6.84);
 flash(6.84, 0.3, 0.35);
-camTo(7.2, 0.13, { tx: 42.5, roll: -0.25 }, 'power2.in');
 
-// ---- 7.33–8.60 whip ke meja lebar, orbit; 8.60–9.00 garisan laju + highlighter terbang ke kanta ----
-camSet(7.33, { x: 49.5, y: 5.2, z: 11.0, tx: 41.5, ty: 2.0, tz: -2.0, roll: -0.32, fov: 34, ap: 0.9 });
-camTo(7.33, 0.3, { x: 46.2, y: 4.8, z: 12.2, tx: 39.9, ty: 2.0, tz: -1.3, roll: -0.07 }, 'power3.out');
-camTo(7.63, 1.0, { x: 43.4, y: 4.4, z: 12.8, tx: 39.6, ty: 2.0, tz: -1.0, roll: 0.0 });
-glBlur(7.38, 14, 0.35);
-camTo(8.63, 0.37, { x: 42.2, y: 3.7, z: 10.8, tx: 39.8, ty: 2.1, tz: -1.0 }, 'power2.in');
-ovShow('speed', 8.6, 9.0); tl.fromTo('#speed', { opacity: 0, scale: 1.3 }, { opacity: 1, scale: 1, duration: 0.2, ease: 'power2.out', immediateRender: false }, 8.6);
+// ---- 7.33–8.60 syot lebar paras meja, kamera bergerak ke kanan; 8.60 garisan laju + highlighter terbang lalu; 8.875 skrin hijau ----
+ovShow('speed', 8.6, 8.9); tl.fromTo('#speed', { opacity: 0, scale: 1.3 }, { opacity: 1, scale: 1, duration: 0.2, ease: 'power2.out', immediateRender: false }, 8.6);
 tl.set(mkFly, { visible: true }, 8.6);
-along(tl, mkFly, [[2.2, 1.8, -1.6], [2.15, 2.3, 1.5], [2.05, 3.0, 6.0], [2.0, 3.5, 10.2]], 8.6, 0.4, 'power2.in');
-tl.fromTo(mkFly.rotation, { x: 0.2, z: -1.2 }, { x: 1.35, z: -0.4, duration: 0.4, ease: 'power2.in' }, 8.6);
-ovShow('limefill', 8.95, 9.17); tl.fromTo('#limefill', { opacity: 0 }, { opacity: 1, duration: 0.05, immediateRender: false }, 8.95); tl.to('#limefill', { opacity: 0, duration: 0.12 }, 9.05);
+along(tl, mkFly, [[3.0, 1.9, -1.8], [2.8, 2.1, 0.4], [2.5, 2.35, 2.6], [2.3, 2.45, 3.7]], 8.6, 0.3, 'power2.in');
+tl.fromTo(mkFly.rotation, { x: 0.2, z: -1.2 }, { x: 1.4, z: -0.4, duration: 0.3, ease: 'power2.in', immediateRender: false }, 8.6);
+ovShow('limefill', 8.875, 9.05);
 
-// ---- 9.00–9.60 bekas pensel makro; 9.60–9.83 whip; 9.83–11.30 highlighter makro, kamera ikut laju ----
+// ---- 9.00–9.50 bekas pensel makro (senget), highlighter lalu 9.30; 9.50–9.83 whip ----
 showSet(C, 9.0, 11.5); bgAt(9.0, '#E2D5FF');
-const cupW = W2(C, -4.6, 0.8, -2.4);
-camSet(9.0, { x: cupW.x + 2.4, y: 1.4, z: cupW.z + 2.6, tx: cupW.x, ty: 0.95, tz: cupW.z, roll: -0.12, fov: 32, ap: 2.2 });
-camTo(9.0, 0.55, { x: cupW.x + 1.3, y: 1.2, z: cupW.z + 2.3, tx: cupW.x + 0.1, roll: -0.05 }, 'power1.out');
-camTo(9.55, 0.28, { tx: cupW.x + 5, roll: -0.35 }, 'power2.in');
-const hp0 = page.localToWorld(new THREE.Vector3(hl.x0, 0.06, hl.z)), hp1 = page.localToWorld(new THREE.Vector3(hl.x1, 0.06, hl.z));
-camSet(9.83, { x: hp0.x - 1.6, y: 2.1, z: hp0.z + 2.9, tx: hp0.x - 0.4, ty: 0.05, tz: hp0.z, roll: -0.3, fov: 32, ap: 2.0 });
-// rujukan: kamera meluncur laju di sepanjang baris (~6 px/frame), mendahului penanda
-camTo(9.83, 0.5, { x: hp0.x + 0.6, y: 1.8, z: hp0.z + 2.4, tx: hp0.x + 1.2, roll: -0.22 }, 'power2.in');
-camTo(10.33, 0.95, { x: hp1.x + 2.2, y: 1.45, z: hp1.z + 1.9, tx: hp1.x + 1.0, tz: hp1.z, roll: -0.08 }, 'none');
-glBlur(9.85, 12, 0.3);
+tl.set(mkPass, { visible: true }, 9.25); tl.set(mkPass, { visible: false }, 9.5);
+along(tl, mkPass, [[-6.5, 1.2, -1.2], [-4.6, 1.6, -0.9], [-2.6, 1.9, -0.6]], 9.25, 0.25, 'none');
+tl.fromTo(mkPass.rotation, { x: 0.3, z: 1.2 }, { x: 0.6, z: 0.4, duration: 0.25, ease: 'none', immediateRender: false }, 9.25);
+
+// ---- 9.83–11.25 highlighter tegak; kamera MENGORBIT mengelilinginya; 11.25 penanda condong ke kanta; 11.375 skrin hijau ----
 tl.set(mk, { p: 0, lift: 0 }, 9.83); tl.set(hlState, { p: 0 }, 9.83);
 tl.to([mk, hlState], { p: 1, duration: 1.3, ease: 'power1.inOut', onUpdate: applyMk }, 9.9);
-tl.to(mk, { lift: 2.0, duration: 0.3, ease: 'power2.in', onUpdate: applyMk }, 11.2);
-camTo(11.28, 0.22, { y: 1.1, tx: hp1.x + 1.5, ty: 0.9 }, 'power2.in');
-ovShow('limefill', 11.33, 11.55); tl.fromTo('#limefill', { opacity: 0 }, { opacity: 1, duration: 0.04, immediateRender: false }, 11.33); tl.to('#limefill', { opacity: 0, duration: 0.12 }, 11.42);
+tl.to(marker.rotation, { x: 1.25, duration: 0.25, ease: 'power2.in' }, 11.2);
+tl.to(mk, { lift: 0.8, duration: 0.25, ease: 'power2.in', onUpdate: applyMk }, 11.2);
+ovShow('limefill', 11.375, 11.5);
 
-// ---- 11.50–13.00 hamparan buku dari atas, sapuan 12.50–13.00; 13.00–13.33 zoom laju ----
+// ---- 11.50–12.90 hamparan buku tepat dari atas, tolak perlahan; reben nipis 12.40–13.00; 12.85 kertas terbang ke kanta ----
 showSet(A, 11.5, 13.33); bgAt(11.5, '#E6DAFF');
-tl.set([hero, curHero, curA, ...chips], { visible: false }, 11.5);
-camSet(11.5, { x: 0.9, y: 8.8, z: -12.4, tx: 0.2, ty: 0, tz: -14.0, fov: 34, roll: 0.3, ap: 0.6 });
-camTo(11.5, 0.8, { x: 0.3, y: 7.9, z: -12.55, tx: 0.15, tz: -14.0, roll: 0.12 }, 'power1.out');
-// rujukan 12.3–13.0: pan laju ke kiri sambil zoom masuk
-camTo(12.3, 0.7, { x: -1.6, y: 5.6, z: -13.0, tx: -1.3, tz: -14.1, roll: -0.05 }, 'power2.in');
+tl.set([hero, curHero, curA, wipeBook, ...chips], { visible: false }, 11.5);
 tl.set(swState, { p: 0 }, 0);
-tl.to(swState, { p: 1, duration: 0.55, ease: 'power2.inOut', onUpdate: applySw }, 12.45);
-along(tl, cur5, [[4, 2, 2.5], [3.0, 1.2, 1.6], [2.4, 0.9, 1.2], [2.2, 0.85, 1.0]], 11.6, 1.3, 'power2.out');
-camTo(13.0, 0.33, { x: -2.4, y: 1.4, z: -13.5, tx: -2.0, ty: 0, tz: -14.1, roll: -0.1 }, 'power3.in');
-glBlur(13.3, 18, 0.25);
+tl.to(swState, { p: 1, duration: 0.6, ease: 'power2.inOut', onUpdate: applySw }, 12.4);
+along(tl, cur5, [[3.6, 1.4, 1.8], [2.8, 1.0, 1.3], [2.4, 0.9, 1.2], [2.25, 0.85, 1.05]], 11.55, 1.3, 'power2.out');
+papers.forEach((pp, i) => {
+  const t0 = 12.85 + i * 0.04;
+  tl.to(pp.position, { y: 4.5 + i * 0.6, x: pp.position.x * 0.5, duration: 0.45, ease: 'power2.in' }, t0);
+  tl.to(pp.rotation, { x: 1.2 * (i % 2 ? 1 : -1), z: 0.8, duration: 0.45, ease: 'power2.in' }, t0);
+});
 
-// ---- 13.33–14.50 nota terapung + reben; 14.50 bola; 14.83 bola jadi "AI"; 15.00–15.50 whip berputar ----
+// ---- 13.33–14.50 nota terapung + reben nipis berpusing; 14.50 kelompok bola; 14.75 bola jadi huruf "ebook"; 15.00–15.50 whip berputar ----
 showSet(Dset, 13.33, 15.55); bgAt(13.33, '#F3EDFF');
-camSet(13.33, { x: 119.2, y: 3.0, z: 8.5, tx: 120, ty: 3.1, tz: -4, fov: 36, roll: 0.12, ap: 1.2 });
-camTo(13.33, 0.35, { x: 119.6, z: 7.4, roll: 0.05 }, 'power3.out');
-camTo(13.68, 1.32, { x: 120.4, z: 6.2, roll: -0.04 });
 tl.set(flyState, { p: 0 }, 0);
 tl.to(flyState, { p: 1, duration: 2.2, ease: 'none', onUpdate: applyFly }, 13.33);
 tl.set(ribState, { p: 0 }, 0);
-tl.to(ribState, { p: 1, duration: 0.8, ease: 'power2.inOut', onUpdate: applyRib }, 13.4);
-balls.forEach((b, i) => { tl.to(b.scale, { x: 1, y: 1, z: 1, duration: 0.3, ease: 'back.out(1.6)' }, 14.5 + i * 0.04); tl.to(b.scale, { x: 0.001, y: 0.001, z: 0.001, duration: 0.15, ease: 'power2.in' }, 14.8); });
-tl.fromTo(aiTxt.scale, { x: 0.001, y: 0.001, z: 0.001 }, { x: 1, y: 1, z: 1, duration: 0.25, ease: 'back.out(1.6)' }, 14.83);
-tl.fromTo(aiTxt.rotation, { y: -0.8 }, { y: 0.15, duration: 0.6, ease: 'power2.out' }, 14.83);
-camTo(15.0, 0.5, { x: 123.5, z: 4.2, tx: 120, roll: 0.9, fov: 44 }, 'power2.in');
-glBlur(15.5, 16, 0.35);
-// impak 15.50 (halftone ungu + garisan laju), 15.67 sinar putih + lengkok
+tl.to(ribState, { p: 1, duration: 0.9, ease: 'power2.inOut', onUpdate: applyRib }, 13.4);
+balls.forEach((b, i) => {
+  tl.to(b.scale, { x: 1, y: 1, z: 1, duration: 0.25, ease: 'back.out(1.6)' }, 14.5 + i * 0.03);
+  tl.to(b.scale, { x: 0.001, y: 0.001, z: 0.001, duration: 0.12, ease: 'power2.in' }, 14.72 + i * 0.02);
+});
+ebookLetters.forEach((m, i) => {
+  tl.to(m.scale, { x: 1, y: 1, z: 1, duration: 0.28, ease: 'back.out(1.7)' }, 14.75 + i * 0.02);
+  tl.fromTo(m.rotation, { y: -0.6, x: 0.3 }, { y: 0.05, x: 0, duration: 0.5, ease: 'power2.out', immediateRender: false }, 14.75 + i * 0.02);
+});
 ovShow('impact', 15.5, 15.67); ovShow('rays2', 15.67, 15.83);
 tl.fromTo('#rays2 svg', { rotation: -30, scale: 0.8 }, { rotation: 10, scale: 1.1, duration: 0.16, ease: 'none', immediateRender: false }, 15.67);
 
-// ---- 15.83–17.30 langit: buku terbang masuk & terbuka, Ammarcreava; 17.30–18.33 panel ----
+// ---- 15.83–17.25 langit: jenama kecil -> besar, buku terbang dari belakang & terbuka; 17.25 jenama hilang; 17.40 panel ----
 showSet(E, 15.83, 18.4); bgAt(15.83, '#E6DAFF');
-camSet(15.83, { x: 160, y: 2.6, z: 10.4, tx: 160, ty: 2.5, tz: -4, fov: 36, roll: 0, ap: 0.4 });
-camTo(15.83, 2.5, { z: 9.4, y: 2.45 });
 clouds.forEach((c, i) => tl.to(c.position, { x: c.position.x + (i % 2 ? 1.0 : -1.0), duration: 2.6, ease: 'none' }, 15.83));
-tl.fromTo(brand.scale, { x: 0.92, y: 0.92, z: 0.92 }, { x: 1, y: 1, z: 1, duration: 1.4, ease: 'power2.out' }, 15.83);
-along(tl, skyBook, [[4.5, 6.2, 0], [1.6, 4.0, -0.8], [-0.3, 2.6, -1.3], [-0.5, 2.45, -1.4]], 15.83, 0.7, 'power2.out');
-tl.fromTo(skyBook.rotation, { x: 0.8, y: -2.6, z: 0.6 }, { x: 0.05, y: -0.35, z: 0.06, duration: 0.6, ease: 'power3.out' }, 15.83);
-tl.set(skyFlip, { p: 0 }, 15.8); tl.to(skyFlip, { p: 1, duration: 1.0, ease: 'power1.inOut', onUpdate: applySkyFlip }, 16.25);
-tl.to(skyBook.rotation, { y: 0.15, duration: 1.6, ease: 'sine.inOut' }, 16.45);
-tl.to(skyBook.position, { y: 2.7, duration: 1.7, ease: 'sine.inOut' }, 16.55);
-ovShow('s7stat', 16.2, 17.2); tl.from('#s7stat > div', { opacity: 0, y: 20, duration: 0.35, ease: 'power2.out' }, 16.2);
+tl.fromTo(brand.scale, { x: 0.5, y: 0.5, z: 0.5 }, { x: 1, y: 1, z: 1, duration: 0.9, ease: 'power2.out' }, 15.83);
+along(tl, skyBook, [[1.2, 4.6, -7.0], [0.6, 3.6, -4.2], [-0.2, 2.7, -1.8], [-0.4, 2.6, -1.4]], 15.83, 0.6, 'power2.out');
+tl.fromTo(skyBook.rotation, { x: 0.9, y: -2.4, z: 0.5 }, { x: 0.05, y: -0.3, z: 0.05, duration: 0.65, ease: 'power3.out', immediateRender: false }, 15.83);
+tl.set(skyFlip, { p: 0 }, 15.8); tl.to(skyFlip, { p: 1, duration: 0.8, ease: 'power1.inOut', onUpdate: applySkyFlip }, 16.3);
+tl.to(skyBook.rotation, { y: 0.15, duration: 1.5, ease: 'sine.inOut' }, 16.5);
+tl.to(skyBook.position, { y: 3.5, z: -2.2, duration: 1.4, ease: 'sine.inOut' }, 17.0);
+ovShow('s7stat', 16.3, 17.2); tl.from('#s7stat > div', { opacity: 0, y: 20, duration: 0.35, ease: 'power2.out' }, 16.3);
 const stc = { a: 0, b: 0 };
-tl.to(stc, { a: 160, b: 13, duration: 0.8, ease: 'power2.out', onUpdate: () => { q('#st1').textContent = Math.round(stc.a); q('#st2').textContent = Math.round(stc.b); } }, 16.2);
-tl.to(brand.scale, { x: 1.04, y: 0.001, z: 1, duration: 0.3, ease: 'power2.in' }, 17.05);
-ovShow('panelwrap', 17.3, 18.4);
-tl.fromTo('#panel', { y: 470 }, { y: 0, duration: 0.45, ease: 'power3.out' }, 17.3);
-camTo(17.3, 0.5, { ty: 1.3, y: 1.6 }, 'power2.out');
-tl.from('.sc', { y: 120, opacity: 0, duration: 0.4, stagger: 0.1, ease: 'back.out(1.5)' }, 17.5);
-tl.from('.b', { x: 60, opacity: 0, duration: 0.3, stagger: 0.12, ease: 'power2.out' }, 17.75);
+tl.to(stc, { a: 160, b: 13, duration: 0.8, ease: 'power2.out', onUpdate: () => { q('#st1').textContent = Math.round(stc.a); q('#st2').textContent = Math.round(stc.b); } }, 16.3);
+tl.to(brand.scale, { y: 0.001, duration: 0.2, ease: 'power2.in' }, 17.1);
+ovShow('panelwrap', 17.35, 18.4);
+tl.fromTo('#panel', { y: 470 }, { y: 0, duration: 0.45, ease: 'power3.out' }, 17.35);
+tl.from('.sc', { y: 120, opacity: 0, duration: 0.4, stagger: 0.1, ease: 'back.out(1.5)' }, 17.55);
+tl.from('.b', { x: 60, opacity: 0, duration: 0.3, stagger: 0.12, ease: 'power2.out' }, 17.8);
 tl.to('#panelwrap', { x: -1900, duration: 0.17, ease: 'power3.in' }, 18.33);
-camTo(18.33, 0.17, { tx: 154, roll: 0.25 }, 'power3.in');
 
-// ---- 18.50–20.00 cincin + folder; 19.50–20.00 kad fail terbang; 20.00–20.30 whip ----
+// ---- 18.50–19.50 cincin + folder (masuk berguling dari kiri); 19.50 papan + kad .pdf; 19.75 kipas kad; 20.05 whip ----
 showSet(F, 18.5, 20.32); bgAt(18.5, '#F8F5FF');
-camSet(18.5, { x: 201.2, y: 3.2, z: 9.4, tx: 200.6, ty: 3, tz: -1, fov: 34, roll: -0.2, ap: 0.6 });
-camTo(18.5, 0.35, { x: 200.3, z: 8.6, tx: 200, roll: 0 }, 'power3.out');
-camTo(18.85, 1.15, { x: 199.8, z: 8.0 });
-glBlur(18.52, 14, 0.3);
 tl.fromTo(ringA.rotation, { z: -2.4 }, { z: 0.9, duration: 1.8, ease: 'power2.out' }, 18.5);
 tl.fromTo(ringB.rotation, { z: 1.2 }, { z: -1.2, duration: 1.8, ease: 'power1.out' }, 18.5);
-tl.fromTo(folder.position, { x: -7 }, { x: 0, duration: 0.45, ease: 'back.out(1.2)' }, 18.5);
-tl.fromTo(folder.rotation, { z: -0.6, y: 0.8 }, { z: -0.12, y: -0.15, duration: 0.55, ease: 'power3.out' }, 18.5);
+along(tl, folder, [[-6.5, 4.2, -1], [-2.5, 3.4, -0.3], [-0.4, 3.05, 0], [0, 3.0, 0]], 18.5, 0.5, 'power2.out');
+tl.fromTo(folder.rotation, { z: -1.4, y: 1.2, x: 0.5 }, { z: -0.12, y: -0.15, x: 0, duration: 0.55, ease: 'power3.out', immediateRender: false }, 18.5);
+tl.fromTo(folder.scale, { x: 0.5, y: 0.5, z: 0.5 }, { x: 1, y: 1, z: 1, duration: 0.5, ease: 'power2.out', immediateRender: false }, 18.5);
 tl.fromTo(pdf.position, { y: 0, z: 0.1 }, { y: 1.15, z: 0.12, duration: 0.4, ease: 'back.out(1.5)' }, 19.0);
 tl.to(pdf.rotation, { z: 0.15, duration: 0.4 }, 19.0);
-tl.to(folder.position, { y: -2.5, x: -1, duration: 0.45, ease: 'power2.in' }, 19.5);
-tl.to(folder.rotation, { x: 0.8, duration: 0.45, ease: 'power2.in' }, 19.5);
-fileCards.forEach((c, i) => {
-  tl.fromTo(c.position, { x: 0, y: 2.5, z: 0 }, { x: 1.4 + i * 0.35, y: 4.2 - i * 0.6, z: 0.5 + i * 0.3, duration: 0.45, ease: 'power3.out' }, 19.5 + i * 0.07);
-  tl.fromTo(c.rotation, { x: -1, z: 0 }, { x: -0.25, z: 0.3 - i * 0.15, duration: 0.45, ease: 'power3.out' }, 19.5 + i * 0.07);
-  tl.fromTo(c.scale, { x: 0.001, y: 0.001, z: 0.001 }, { x: 1, y: 1, z: 1, duration: 0.25, ease: 'power2.out' }, 19.5 + i * 0.07);
-  tl.to(c.position, { x: -9, duration: 0.3, ease: 'power3.in' }, 20.0);
+tl.to([ringA.position, ringB.position, ghost.position], { y: 12, duration: 0.25, ease: 'power2.in' }, 19.4);
+tl.to(folder.position, { y: -3, duration: 0.25, ease: 'power2.in' }, 19.4);
+tl.fromTo(fileSlab.position, { x: 1.4, y: 1.6, z: 0 }, { x: 0.6, y: 2.4, z: 0.2, duration: 0.5, ease: 'power2.out', immediateRender: false }, 19.5);
+tl.fromTo(fileSlab.rotation, { x: -1.1, z: 0.6 }, { x: -0.6, z: 0.35, duration: 0.5, ease: 'power2.out', immediateRender: false }, 19.5);
+tl.fromTo(fileSlab.scale, { x: 0.001, y: 0.001, z: 0.001 }, { x: 1, y: 1, z: 1, duration: 0.2, ease: 'power2.out', immediateRender: false }, 19.5);
+tl.fromTo(fileCard.position, { x: 0.8, y: 3.0, z: 0.4 }, { x: 1.6, y: 3.9, z: 0.6, duration: 0.5, ease: 'power2.out', immediateRender: false }, 19.5);
+tl.fromTo(fileCard.rotation, { x: -0.6, z: 0.3 }, { x: -0.3, z: 0.2, duration: 0.5, ease: 'power2.out', immediateRender: false }, 19.5);
+tl.fromTo(fileCard.scale, { x: 0.001, y: 0.001, z: 0.001 }, { x: 1, y: 1, z: 1, duration: 0.2, ease: 'power2.out', immediateRender: false }, 19.5);
+tl.to([fileSlab.scale, fileCard.scale], { x: 0.001, y: 0.001, z: 0.001, duration: 0.12, ease: 'power2.in' }, 19.72);
+fan.forEach((c, i) => {
+  tl.fromTo(c.position, { x: 0.4, y: 3.2, z: 0 }, { x: -0.6 + i * 0.32, y: 3.4 + i * 0.12, z: i * 0.06, duration: 0.3, ease: 'power3.out', immediateRender: false }, 19.75 + i * 0.03);
+  tl.fromTo(c.rotation, { z: 0, x: -0.3 }, { z: 0.35 - i * 0.05, x: -0.3, y: 0.2, duration: 0.3, ease: 'power3.out', immediateRender: false }, 19.75 + i * 0.03);
+  tl.fromTo(c.scale, { x: 0.001, y: 0.001, z: 0.001 }, { x: 1, y: 1, z: 1, duration: 0.15, ease: 'power2.out', immediateRender: false }, 19.75 + i * 0.03);
+  tl.to(c.position, { x: 9, duration: 0.25, ease: 'power3.in' }, 20.07);
 });
-camTo(20.0, 0.3, { tx: 194, roll: -0.25 }, 'power3.in');
 
 // ---- 20.30–21.50 UI laman (HTML) ----
 ovShow('s9', 20.3, 21.5);
@@ -737,20 +748,20 @@ tl.to('#k-kerja', { x: -2700, duration: 0.17, ease: 'power3.in' }, 23.0);
 tl.set('#k-seb', { autoAlpha: 1 }, 23.17);
 tl.fromTo('#k-seb', { scale: 1.2, opacity: 1 }, { scale: 0.55, opacity: 0, duration: 0.45, ease: 'power2.in' }, 23.17);
 
-// ---- 23.67–akhir penutup: kamera hanyut berterusan, tajuk dibina, buku terbang masuk 24.50, butang 24.83 ----
+// ---- 23.67–akhir penutup: reben bawah dilukis dulu, tajuk huruf demi huruf, buku terbang berguling masuk 24.45, butang 24.83 ----
 showSet(G, 23.6, null); bgAt(23.6, '#E3D6FF');
-camSet(23.6, { x: 238.4, y: 3.2, z: 10.4, tx: 238.9, ty: 3.1, tz: -1, fov: 34, roll: 0.04, ap: 0.6 });
-camTo(23.6, DUR - 23.6, { x: 239.6, y: 3.35, z: 12.0, tx: 239.45, ty: 2.9, roll: 0 }, 'sine.out');
 tl.set(ulState, { p: 0 }, 0);
 tl.to(ulState, { p: 1, duration: 0.45, ease: 'power2.out', onUpdate: () => ulG.geometry.setDrawRange(0, Math.floor(ulState.p * ulTotal / 60) * 60) }, 23.7);
-words.forEach((w, i) => {
-  tl.fromTo(w.position, { y: w.position.y + 1.6 }, { y: w.position.y, duration: 0.4, ease: 'back.out(1.4)' }, 23.8 + i * 0.1);
-  tl.fromTo(w.rotation, { x: -1.3 }, { x: 0, duration: 0.4, ease: 'power3.out' }, 23.8 + i * 0.1);
-  tl.fromTo(w.scale, { x: 0.001, y: 0.001, z: 0.001 }, { x: 1, y: 1, z: 1, duration: 0.2, ease: 'power2.out' }, 23.8 + i * 0.1);
+letters.forEach((m, i) => {
+  const t0 = 23.8 + i * 0.028;
+  tl.fromTo(m.position, { y: m.position.y + 0.7 }, { y: m.position.y, duration: 0.35, ease: 'back.out(1.6)' }, t0);
+  tl.fromTo(m.rotation, { x: -1.2 }, { x: 0, duration: 0.35, ease: 'power3.out' }, t0);
+  tl.fromTo(m.scale, { x: 0.001, y: 0.001, z: 0.001 }, { x: 1, y: 1, z: 1, duration: 0.18, ease: 'power2.out' }, t0);
 });
-along(tl, endBook, [[9.5, 4.2, -0.8], [5.4, 3.2, -0.8], [3.6, 2.9, -0.8]], 24.45, 0.42, 'power2.out');
-tl.fromTo(endBook.rotation, { y: -2.2, z: 0.4 }, { y: -0.3, z: 0, duration: 0.4, ease: 'power3.out' }, 24.45);
-tl.to(endBook.rotation, { y: -0.12, duration: DUR - 24.85, ease: 'sine.inOut' }, 24.85);
+tl.set(endBook, { visible: false }, 0); tl.set(endBook, { visible: true }, 24.45);
+along(tl, endBook, [[10.5, 5.2, 1.0], [6.6, 3.6, 0.0], [4.2, 3.0, -0.7], [3.6, 2.9, -0.8]], 24.45, 0.42, 'power2.out');
+tl.fromTo(endBook.rotation, { y: -4.2, x: 0.6, z: 0.5 }, { y: -0.3, x: 0, z: 0, duration: 0.5, ease: 'power3.out', immediateRender: false }, 24.45);
+tl.to(endBook.rotation, { y: -0.12, duration: DUR - 24.95, ease: 'sine.inOut' }, 24.95);
 tl.set(confState, { p: 0 }, 0);
 tl.to(confState, { p: 1, duration: 0.8, ease: 'power3.out' }, 24.55);
 tl.fromTo(ctaG.scale, { x: 0.001, y: 0.001, z: 0.001 }, { x: 1, y: 1, z: 1, duration: 0.4, ease: 'back.out(1.5)' }, 24.83);
@@ -766,17 +777,24 @@ tl.to('#stage', { opacity: 0, duration: 0.3 }, DUR - 0.3);
 const K = (t, x, y, z, tx, ty, tz, roll = 0, fov = 34, ap = 1) => [t, x, y, z, tx, ty, tz, roll, fov, ap];
 const cupW2 = W2(C, -4.6, 0.8, -2.4);
 const SHOTS = [
-  { t0: 0, t1: 3.0, k: [K(0, 0.8, 12.5, 1.4, 0.2, 0, 0, 0.9, 34, 0.6), K(0.8, 0.7, 11.0, 1.8, 0.25, 0, 0, 0.55), K(1.5, 0.9, 9.0, 2.7, 0.3, 0.1, 0.05, 0.25), K(2.05, 2.9, 3.6, 6.4, 0.5, 0.9, 0.5, 0.06, 33, 1.3), K(2.55, 2.45, 3.4, 6.15, 0.57, 1.3, 0.56, 0.03, 31.5), K(2.86, 2.3, 3.32, 6.03, 0.7, 1.48, 0.58, 0.0, 31), K(3.0, 2.45, 3.3, 6.0, 3.2, 1.45, 0.3, -0.2, 31)] },
-  { t0: 3.0, t1: 7.33, k: [K(3.0, 34.5, 3.0, 7.5, 36.5, 2.2, -2, 0.35, 34, 0.9), K(3.4, 41.2, 3.45, 9.6, 39.95, 2.45, -1.6, 0.07), K(4.2, 41.1, 3.25, 8.6, 39.9, 2.38, -1.6, 0.0), K(5.0, 40.6, 2.95, 8.2, 39.75, 2.34, -0.4, -0.02, 32, 1.1), K(5.6, 40.0, 2.7, 8.7, 39.6, 2.3, 1.2, 0, 30.5, 1.3), K(6.0, 39.85, 2.62, 8.55, 39.6, 2.3, 1.4, 0, 30, 1.4), K(6.7, 40.05, 2.53, 8.0, 39.6, 2.3, 1.4, -0.02, 30, 1.6), K(7.15, 40.2, 2.47, 7.6, 39.65, 2.3, 1.4, -0.04), K(7.33, 40.3, 2.45, 7.5, 42.4, 2.3, 1.0, -0.22)] },
-  { t0: 7.33, t1: 9.0, k: [K(7.33, 49.5, 5.2, 11.0, 41.5, 2.0, -2.0, -0.32, 34, 0.9), K(7.63, 46.2, 4.8, 12.2, 39.9, 2.0, -1.3, -0.07), K(8.6, 43.4, 4.4, 12.8, 39.6, 2.0, -1.0, 0), K(9.0, 42.2, 3.7, 10.8, 39.8, 2.1, -1.0, 0)] },
-  { t0: 9.0, t1: 9.83, k: [K(9.0, cupW2.x + 2.4, 1.4, cupW2.z + 2.6, cupW2.x, 0.95, cupW2.z, -0.12, 32, 1.6), K(9.55, cupW2.x + 1.3, 1.2, cupW2.z + 2.3, cupW2.x + 0.1, 0.95, cupW2.z, -0.05, 32, 1.6), K(9.83, cupW2.x + 1.0, 1.2, cupW2.z + 2.2, cupW2.x + 5, 0.95, cupW2.z, -0.35, 32, 1.6)] },
-  // syot highlighter: kamera MENJEJAK hujung penanda; key = offset dari penanda
-  { t0: 9.83, t1: 11.5, follow: true, k: [K(9.83, -1.6, 2.0, 2.9, -0.4, 0, 0, -0.3, 32, 1.6), K(10.4, -0.4, 1.75, 2.5, 0.5, 0, 0, -0.22), K(11.0, 0.6, 1.55, 2.15, 0.7, 0, 0, -0.12), K(11.3, 0.9, 1.35, 1.9, 0.8, 0.4, 0, -0.08), K(11.5, 1.0, 1.0, 1.6, 1.4, 1.2, 0, -0.05)] },
-  { t0: 11.5, t1: 13.33, k: [K(11.5, 0.9, 8.8, -12.4, 0.2, 0, -14.0, 0.3, 34, 0.6), K(12.3, 0.3, 7.9, -12.55, 0.15, 0, -14.0, 0.12), K(13.0, -1.6, 5.6, -13.0, -1.3, 0, -14.1, -0.05), K(13.33, -2.4, 1.4, -13.5, -2.0, 0, -14.1, -0.1)] },
-  { t0: 13.33, t1: 15.5, k: [K(13.33, 119.2, 3.0, 8.5, 120, 3.1, -4, 0.12, 36, 1.2), K(13.7, 119.6, 3.0, 7.4, 120, 3.1, -4, 0.05), K(15.0, 120.4, 3.0, 6.2, 120, 3.1, -4, -0.04, 36), K(15.5, 123.5, 3.0, 4.2, 120, 3.1, -4, 0.9, 44)] },
-  { t0: 15.5, t1: 18.5, k: [K(15.5, 160, 2.6, 10.6, 160, 2.5, -4, 0, 36, 0.4), K(15.83, 160, 2.6, 10.4, 160, 2.5, -4, 0), K(17.3, 160, 2.47, 9.6, 160, 2.5, -4, 0), K(17.8, 160, 1.6, 9.3, 160, 1.3, -4, 0), K(18.33, 160, 1.55, 9.25, 158.6, 1.3, -4, 0.05), K(18.5, 160, 1.5, 9.2, 154, 1.3, -4, 0.25)] },
-  { t0: 18.5, t1: 20.32, k: [K(18.5, 201.2, 3.2, 9.4, 200.6, 3, -1, -0.2, 34, 0.6), K(18.85, 200.3, 3.2, 8.6, 200, 3, -1, 0), K(20.0, 199.8, 3.2, 8.0, 200, 3, -1, 0), K(20.32, 199.8, 3.2, 8.0, 194, 3, -1, -0.25)] },
-  { t0: 23.6, t1: 99, k: [K(23.6, 238.4, 3.2, 10.4, 238.9, 3.1, -1, 0.04, 34, 0.6), K(25.0, 239.15, 3.3, 11.4, 239.3, 2.95, -1, 0.01), K(28.07, 239.6, 3.35, 12.0, 239.45, 2.9, -1, 0)] },
+  // meja dari atas: berpusing perlahan + undur sedikit, kemudian menyelam ke sudut serong; trak ke kiri
+  { t0: 0, t1: 3.2, k: [K(0, 0.25, 9.2, 0.9, 0.1, 0, 0, 0.45, 34, 0.5), K(0.7, 0.3, 9.9, 1.0, 0.12, 0, 0.02, 0.38), K(1.35, 0.4, 10.6, 1.3, 0.15, 0, 0.05, 0.3), K(1.9, 2.6, 3.3, 5.6, 0.5, 1.0, 0.4, 0.1, 33, 0.9), K(2.45, 3.6, 3.5, 7.4, 0.35, 1.45, 0.6, 0.04, 32), K(2.95, 4.4, 3.6, 7.8, 0.2, 1.55, 0.6, 0.02, 32), K(3.2, 4.6, 3.6, 7.9, 0.0, 1.5, 0.6, 0)] },
+  // bilik: senget -> lurus, tolak masuk
+  { t0: 3.2, t1: 5.3, k: [K(3.2, 42.8, 3.15, 9.8, 39.9, 2.3, -1.6, -0.24, 34, 0.8), K(4.0, 42.0, 3.05, 9.1, 39.85, 2.3, -1.6, -0.13), K(4.8, 41.3, 2.95, 8.5, 39.8, 2.3, -1.6, -0.05), K(5.3, 41.0, 2.85, 8.2, 39.8, 2.32, -1.6, -0.03)] },
+  // dekat ebook di stand, sudut rendah & senget, tolak perlahan
+  { t0: 5.3, t1: 7.33, k: [K(5.3, 41.9, 1.75, 1.6, 40.85, 2.15, -2.0, -0.14, 30, 1.2), K(6.0, 41.65, 1.8, 1.15, 40.8, 2.1, -1.9, -0.12, 30, 1.3), K(6.9, 41.45, 1.85, 0.75, 40.78, 2.08, -1.8, -0.09), K(7.33, 41.35, 1.88, 0.6, 40.78, 2.08, -1.8, -0.08)] },
+  // syot lebar paras meja, trak ke kanan, kemudian tolak ke arah highlighter
+  { t0: 7.33, t1: 9.0, k: [K(7.33, 45.0, 2.7, 5.0, 41.2, 2.0, -2.3, -0.1, 34, 0.9), K(8.0, 44.0, 2.6, 4.7, 40.6, 2.0, -2.3, -0.04), K(8.6, 43.0, 2.5, 4.4, 40.2, 2.0, -2.3, 0), K(9.0, 42.4, 2.45, 4.0, 40.1, 2.0, -2.3, 0)] },
+  // bekas pensel makro, senget kuat
+  { t0: 9.0, t1: 9.83, k: [K(9.0, cupW2.x + 1.9, 1.15, cupW2.z + 1.9, cupW2.x, 0.95, cupW2.z, -0.4, 32, 1.4), K(9.5, cupW2.x + 1.3, 1.1, cupW2.z + 1.8, cupW2.x + 0.05, 0.95, cupW2.z, -0.3), K(9.83, cupW2.x + 1.0, 1.1, cupW2.z + 1.7, cupW2.x + 4.5, 0.95, cupW2.z, -0.45)] },
+  // highlighter: kamera MENGORBIT penanda (offset dari hujung penanda)
+  { t0: 9.83, t1: 11.5, follow: true, k: [K(9.83, -2.3, 1.35, 1.2, 0.15, 0.9, 0, -0.25, 32, 1.4), K(10.4, -1.5, 1.3, 2.0, 0.25, 0.85, 0, -0.15), K(11.0, 0.1, 1.25, 2.5, 0.3, 0.8, 0, -0.05), K(11.3, 0.9, 1.15, 2.35, 0.35, 0.9, 0, 0), K(11.5, 1.1, 1.05, 2.15, 0.35, 1.1, 0, 0)] },
+  // hamparan buku: tepat dari atas, lurus, tolak perlahan
+  { t0: 11.5, t1: 13.33, k: [K(11.5, 0, 8.5, -12.95, 0, 0, -14.0, 0, 34, 0.5), K(12.9, 0, 7.0, -13.15, 0, 0, -14.02, 0.02), K(13.33, 0, 4.0, -13.4, 0, 0, -14.05, 0.05)] },
+  { t0: 13.33, t1: 15.5, k: [K(13.33, 119.2, 3.0, 8.0, 120, 3.1, -4, 0.1, 36, 1.0), K(13.7, 119.6, 3.0, 7.2, 120, 3.1, -4, 0.04), K(15.0, 120.3, 3.0, 6.0, 120, 3.1, -4, -0.03, 36), K(15.5, 123.5, 3.0, 4.2, 120, 3.1, -4, 0.9, 44)] },
+  { t0: 15.5, t1: 18.5, k: [K(15.5, 160, 2.6, 10.6, 160, 2.5, -4, 0, 36, 0.3), K(15.83, 160, 2.6, 10.4, 160, 2.5, -4, 0), K(17.3, 160, 2.47, 9.6, 160, 2.5, -4, 0), K(17.8, 160, 1.6, 9.3, 160, 1.3, -4, 0), K(18.33, 160, 1.55, 9.25, 158.6, 1.3, -4, 0.05), K(18.5, 160, 1.5, 9.2, 154, 1.3, -4, 0.25)] },
+  { t0: 18.5, t1: 20.32, k: [K(18.5, 200.8, 3.2, 9.0, 200.3, 3, -1, -0.15, 34, 0.5), K(19.0, 200.3, 3.2, 8.5, 200, 3, -1, 0), K(19.9, 199.9, 3.25, 8.0, 200, 3.2, -1, 0), K(20.32, 199.9, 3.25, 8.0, 205, 3.2, -1, 0.25)] },
+  { t0: 23.6, t1: 99, k: [K(23.6, 238.4, 3.2, 10.4, 238.9, 3.1, -1, 0.04, 34, 0.5), K(25.0, 239.15, 3.3, 11.4, 239.3, 2.95, -1, 0.01), K(28.07, 239.6, 3.35, 12.0, 239.45, 2.9, -1, 0)] },
 ];
 // interpolasi Hermite dengan tangen Catmull-Rom (C1 licin); di hujung syot guna beza satu-sisi supaya kamera tak berhenti
 function sampleShot(sh, t) {
