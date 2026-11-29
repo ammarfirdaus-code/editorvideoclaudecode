@@ -496,7 +496,7 @@ const glBlur = (t, peak = 16, d = 0.4) => { tl.to('#gl', { filter: `blur(${peak}
 const ovShow = (id, t0, t1) => { tl.set('#' + id, { autoAlpha: 1 }, t0); if (t1 != null) tl.set('#' + id, { autoAlpha: 0 }, t1); };
 const W2 = (g, x, y, z) => g.localToWorld(new THREE.Vector3(x, y, z));
 // sub-frame motion blur: more samples where the camera/objects move fast
-const FAST = [[1.5, 2.1], [2.8, 3.45], [4.55, 5.35], [7.15, 7.65], [8.55, 9.15], [9.5, 9.95], [11.15, 11.6], [12.95, 13.45], [14.95, 15.6], [18.25, 18.6], [19.9, 20.4], [24.4, 24.85]];
+const FAST = [[1.5, 2.1], [2.8, 3.45], [10.2, 11.3], [12.5, 12.95], [4.55, 5.35], [7.15, 7.65], [8.55, 9.15], [9.5, 9.95], [11.15, 11.6], [12.95, 13.45], [14.95, 15.6], [18.25, 18.6], [19.9, 20.4], [24.4, 24.85]];
 window.SUB = (t) => (FAST.some(([a, b]) => t >= a && t <= b) ? 8 : 2);
 
 tl.set('#gl', { filter: 'blur(0px)' }, 0);
@@ -584,8 +584,10 @@ camSet(9.0, { x: cupW.x + 2.4, y: 1.4, z: cupW.z + 2.6, tx: cupW.x, ty: 0.95, tz
 camTo(9.0, 0.55, { x: cupW.x + 1.3, y: 1.2, z: cupW.z + 2.3, tx: cupW.x + 0.1, roll: -0.05 }, 'power1.out');
 camTo(9.55, 0.28, { tx: cupW.x + 5, roll: -0.35 }, 'power2.in');
 const hp0 = page.localToWorld(new THREE.Vector3(hl.x0, 0.06, hl.z)), hp1 = page.localToWorld(new THREE.Vector3(hl.x1, 0.06, hl.z));
-camSet(9.83, { x: hp0.x + 0.2, y: 1.9, z: hp0.z + 2.6, tx: hp0.x + 0.9, ty: 0.05, tz: hp0.z, roll: -0.28, fov: 32, ap: 2.0 });
-camTo(9.83, 1.45, { x: hp1.x + 0.9, y: 1.6, z: hp1.z + 2.3, tx: hp1.x + 0.2, tz: hp1.z, roll: -0.12 }, 'power1.inOut');
+camSet(9.83, { x: hp0.x - 1.6, y: 2.1, z: hp0.z + 2.9, tx: hp0.x - 0.4, ty: 0.05, tz: hp0.z, roll: -0.3, fov: 32, ap: 2.0 });
+// rujukan: kamera meluncur laju di sepanjang baris (~6 px/frame), mendahului penanda
+camTo(9.83, 0.5, { x: hp0.x + 0.6, y: 1.8, z: hp0.z + 2.4, tx: hp0.x + 1.2, roll: -0.22 }, 'power2.in');
+camTo(10.33, 0.95, { x: hp1.x + 2.2, y: 1.45, z: hp1.z + 1.9, tx: hp1.x + 1.0, tz: hp1.z, roll: -0.08 }, 'none');
 glBlur(9.85, 12, 0.3);
 tl.set(mk, { p: 0, lift: 0 }, 9.83); tl.set(hlState, { p: 0 }, 9.83);
 tl.to([mk, hlState], { p: 1, duration: 1.3, ease: 'power1.inOut', onUpdate: applyMk }, 9.9);
@@ -597,11 +599,13 @@ ovShow('limefill', 11.33, 11.55); tl.fromTo('#limefill', { opacity: 0 }, { opaci
 showSet(A, 11.5, 13.33); bgAt(11.5, '#E6DAFF');
 tl.set([hero, curHero, curA, ...chips], { visible: false }, 11.5);
 camSet(11.5, { x: 0.9, y: 8.8, z: -12.4, tx: 0.2, ty: 0, tz: -14.0, fov: 34, roll: 0.3, ap: 0.6 });
-camTo(11.5, 1.5, { x: -0.2, y: 7.4, z: -12.7, tx: 0.1, tz: -14.05, roll: 0.02 });
+camTo(11.5, 0.8, { x: 0.3, y: 7.9, z: -12.55, tx: 0.15, tz: -14.0, roll: 0.12 }, 'power1.out');
+// rujukan 12.3–13.0: pan laju ke kiri sambil zoom masuk
+camTo(12.3, 0.7, { x: -1.6, y: 5.6, z: -13.0, tx: -1.3, tz: -14.1, roll: -0.05 }, 'power2.in');
 tl.set(swState, { p: 0 }, 0);
 tl.to(swState, { p: 1, duration: 0.55, ease: 'power2.inOut', onUpdate: applySw }, 12.45);
 tl.fromTo(cur5.position, { x: 4, y: 2, z: 2.5 }, { x: 2.4, y: 0.9, z: 1.2, duration: 0.6, ease: 'power3.out' }, 11.6);
-camTo(13.0, 0.33, { x: 0.7, y: 1.4, z: -13.4, tx: 0.8, ty: 0, tz: -14.1, roll: 0.15 }, 'power3.in');
+camTo(13.0, 0.33, { x: -2.4, y: 1.4, z: -13.5, tx: -2.0, ty: 0, tz: -14.1, roll: -0.1 }, 'power3.in');
 glBlur(13.3, 18, 0.25);
 
 // ---- 13.33–14.50 nota terapung + reben; 14.50 bola; 14.83 bola jadi "AI"; 15.00–15.50 whip berputar ----
