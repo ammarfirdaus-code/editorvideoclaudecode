@@ -1,0 +1,102 @@
+<!doctype html>
+<html
+  lang="ms"
+  data-composition-variables='[
+  {"id":"color-ground","type":"color","label":"Latar","default":"#F5F6FA"},
+  {"id":"color-ink","type":"color","label":"Teks utama (Indigo)","default":"#1E1A68"},
+  {"id":"color-accent","type":"color","label":"Aksen (Brand Red)","default":"#C5162E"},
+  {"id":"font-display","type":"string","label":"Font","default":"Poppins"}
+]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --color-ground: #f5f6fa;
+        --color-ink: #1e1a68;
+        --color-accent: #c5162e;
+        --font-display: "Poppins";
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--color-ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        font-family: var(--font-display), sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="36.5"
+      data-width="1080"
+      data-height="1920"
+    >
+      <!-- Latar studio sepanjang video -->
+      <div id="studio" data-composition-id="studio" data-composition-src="compositions/studio.html"
+        data-start="0" data-duration="36.5" data-track-index="0" data-track-kind="graphics"
+        data-width="1080" data-height="1920" style="z-index:1"></div>
+
+      <!-- Babak -->
+      <div id="hook" data-composition-id="hook" data-composition-src="compositions/hook.html"
+        data-start="0" data-duration="3.4" data-track-index="1" data-track-kind="graphics"
+        data-width="1080" data-height="1920" style="z-index:2"></div>
+      <div id="ebook" data-composition-id="ebook" data-composition-src="compositions/ebook.html"
+        data-start="3.4" data-duration="6.9" data-track-index="1" data-track-kind="graphics"
+        data-width="1080" data-height="1920" style="z-index:2"></div>
+      <div id="muat" data-composition-id="muat" data-composition-src="compositions/muat.html"
+        data-start="10.3" data-duration="3" data-track-index="1" data-track-kind="graphics"
+        data-width="1080" data-height="1920" style="z-index:2"></div>
+      <div id="hati" data-composition-id="hati" data-composition-src="compositions/hati.html"
+        data-start="13.3" data-duration="3" data-track-index="1" data-track-kind="graphics"
+        data-width="1080" data-height="1920" style="z-index:2"></div>
+      <div id="infak" data-composition-id="infak" data-composition-src="compositions/infak.html"
+        data-start="16.3" data-duration="9.3" data-track-index="1" data-track-kind="graphics"
+        data-width="1080" data-height="1920" style="z-index:2"></div>
+      <div id="bukti" data-composition-id="bukti" data-composition-src="compositions/bukti.html"
+        data-start="25.6" data-duration="4.5" data-track-index="1" data-track-kind="graphics"
+        data-width="1080" data-height="1920" style="z-index:2"></div>
+      <div id="jom" data-composition-id="jom" data-composition-src="compositions/jom.html"
+        data-start="30.1" data-duration="2.4" data-track-index="1" data-track-kind="graphics"
+        data-width="1080" data-height="1920" style="z-index:2"></div>
+      <div id="akhir" data-composition-id="akhir" data-composition-src="compositions/akhir.html"
+        data-start="32.5" data-duration="4" data-track-index="1" data-track-kind="graphics"
+        data-width="1080" data-height="1920" style="z-index:2"></div>
+
+      <!-- Suara latar (Google AI Studio, Gemini TTS, suara Koda) -->
+      <audio id="vo" class="clip" src="assets/audio/vo.wav" data-start="0" data-duration="34.77"
+        data-track-index="2" data-volume="1"></audio>
+
+      <!-- Kesan bunyi (Pixabay, lesen Pixabay) -->
+      <audio id="sfx-type" class="clip" src="assets/sfx/typing.mp3" data-start="0.75" data-duration="1.5" data-track-index="3" data-volume="0.22"></audio>
+      <audio id="sfx-wh1" class="clip" src="assets/sfx/whoosh.mp3" data-start="3.27" data-duration="0.575" data-track-index="3" data-volume="0.35"></audio>
+      <audio id="sfx-pop1" class="clip" src="assets/sfx/pop.mp3" data-start="5.21" data-duration="0.72" data-track-index="3" data-volume="0.4"></audio>
+      <audio id="sfx-click" class="clip" src="assets/sfx/click.mp3" data-start="10.81" data-duration="0.366" data-track-index="3" data-volume="0.5"></audio>
+      <audio id="sfx-wh2" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="13.17" data-duration="0.575" data-track-index="3" data-volume="0.3"></audio>
+      <audio id="sfx-wh3" class="clip" src="assets/sfx/whoosh.mp3" data-start="19.6" data-duration="0.575" data-track-index="3" data-volume="0.3"></audio>
+      <audio id="sfx-wh4" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="22.4" data-duration="0.575" data-track-index="3" data-volume="0.3"></audio>
+      <audio id="sfx-impact" class="clip" src="assets/sfx/impact-bass-2.mp3" data-start="31.25" data-duration="2.592" data-track-index="3" data-volume="0.45"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

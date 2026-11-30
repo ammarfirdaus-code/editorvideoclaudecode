@@ -1,0 +1,42 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #0b1210; }
+    #ar-cam { position: absolute; inset: 0; }
+    #ar-map { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+    #ar-pin { position: absolute; left: 960px; top: 540px; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; box-shadow: 0 0 0 6px #14211d; }
+    #ar-lbl { position: absolute; left: 994px; top: 517px; background: #14211d; color: #e9dfc8; font: 700 30px Inter, sans-serif; padding: 6px 14px; white-space: nowrap; }
+    .ar-slab { position: absolute; left: 96px; background: #14211d; color: #e9dfc8; }
+    #ar-bila { top: 580px; padding: 12px 36px; font: 700 40px Inter, sans-serif; }
+    #ar-tajuk { top: 664px; padding: 6px 36px 14px; font-family: "League Gothic", sans-serif; font-size: 170px; line-height: 1; letter-spacing: 0.01em; text-transform: uppercase; }
+    #ar-apa { top: 866px; padding: 14px 36px; font: 400 38px Inter, sans-serif; white-space: nowrap; }
+    #ar-angka { position: absolute; left: 1180px; top: 866px; background: #e9dfc8; color: #14211d; padding: 14px 30px; font: 700 38px Inter, sans-serif; white-space: nowrap; }
+    #ar-kredit { position: absolute; right: 96px; top: 54px; background: #14211d; color: #e9dfc8; font: 400 22px Inter, sans-serif; padding: 6px 14px; }
+  </style>
+  <div id="root" data-composition-id="artik" data-width="1920" data-height="1080">
+    <div id="ar-cam" data-layout-allow-overflow>
+      <img id="ar-map" class="clip" data-start="0" data-duration="9" data-track-index="0" src="assets/maps/artik.jpg" alt="" />
+      <div id="ar-pin" class="clip" data-start="0.8" data-duration="8.2" data-track-index="1"><div id="ar-pin-i" style="width:100%;height:100%;border-radius:50%;background:#d9822b"></div></div>
+      <div id="ar-lbl" class="clip" data-start="1" data-duration="8" data-track-index="2"><span id="ar-lbl-t">Svalbard, 78° Utara</span></div>
+    </div>
+    <div id="ar-bila" class="clip ar-slab" data-start="0.4" data-duration="8.6" data-track-index="3"><span id="ar-bila-t">Ogos 2022</span></div>
+    <div id="ar-tajuk" class="clip ar-slab" data-start="0.8" data-duration="8.2" data-track-index="4"><span id="ar-tajuk-t">Kembara Artik</span></div>
+    <div id="ar-apa" class="clip ar-slab" data-start="2.4" data-duration="6.6" data-track-index="5"><span id="ar-apa-t">Beliau mengetuai pasukan RareTV ke Norway dan Svalbard</span></div>
+    <div id="ar-angka" class="clip" data-start="5.2" data-duration="3.8" data-track-index="6"><span id="ar-angka-t">20 hari · 13 episod</span></div>
+    <div id="ar-kredit" class="clip" data-start="0.4" data-duration="8.6" data-track-index="7" data-layout-ignore>Imej: Esri, Maxar, Earthstar Geographics · Fakta: Sinar Harian, Rarecation, Julai 2022</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const slab = (id, t) => {
+      tl.fromTo(id, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, t);
+      tl.fromTo(id + "-t", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.25, ease: "power4.out" }, t + 0.12);
+    };
+    tl.fromTo("#ar-cam", { scale: 1.1 }, { scale: 1, duration: 9, ease: "power1.out" }, 0);
+    tl.fromTo("#ar-pin-i", { scale: 0 }, { scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 0.8);
+    tl.fromTo("#ar-lbl-t", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power2.out" }, 1.05);
+    slab("#ar-bila", 0.4);
+    slab("#ar-tajuk", 0.8);
+    slab("#ar-apa", 2.4);
+    slab("#ar-angka", 5.2);
+    window.__timelines["artik"] = tl;
+  </script>
+</template>

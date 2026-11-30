@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ms">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #c9c6bf; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; color: #111; }
+      #bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, #d6d3cc 0%, #c4c1ba 60%, #a9a69f 100%); }
+      #brand { position: absolute; left: 60px; top: 34px; font: 700 22px "IBM Plex Mono", monospace; letter-spacing: 0.18em; display: flex; align-items: center; gap: 14px; }
+      #brand i { width: 26px; height: 26px; background: #c8102e; border-radius: 4px; display: block; }
+      #handle { position: absolute; right: 60px; top: 34px; font: 400 22px "IBM Plex Mono", monospace; letter-spacing: 0.12em; color: #6b6861; }
+      .scene { position: absolute; inset: 0; }
+      .frame { position: absolute; background: #f4f1ea; padding: 18px; box-shadow: 0 18px 40px rgba(0,0,0,0.28); }
+      .frame .win { position: relative; overflow: hidden; background: #222; width: 900px; height: 506px; }
+      .frame img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+      .frame .tape { position: absolute; left: 50%; top: -22px; width: 170px; height: 44px; margin-left: -85px; background: rgba(226, 211, 150, 0.9); z-index: 3; }
+      .credit { position: absolute; font: 400 20px "IBM Plex Mono", monospace; color: #6b6861; }
+      .col { position: absolute; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+      .kicker { font: 700 28px "IBM Plex Mono", monospace; letter-spacing: 0.16em; text-transform: uppercase; color: #3a3833; }
+      .big { font-family: "Archivo Black", sans-serif; font-size: 150px; line-height: 0.95; letter-spacing: -0.01em; }
+      .slab { background: #111; color: #f4f1ea; font-family: "Archivo Black", sans-serif; font-size: 62px; line-height: 1.08; padding: 14px 26px 18px; text-transform: uppercase; }
+      .slab.hot { background: #c8102e; }
+      .strip { background: #f4f1ea; font: 500 29px/1.35 "IBM Plex Mono", monospace; padding: 12px 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.12); max-width: 700px; }
+      .stack { display: block; }
+      .state { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; width: 700px; }
+      .route { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+      .pin { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; }
+      .pin > div { width: 100%; height: 100%; border-radius: 50%; background: #c8102e; box-shadow: 0 0 0 5px #111; }
+      .maplbl { position: absolute; background: #111; color: #f4f1ea; font: 700 28px "IBM Plex Mono", monospace; padding: 5px 12px; white-space: nowrap; }
+      .maplbl.soft { background: rgba(17,17,17,0.82); font-weight: 400; }
+      .card { position: absolute; inset: 0; background: #111; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; z-index: 50; }
+      .chip { background: #c8102e; color: #f4f1ea; font: 700 32px "IBM Plex Mono", monospace; letter-spacing: 0.14em; padding: 10px 24px; border-radius: 6px; }
+      .ctitle { color: #f4f1ea; font-family: "Archivo Black", sans-serif; font-size: 120px; line-height: 1.02; text-align: center; max-width: 1600px; }
+      #end { position: absolute; inset: 0; background: #111; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; color: #f4f1ea; }
+      #end h2 { font-family: "Archivo Black", sans-serif; font-size: 84px; font-weight: 400; }
+      #end .chip { margin-bottom: 8px; }
+      #end p { font: 400 26px/1.5 "IBM Plex Mono", monospace; text-align: center; max-width: 1500px; color: #cfccc5; }
+      .ptag { position: absolute; left: 0; bottom: 0; background: #111; color: #f4f1ea; font: 700 28px "IBM Plex Mono", monospace; padding: 8px 16px; text-transform: uppercase; letter-spacing: 0.06em; }
+      #cta { position: absolute; inset: 0; background: #c8102e; z-index: 61; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; color: #f4f1ea; }
+      #cta .chip { background: #111; }
+      #cta h2 { font-family: "Archivo Black", sans-serif; font-size: 150px; font-weight: 400; line-height: 1; text-transform: uppercase; }
+      #cta .sub { font: 700 48px Inter, sans-serif; }
+      #cta .url { margin-top: 18px; background: #f4f1ea; color: #111; font-family: "Archivo Black", sans-serif; font-size: 88px; padding: 14px 44px 20px; border-radius: 10px; }
+      #line { position: absolute; left: 300px; top: 986px; width: 1520px; height: 3px; background: #111; }
+      .tick { position: absolute; top: 978px; width: 3px; height: 19px; background: #111; }
+      .tickl { position: absolute; top: 1004px; width: 120px; margin-left: -60px; text-align: center; font: 400 20px "IBM Plex Mono", monospace; color: #4f4c46; }
+      #dot { position: absolute; left: -13px; top: 974px; width: 26px; height: 26px; border-radius: 50%; background: #c8102e; box-shadow: 0 0 0 4px #f4f1ea; }
+      .year { position: absolute; left: 60px; top: 948px; width: 200px; text-align: center; background: #f4f1ea; font-family: "Archivo Black", sans-serif; font-size: 42px; padding: 12px 0 14px; border-radius: 6px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+      .cap { position: absolute; left: 0; width: 1920px; top: 856px; display: flex; justify-content: center; z-index: 40; }
+      .cap span { background: rgba(17, 17, 17, 0.92); color: #f4f1ea; font: 700 38px Inter, sans-serif; padding: 12px 26px; border-radius: 8px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="112.66" data-width="1920" data-height="1080">
+      <div id="bg"></div>
+      <div id="brand" data-layout-ignore><i></i>SELUDUP DADAH GUNA ASET TUDM</div>
+      <div id="handle" data-layout-ignore>ammarfirdaus</div>
+      <div id="line"></div>
+      <div class="tick" style="left:300px"></div><div class="tickl" style="left:300px" data-layout-ignore>JUL</div><div class="tick" style="left:604px"></div><div class="tickl" style="left:604px" data-layout-ignore>17 NOV</div><div class="tick" style="left:908px"></div><div class="tickl" style="left:908px" data-layout-ignore>20 NOV</div><div class="tick" style="left:1212px"></div><div class="tickl" style="left:1212px" data-layout-ignore>22 NOV</div><div class="tick" style="left:1516px"></div><div class="tickl" style="left:1516px" data-layout-ignore>27 NOV</div><div class="tick" style="left:1820px"></div><div class="tickl" style="left:1820px" data-layout-ignore>23 FEB</div>
+      <div id="dot"></div>
+      <div id="yr0" class="clip year" data-start="0" data-duration="22.19" data-track-index="10">17 NOV</div>
+      <div id="yr1" class="clip year" data-start="24.59" data-duration="11.14" data-track-index="10">JUL</div>
+      <div id="yr2" class="clip year" data-start="38.13" data-duration="18.52" data-track-index="10">20 NOV</div>
+      <div id="yr3" class="clip year" data-start="59.05" data-duration="10.14" data-track-index="10">22 NOV</div>
+      <div id="yr4" class="clip year" data-start="71.59" data-duration="23.45" data-track-index="10">27 NOV</div>
+      <div id="yr5" class="clip year" data-start="95.04" data-duration="7.42" data-track-index="10">2027</div>
+      <div id="sc0" class="scene"><div id="f0" class="frame land" style="left:120px;top:190px"><div class="tape"></div><div class="win" data-layout-allow-overflow><img id="f0i" src="assets/maps/subang.jpg" alt="" /><div class="pin" style="left:333.281px;top:209.531px"><div id="p0"></div></div><div id="l0" class="maplbl" data-layout-allow-occlusion style="left:357.281px;top:189.531px">Pangkalan Udara Subang</div></div></div><div id="f0c" class="credit" style="left:124px;top:766px" data-layout-ignore>Imej: Esri, Maxar, Earthstar Geographics · Fakta: FMT, SAYS, Utusan</div><div id="g0" class="frame land" style="left:150px;top:176px;z-index:5"><div class="tape"></div><div class="win" data-layout-allow-overflow><img id="g0i" src="assets/photos/bukti-rampasan.png" alt="" style="object-position:center 30%" /></div></div><div id="g0c" class="credit" style="left:124px;top:766px" data-layout-ignore>Bukti rampasan · Foto: New Straits Times (via SAYS)</div><div class="col stack" style="left:1120px;top:230px;width:700px"><div id="z0s0" class="state"><div id="a0" class="kicker">Selasa · Pangkalan Udara Subang</div><div id="b0" class="big">17 NOV<br />2026</div><div id="c0" class="strip">Pemeriksaan rutin bagasi pesawat tentera</div></div><div id="z0s1" class="state"><div id="a1" class="slab">5 beg + 1 kotak</div><div id="b1" class="strip">Tanpa pelekat saringan keselamatan</div></div><div id="z0s2" class="state"><div id="a2" class="big">96.64 KG</div><div id="b2" class="strip">Syabu, menurut polis</div><div id="c2" class="slab hot" style="margin-top:26px">RM4.83 juta</div><div id="d2" class="strip">Anggaran nilai</div></div></div></div>
+      <div id="sc1" class="clip scene" data-start="24.59" data-duration="11.14" data-track-index="1"><div id="f1" class="frame land" style="left:120px;top:190px"><div class="tape"></div><div class="win" data-layout-allow-overflow><img id="f1i" src="assets/maps/laluan.jpg" alt="" /><svg class="route" viewBox="0 0 1920 1080"><path id="r1ak" d="M255,725 Q 700 520 1137,585" fill="none" stroke="#111" stroke-width="20" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="100" /><path id="r1a" d="M255,725 Q 700 520 1137,585" fill="none" stroke="#c8102e" stroke-width="9" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="100" /><path id="r1bk" d="M1137,585 Q 1240 560 1322,649" fill="none" stroke="#111" stroke-width="20" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="100" /><path id="r1b" d="M1137,585 Q 1240 560 1322,649" fill="none" stroke="#c8102e" stroke-width="9" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="100" /><path id="r1ck" d="M1322,649 Q 1500 500 1572,247" fill="none" stroke="#111" stroke-width="20" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="100" /><path id="r1c" d="M1322,649 Q 1500 500 1572,247" fill="none" stroke="#c8102e" stroke-width="9" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="100" opacity="0.85"/><path id="r1dk" d="M1322,649 Q 1340 850 1250,992" fill="none" stroke="#111" stroke-width="20" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="100" /><path id="r1d" d="M1322,649 Q 1340 850 1250,992" fill="none" stroke="#c8102e" stroke-width="9" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="100" opacity="0.85"/></svg><div class="pin" style="left:119.531px;top:339.844px"><div id="p1a"></div></div><div id="l1a" class="maplbl" data-layout-allow-occlusion style="left:143.531px;top:319.844px">Subang</div><div class="pin" style="left:532.969px;top:274.219px"><div id="p1b"></div></div><div id="l1b" class="maplbl" data-layout-allow-occlusion style="right:391.031px;top:254.219px">Labuan</div><div class="pin" style="left:619.688px;top:304.219px"><div id="p1c"></div></div><div id="l1c" class="maplbl" data-layout-allow-occlusion style="left:643.688px;top:284.219px">Tawau</div><div id="l1d" class="maplbl soft" style="left:696.875px;top:55.781000000000006px">Filipina</div><div id="l1e" class="maplbl soft" style="left:605.938px;top:413px">Indonesia</div></div></div><div id="f1c" class="credit" style="left:124px;top:766px" data-layout-ignore>Imej: Esri, Maxar, Earthstar Geographics · Fakta: FMT, SAYS, RTM</div><div class="col" style="left:1120px;top:210px;width:700px">
+      <div id="a3" class="slab">Sejak Julai</div>
+      <div id="b3" class="strip">Sindiket dipercayai aktif, menurut polis</div>
+      <div id="c3" class="slab hot" style="margin-top:30px">Subang → Labuan → Tawau</div>
+      <div id="d3" class="strip">Menaiki pesawat tentera</div>
+      <div id="e3" class="strip">Kemudian ke pasaran Filipina dan Indonesia</div>
+    </div></div>
+      <div id="sc2" class="clip scene" data-start="38.13" data-duration="18.52" data-track-index="1"><div id="f2" class="frame land" style="left:120px;top:190px"><div class="tape"></div><div class="win" data-layout-allow-overflow><img id="f2i" src="assets/maps/sabah.jpg" alt="" /><div class="pin" style="left:257.344px;top:210px"><div id="p2a"></div></div><div id="l2a" class="maplbl" data-layout-allow-occlusion style="left:281.344px;top:190px">Labuan</div><div class="pin" style="left:666.563px;top:350.625px"><div id="p2b"></div></div><div id="l2b" class="maplbl" data-layout-allow-occlusion style="right:257.437px;top:330.625px">Tawau</div></div></div><div id="f2c" class="credit" style="left:124px;top:766px" data-layout-ignore>Imej: Esri, Maxar, Earthstar Geographics · Fakta: Kosmo, FMT, SAYS, RTM</div><div id="g2" class="frame land" style="left:150px;top:176px;z-index:5"><div class="tape"></div><div class="win" data-layout-allow-overflow><img id="g2i" src="assets/photos/suspek-reman.png" alt="" style="object-position:center 25%" /><div class="ptag">Suspek · belum didakwa</div></div></div><div id="g2c" class="credit" style="left:124px;top:766px" data-layout-ignore>Suspek dibawa untuk reman · Foto: Abdul Rahemang Taiming / NST</div><div class="col stack" style="left:1120px;top:260px;width:700px"><div id="z2s0" class="state"><div id="a4" class="slab">Lembah Klang + Labuan</div><div id="b4" class="strip">Serbuan 17 – 19 November</div></div><div id="z2s1" class="state"><div id="a5" class="slab">Tawau · 20 Nov</div><div id="b5" class="strip">Dua lagi anggota TUDM ditahan</div></div><div id="z2s2" class="state"><div id="a6" class="big">13</div><div id="b6" class="slab">ditahan</div><div id="c6" class="strip">7 anggota TUDM · 6 orang awam</div></div><div id="z2s3" class="state"><div id="a7" class="slab hot">Seorang juruterbang TUDM</div><div id="b7" class="strip">Koordinator dan pengangkut, menurut polis</div></div></div></div>
+      <div id="sc3" class="clip scene" data-start="59.05" data-duration="10.14" data-track-index="1"><div id="f3" class="frame land" style="left:120px;top:190px"><div class="tape"></div><div class="win" data-layout-allow-overflow><img id="f3i" src="assets/maps/putrajaya.jpg" alt="" /><div class="pin" style="left:556.875px;top:313.125px"><div id="p3"></div></div><div id="l3" class="maplbl" data-layout-allow-occlusion style="left:580.875px;top:293.125px">Putrajaya</div></div></div><div id="f3c" class="credit" style="left:124px;top:766px" data-layout-ignore>Imej: Esri, Maxar, Earthstar Geographics · Fakta: FMT, Utusan, Bernama</div><div class="col stack" style="left:1120px;top:280px;width:700px"><div id="z3s0" class="state"><div id="a8" class="slab">Menteri Pertahanan</div><div id="b8" class="strip">Siasatan dalaman, 22 November</div><div id="c8" class="slab" style="margin-top:26px;font-size:52px">Terpencil atau budaya?</div></div><div id="z3s1" class="state"><div id="a9" class="slab hot" style="font-size:64px">“Ini khianat kepada negara”</div><div id="b9" class="strip">Perdana Menteri, 27 November</div></div></div></div>
+      <div id="sc4" class="clip scene" data-start="71.59" data-duration="23.45" data-track-index="1"><div id="f4" class="frame land" style="left:120px;top:190px"><div class="tape"></div><div class="win" data-layout-allow-overflow><img id="f4i" src="assets/maps/shahalam.jpg" alt="" /><div class="pin" style="left:407.344px;top:270.469px"><div id="p4"></div></div><div id="l4" class="maplbl" data-layout-allow-occlusion style="left:431.344px;top:250.469px">Mahkamah Shah Alam</div></div></div><div id="f4c" class="credit" style="left:124px;top:766px" data-layout-ignore>Imej: Esri, Maxar, Earthstar Geographics · Fakta: Kosmo, FMT, SAYS</div><div id="g4" class="frame land" style="left:150px;top:176px;z-index:5"><div class="tape"></div><div class="win" data-layout-allow-overflow><img id="g4i" src="assets/photos/mahkamah-tertuduh.jpg" alt="" style="object-position:center 35%" /><div class="ptag">Tertuduh · belum disabitkan</div></div></div><div id="g4c" class="credit" style="left:124px;top:766px" data-layout-ignore>Tertuduh tiba di mahkamah, 27 Nov · Foto: Berita Harian & NST (via SAYS)</div><div class="col stack" style="left:1120px;top:250px;width:700px"><div id="z4s0" class="state"><div id="a10" class="kicker">Jumaat · Mahkamah Majistret</div><div id="b10" class="big">27 NOV</div></div><div id="z4s1" class="state"><div id="a11" class="slab">2 leftenan · 1 kapten</div><div id="b11" class="strip">Dan 3 orang awam, didakwa</div></div><div id="z4s2" class="state"><div id="a12" class="slab hot" style="font-size:84px">Seksyen 39B</div><div id="b12" class="strip">Akta Dadah Berbahaya 1952</div></div><div id="z4s3" class="state"><div id="a13" class="slab">Mati atau penjara<br />seumur hidup</div><div id="b13" class="strip">Hukuman jika sabit kesalahan</div></div><div id="z4s4" class="state"><div id="a14" class="slab">Tiada jaminan</div><div id="b14" class="strip">Tiada pengakuan direkodkan</div></div><div id="z4s5" class="state"><div id="a15" class="big" style="font-size:132px">23 FEB<br />2027</div><div id="b15" class="strip">Pengurusan kes</div></div></div></div>
+      <div id="sc5" class="clip scene" data-start="95.04" data-duration="7.42" data-track-index="1"><div id="f5" class="frame land" style="left:120px;top:190px"><div class="tape"></div><div class="win" data-layout-allow-overflow><img id="f5i" src="assets/maps/laluan.jpg" alt="" /></div></div><div id="f5c" class="credit" style="left:124px;top:766px" data-layout-ignore>Imej: Esri, Maxar, Earthstar Geographics · Fakta: SAYS, Buletin TV3</div><div class="col" style="left:1120px;top:260px;width:700px">
+      <div id="a16" class="slab hot" style="font-size:76px">Dalang masih diburu</div>
+      <div id="b16" class="strip">Menurut polis</div>
+      <div id="c16" class="strip" style="margin-top:30px">Setiap tertuduh dianggap tidak bersalah sehingga dibuktikan sebaliknya</div>
+    </div></div>
+      <div id="caps" data-track-kind="captions">
+        <div id="cap0" class="clip cap" data-start="0" data-duration="0.97" data-track-index="20"><span>Selasa,</span></div>
+        <div id="cap1" class="clip cap" data-start="0.97" data-duration="1.56" data-track-index="20"><span>tujuh belas November dua</span></div>
+        <div id="cap2" class="clip cap" data-start="2.53" data-duration="1.68" data-track-index="20"><span>ribu dua puluh enam.</span></div>
+        <div id="cap3" class="clip cap" data-start="4.21" data-duration="1.99" data-track-index="20"><span>Pangkalan Udara Subang.</span></div>
+        <div id="cap4" class="clip cap" data-start="6.2" data-duration="1.581" data-track-index="20"><span>Dalam pemeriksaan rutin bagasi</span></div>
+        <div id="cap5" class="clip cap" data-start="7.781" data-duration="1.989" data-track-index="20"><span>untuk sebuah pesawat tentera,</span></div>
+        <div id="cap6" class="clip cap" data-start="9.77" data-duration="1.364" data-track-index="20"><span>lima beg dan sebuah kotak</span></div>
+        <div id="cap7" class="clip cap" data-start="11.134" data-duration="2.926" data-track-index="20"><span>ditemui tanpa pelekat saringan keselamatan.</span></div>
+        <div id="cap8" class="clip cap" data-start="14.06" data-duration="0.93" data-track-index="20"><span>Di dalamnya,</span></div>
+        <div id="cap9" class="clip cap" data-start="14.99" data-duration="1.559" data-track-index="20"><span>sembilan puluh enam perpuluhan</span></div>
+        <div id="cap10" class="clip cap" data-start="16.549" data-duration="1.871" data-track-index="20"><span>enam empat kilogram syabu.</span></div>
+        <div id="cap11" class="clip cap" data-start="18.42" data-duration="1.23" data-track-index="20"><span>Anggaran nilainya,</span></div>
+        <div id="cap12" class="clip cap" data-start="19.65" data-duration="2.54" data-track-index="20"><span>empat perpuluhan lapan tiga juta ringgit.</span></div>
+        <div id="cap13" class="clip cap" data-start="24.83" data-duration="1.637" data-track-index="20"><span>Polis percaya sindiket ini</span></div>
+        <div id="cap14" class="clip cap" data-start="26.467" data-duration="1.493" data-track-index="20"><span>aktif sejak Julai.</span></div>
+        <div id="cap15" class="clip cap" data-start="27.96" data-duration="2.546" data-track-index="20"><span>Dadah dipercayai dibawa menaiki pesawat tentera</span></div>
+        <div id="cap16" class="clip cap" data-start="30.506" data-duration="2.264" data-track-index="20"><span>dari Semenanjung ke Labuan dan Tawau,</span></div>
+        <div id="cap17" class="clip cap" data-start="32.77" data-duration="1.393" data-track-index="20"><span>sebelum dihantar ke pasaran</span></div>
+        <div id="cap18" class="clip cap" data-start="34.163" data-duration="1.567" data-track-index="20"><span>Filipina dan Indonesia.</span></div>
+        <div id="cap19" class="clip cap" data-start="38.51" data-duration="1.14" data-track-index="20"><span>Dalam tiga hari,</span></div>
+        <div id="cap20" class="clip cap" data-start="39.65" data-duration="1.165" data-track-index="20"><span>serbuan dibuat di Lembah</span></div>
+        <div id="cap21" class="clip cap" data-start="40.815" data-duration="1.325" data-track-index="20"><span>Klang dan Labuan.</span></div>
+        <div id="cap22" class="clip cap" data-start="42.14" data-duration="1.45" data-track-index="20"><span>Pada dua puluh November,</span></div>
+        <div id="cap23" class="clip cap" data-start="43.59" data-duration="1.337" data-track-index="20"><span>dua lagi anggota TUDM</span></div>
+        <div id="cap24" class="clip cap" data-start="44.927" data-duration="1.563" data-track-index="20"><span>ditahan di Tawau.</span></div>
+        <div id="cap25" class="clip cap" data-start="46.49" data-duration="0.78" data-track-index="20"><span>Jumlahnya,</span></div>
+        <div id="cap26" class="clip cap" data-start="47.27" data-duration="1.38" data-track-index="20"><span>tiga belas orang.</span></div>
+        <div id="cap27" class="clip cap" data-start="48.65" data-duration="2.59" data-track-index="20"><span>Tujuh daripadanya anggota TUDM.</span></div>
+        <div id="cap28" class="clip cap" data-start="51.24" data-duration="1.06" data-track-index="20"><span>Menurut polis,</span></div>
+        <div id="cap29" class="clip cap" data-start="52.3" data-duration="3.03" data-track-index="20"><span>seorang juruterbang TUDM bertindak sebagai koordinator,</span></div>
+        <div id="cap30" class="clip cap" data-start="55.33" data-duration="1.32" data-track-index="20"><span>dan juga pengangkut.</span></div>
+        <div id="cap31" class="clip cap" data-start="59.46" data-duration="2.61" data-track-index="20"><span>Menteri Pertahanan mengarahkan siasatan dalaman:</span></div>
+        <div id="cap32" class="clip cap" data-start="62.07" data-duration="1.79" data-track-index="20"><span>adakah ini kes terpencil,</span></div>
+        <div id="cap33" class="clip cap" data-start="63.86" data-duration="1.99" data-track-index="20"><span>atau sudah menjadi budaya.</span></div>
+        <div id="cap34" class="clip cap" data-start="65.85" data-duration="1.875" data-track-index="20"><span>Perdana Menteri menyifatkannya sebagai</span></div>
+        <div id="cap35" class="clip cap" data-start="67.725" data-duration="1.465" data-track-index="20"><span>khianat kepada negara.</span></div>
+        <div id="cap36" class="clip cap" data-start="71.96" data-duration="0.77" data-track-index="20"><span>Jumaat,</span></div>
+        <div id="cap37" class="clip cap" data-start="72.73" data-duration="1.57" data-track-index="20"><span>dua puluh tujuh November.</span></div>
+        <div id="cap38" class="clip cap" data-start="74.3" data-duration="2.1" data-track-index="20"><span>Mahkamah Majistret Shah Alam.</span></div>
+        <div id="cap39" class="clip cap" data-start="76.4" data-duration="1.03" data-track-index="20"><span>Dua leftenan,</span></div>
+        <div id="cap40" class="clip cap" data-start="77.43" data-duration="1.432" data-track-index="20"><span>seorang kapten dan tiga orang</span></div>
+        <div id="cap41" class="clip cap" data-start="78.862" data-duration="1.432" data-track-index="20"><span>awam didakwa di bawah Seksyen</span></div>
+        <div id="cap42" class="clip cap" data-start="80.294" data-duration="1.296" data-track-index="20"><span>tiga puluh sembilan B,</span></div>
+        <div id="cap43" class="clip cap" data-start="81.59" data-duration="1.81" data-track-index="20"><span>Akta Dadah Berbahaya.</span></div>
+        <div id="cap44" class="clip cap" data-start="83.4" data-duration="1.27" data-track-index="20"><span>Jika sabit kesalahan,</span></div>
+        <div id="cap45" class="clip cap" data-start="84.67" data-duration="0.97" data-track-index="20"><span>hukumannya mati,</span></div>
+        <div id="cap46" class="clip cap" data-start="85.64" data-duration="2.15" data-track-index="20"><span>atau penjara seumur hidup.</span></div>
+        <div id="cap47" class="clip cap" data-start="87.79" data-duration="1.76" data-track-index="20"><span>Tiada pengakuan direkodkan.</span></div>
+        <div id="cap48" class="clip cap" data-start="89.55" data-duration="1.33" data-track-index="20"><span>Tiada jaminan.</span></div>
+        <div id="cap49" class="clip cap" data-start="90.88" data-duration="1.474" data-track-index="20"><span>Pengurusan kes ditetapkan dua</span></div>
+        <div id="cap50" class="clip cap" data-start="92.354" data-duration="1.016" data-track-index="20"><span>puluh tiga Februari,</span></div>
+        <div id="cap51" class="clip cap" data-start="93.37" data-duration="2.06" data-track-index="20"><span>dua ribu dua puluh tujuh.</span></div>
+        <div id="cap52" class="clip cap" data-start="95.43" data-duration="2.26" data-track-index="20"><span>Dalang sindiket ini masih diburu.</span></div>
+        <div id="cap53" class="clip cap" data-start="97.69" data-duration="2.4" data-track-index="20"><span>Dan setiap tertuduh dianggap tidak bersalah,</span></div>
+        <div id="cap54" class="clip cap" data-start="100.09" data-duration="2.27" data-track-index="20"><span>sehingga dibuktikan sebaliknya.</span></div>
+      </div>
+      <div id="card0" class="clip card" data-start="22.19" data-duration="2.4" data-track-index="5"><div id="kc0" class="chip">SEJAK JULAI 2026</div><div id="kt0" class="ctitle">LALUAN UDARA</div></div>
+      <div id="card1" class="clip card" data-start="35.73" data-duration="2.4" data-track-index="5"><div id="kc1" class="chip">17 – 20 NOVEMBER</div><div id="kt1" class="ctitle">13 DITAHAN</div></div>
+      <div id="card2" class="clip card" data-start="56.65" data-duration="2.4" data-track-index="5"><div id="kc2" class="chip">22 – 27 NOVEMBER</div><div id="kt2" class="ctitle">“KHIANAT KEPADA NEGARA”</div></div>
+      <div id="card3" class="clip card" data-start="69.19" data-duration="2.4" data-track-index="5"><div id="kc3" class="chip">JUMAAT, 27 NOVEMBER</div><div id="kt3" class="ctitle">SEKSYEN 39B</div></div>
+      <div id="end" class="clip" data-start="102.46" data-duration="4.2" data-track-index="6">
+        <div class="chip">KES MASIH BERJALAN</div>
+        <h2>Pengurusan kes: 23 Februari 2027</h2>
+        <p>Sumber: FMT · Kosmo · Utusan Malaysia · Bernama (Siakap Keli) · SAYS · Berita RTM · Media Selangor · Buletin TV3</p>
+        <p>Foto: New Straits Times · Berita Harian · Abdul Rahemang Taiming/NST (via SAYS) · Peta: Esri, Maxar, Earthstar Geographics</p>
+        <p>Suara: Google AI Studio (Gemini TTS) · Muzik: “Documentary Suspense” oleh leberch (Pixabay)</p>
+        <p>Suntingan: ammarfirdaus</p>
+      </div>
+      <div id="cta" class="clip" data-start="106.66" data-duration="6" data-track-index="7">
+        <div class="chip">NAK BUAT DOKUMENTARI MACAM NI?</div>
+        <h2>Dapatkan ebook</h2>
+        <div class="sub">Buat dokumentari dengan Claude</div>
+        <div class="url">ammarcreava.my</div>
+      </div>
+      <audio id="vo0" class="clip" data-start="0" data-duration="22.19" data-media-start="0" data-track-index="30" data-volume="1" src="assets/audio/vo.wav"></audio>
+      <audio id="vo1" class="clip" data-start="24.59" data-duration="11.14" data-media-start="22.19" data-track-index="30" data-volume="1" src="assets/audio/vo.wav"></audio>
+      <audio id="vo2" class="clip" data-start="38.13" data-duration="18.52" data-media-start="33.33" data-track-index="30" data-volume="1" src="assets/audio/vo.wav"></audio>
+      <audio id="vo3" class="clip" data-start="59.05" data-duration="10.14" data-media-start="51.85" data-track-index="30" data-volume="1" src="assets/audio/vo.wav"></audio>
+      <audio id="vo4" class="clip" data-start="71.59" data-duration="30.27" data-media-start="61.99" data-track-index="30" data-volume="1" src="assets/audio/vo.wav"></audio>
+      <audio id="muzik" class="clip" data-start="0" data-duration="112.66" data-track-index="31" data-volume="0.2" data-fade-in="1.5" data-fade-out="3" src="assets/audio/muzik-suspen.mp3"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.set("#sc0", { opacity: 0 }, 22.24);
+      tl.fromTo("#f0", { opacity: 0, scale: 0.94, rotation: -3.5 }, { opacity: 1, scale: 1, rotation: -1.5, duration: 0.6, ease: "expo.out" }, 0.1);
+      tl.fromTo("#f0i", { scale: 1 }, { scale: 1.12, duration: 22.19, ease: "none" }, 0);
+      tl.fromTo("#p0", { scale: 0 }, { scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 4.3);
+      tl.fromTo("#l0", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 4.5);
+      tl.fromTo("#b0", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 0.3);
+      tl.fromTo("#a0", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 4.2);
+      tl.fromTo("#c0", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 6.3);
+      tl.to("#z0s0", { opacity: 0, duration: 0.2, ease: "power2.in" }, 9.55);
+      tl.fromTo("#a1", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 9.8);
+      tl.fromTo("#b1", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 11.8);
+      tl.to("#z0s1", { opacity: 0, duration: 0.2, ease: "power2.in" }, 13.84);
+      tl.fromTo("#a2", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 15);
+      tl.fromTo("#b2", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 16.8);
+      tl.fromTo("#c2", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 19.7);
+      tl.fromTo("#d2", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 18.5);
+      tl.fromTo("#g0", { opacity: 0, scale: 0.94, rotation: -0.3999999999999999 }, { opacity: 1, scale: 1, rotation: 1.6, duration: 0.6, ease: "expo.out" }, 9.9);
+      tl.fromTo("#g0i", { scale: 1 }, { scale: 1.06, duration: 12.4, ease: "none" }, 9.9);
+      tl.set("#f0c", { opacity: 0 }, 9.9);
+      tl.fromTo("#g0c", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 10.1);
+      tl.fromTo("#f1", { opacity: 0, scale: 0.94, rotation: -0.8 }, { opacity: 1, scale: 1, rotation: 1.2, duration: 0.6, ease: "expo.out" }, 24.69);
+      tl.fromTo("#f1i", { scale: 1 }, { scale: 1.06, duration: 14, ease: "none" }, 24.59);
+      tl.fromTo("#a3", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 25);
+      tl.fromTo("#b3", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 25.8);
+      tl.fromTo("#p1a", { scale: 0 }, { scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 28.1);
+      tl.fromTo("#l1a", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 28.3);
+      tl.fromTo(["#r1ak","#r1a"], { attr: { "stroke-dashoffset": 100 } }, { attr: { "stroke-dashoffset": 0 }, duration: 1.3, ease: "power2.inOut" }, 29.4);
+      tl.fromTo("#p1b", { scale: 0 }, { scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 30.6);
+      tl.fromTo("#l1b", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 30.8);
+      tl.fromTo("#c3", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 30);
+      tl.fromTo("#d3", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 31);
+      tl.fromTo(["#r1bk","#r1b"], { attr: { "stroke-dashoffset": 100 } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.8, ease: "power2.inOut" }, 31.3);
+      tl.fromTo("#p1c", { scale: 0 }, { scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 32);
+      tl.fromTo("#l1c", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 32.2);
+      tl.fromTo(["#r1ck","#r1c","#r1dk","#r1d"], { attr: { "stroke-dashoffset": 100 } }, { attr: { "stroke-dashoffset": 0 }, duration: 1.6, ease: "power2.inOut" }, 33);
+      tl.fromTo("#l1d", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 34);
+      tl.fromTo("#l1e", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 34.4);
+      tl.fromTo("#e3", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 33.2);
+      tl.fromTo("#f2", { opacity: 0, scale: 0.94, rotation: -3.2 }, { opacity: 1, scale: 1, rotation: -1.2, duration: 0.6, ease: "expo.out" }, 38.23);
+      tl.fromTo("#f2i", { scale: 1 }, { scale: 1.07, duration: 21, ease: "none" }, 38.13);
+      tl.fromTo("#p2a", { scale: 0 }, { scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 40.6);
+      tl.fromTo("#l2a", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 40.8);
+      tl.fromTo("#p2b", { scale: 0 }, { scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 44.7);
+      tl.fromTo("#l2b", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 44.9);
+      tl.fromTo("#a4", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 39.7);
+      tl.fromTo("#b4", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 40.2);
+      tl.to("#z2s0", { opacity: 0, duration: 0.2, ease: "power2.in" }, 41.92);
+      tl.fromTo("#a5", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 42.2);
+      tl.fromTo("#b5", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 43.7);
+      tl.to("#z2s1", { opacity: 0, duration: 0.2, ease: "power2.in" }, 46.27);
+      tl.fromTo("#a6", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 47.3);
+      tl.fromTo("#b6", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 47.7);
+      tl.fromTo("#c6", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 48.7);
+      tl.to("#z2s2", { opacity: 0, duration: 0.2, ease: "power2.in" }, 51.02);
+      tl.fromTo("#a7", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 52.3);
+      tl.fromTo("#b7", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 54);
+      tl.fromTo("#g2", { opacity: 0, scale: 0.94, rotation: -0.5 }, { opacity: 1, scale: 1, rotation: 1.5, duration: 0.6, ease: "expo.out" }, 46.6);
+      tl.fromTo("#g2i", { scale: 1 }, { scale: 1.06, duration: 5, ease: "none" }, 46.6);
+      tl.set("#f2c", { opacity: 0 }, 46.6);
+      tl.fromTo("#g2c", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 46.8);
+      tl.to(["#g2", "#g2c"], { opacity: 0, duration: 0.3, ease: "power2.in" }, 50.9);
+      tl.to("#f2c", { opacity: 1, duration: 0.3 }, 51.1);
+      tl.fromTo("#f3", { opacity: 0, scale: 0.94, rotation: -0.8 }, { opacity: 1, scale: 1, rotation: 1.2, duration: 0.6, ease: "expo.out" }, 59.15);
+      tl.fromTo("#f3i", { scale: 1.1 }, { scale: 1, duration: 13, ease: "none" }, 59.05);
+      tl.fromTo("#p3", { scale: 0 }, { scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 59.5);
+      tl.fromTo("#l3", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 59.7);
+      tl.fromTo("#a8", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 59.5);
+      tl.fromTo("#b8", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 60.5);
+      tl.fromTo("#c8", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 62.2);
+      tl.to("#z3s0", { opacity: 0, duration: 0.2, ease: "power2.in" }, 65.63);
+      tl.fromTo("#a9", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 66.8);
+      tl.fromTo("#b9", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 67.6);
+      tl.fromTo("#f4", { opacity: 0, scale: 0.94, rotation: -3.5 }, { opacity: 1, scale: 1, rotation: -1.5, duration: 0.6, ease: "expo.out" }, 71.69);
+      tl.fromTo("#f4i", { scale: 1 }, { scale: 1.1, duration: 26, ease: "none" }, 71.59);
+      tl.fromTo("#p4", { scale: 0 }, { scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 74.4);
+      tl.fromTo("#l4", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 74.6);
+      tl.fromTo("#b10", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 72.7);
+      tl.fromTo("#a10", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 74.3);
+      tl.to("#z4s0", { opacity: 0, duration: 0.2, ease: "power2.in" }, 76.18);
+      tl.fromTo("#a11", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 76.45);
+      tl.fromTo("#b11", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 78);
+      tl.to("#z4s1", { opacity: 0, duration: 0.2, ease: "power2.in" }, 79.58);
+      tl.fromTo("#a12", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 79.9);
+      tl.fromTo("#b12", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 81.6);
+      tl.to("#z4s2", { opacity: 0, duration: 0.2, ease: "power2.in" }, 83.18);
+      tl.fromTo("#a13", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 84.7);
+      tl.fromTo("#b13", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 83.6);
+      tl.to("#z4s3", { opacity: 0, duration: 0.2, ease: "power2.in" }, 87.57);
+      tl.fromTo("#b14", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 87.85);
+      tl.fromTo("#a14", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 89.55);
+      tl.to("#z4s4", { opacity: 0, duration: 0.2, ease: "power2.in" }, 90.66);
+      tl.fromTo("#b15", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 91);
+      tl.fromTo("#a15", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 92.6);
+      tl.fromTo("#g4", { opacity: 0, scale: 0.94, rotation: -3 }, { opacity: 1, scale: 1, rotation: -1, duration: 0.6, ease: "expo.out" }, 76.45);
+      tl.fromTo("#g4i", { scale: 1 }, { scale: 1.06, duration: 19, ease: "none" }, 76.45);
+      tl.set("#f4c", { opacity: 0 }, 76.45);
+      tl.fromTo("#g4c", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 76.65);
+      tl.fromTo("#f5", { opacity: 0, scale: 0.94, rotation: -0.8 }, { opacity: 1, scale: 1, rotation: 1.2, duration: 0.6, ease: "expo.out" }, 95.14);
+      tl.fromTo("#f5i", { scale: 1.15 }, { scale: 1, duration: 8, ease: "none" }, 95.04);
+      tl.fromTo("#a16", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 95.5);
+      tl.fromTo("#b16", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 96.2);
+      tl.fromTo("#c16", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 97.7);
+      tl.fromTo("#kc0", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 22.34);
+      tl.fromTo("#kt0", { opacity: 0, filter: "blur(12px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power4.out" }, 22.49);
+      tl.fromTo("#kc1", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 35.88);
+      tl.fromTo("#kt1", { opacity: 0, filter: "blur(12px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power4.out" }, 36.03);
+      tl.fromTo("#kc2", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 56.8);
+      tl.fromTo("#kt2", { opacity: 0, filter: "blur(12px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power4.out" }, 56.95);
+      tl.fromTo("#kc3", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 69.34);
+      tl.fromTo("#kt3", { opacity: 0, filter: "blur(12px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power4.out" }, 69.49);
+      tl.fromTo("#cta .chip", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 106.81);
+      tl.fromTo("#cta h2", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "expo.out" }, 107.06);
+      tl.fromTo("#cta .sub", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 107.66);
+      tl.fromTo("#cta .url", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 108.16);
+      tl.fromTo("#end > *", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out", stagger: 0.05 }, 102.55999999999999);
+      tl.set("#dot", { x: 604 }, 0);
+      tl.to("#dot", { x: 300, duration: 0.9, ease: "power2.inOut" }, 24.69);
+      tl.to("#dot", { x: 908, duration: 0.9, ease: "power2.inOut" }, 38.23);
+      tl.to("#dot", { x: 1212, duration: 0.9, ease: "power2.inOut" }, 59.15);
+      tl.to("#dot", { x: 1516, duration: 0.9, ease: "power2.inOut" }, 71.69);
+      tl.to("#dot", { x: 1820, duration: 0.9, ease: "power2.inOut" }, 95.14);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,52 @@
+{
+ "subang": {
+  "subang": [
+   711,
+   447
+  ]
+ },
+ "laluan": {
+  "subang": [
+   255,
+   725
+  ],
+  "labuan": [
+   1137,
+   585
+  ],
+  "tawau": [
+   1322,
+   649
+  ],
+  "filipina": [
+   1572,
+   247
+  ],
+  "indonesia": [
+   1250,
+   992
+  ]
+ },
+ "sabah": {
+  "labuan": [
+   549,
+   448
+  ],
+  "tawau": [
+   1422,
+   748
+  ]
+ },
+ "shahalam": {
+  "mahkamah": [
+   869,
+   577
+  ]
+ },
+ "putrajaya": {
+  "perdana": [
+   1188,
+   668
+  ]
+ }
+}

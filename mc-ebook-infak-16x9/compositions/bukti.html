@@ -1,0 +1,120 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Poppins", sans-serif;
+    }
+    #b-head {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100px;
+      text-align: center;
+      font-size: 76px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #1e1a68;
+    }
+    #b-stage {
+      position: absolute;
+      inset: 0;
+      perspective: 1400px;
+    }
+    #root .ph {
+      position: absolute;
+      border-radius: 26px;
+      border: 8px solid #ffffff;
+      object-fit: cover;
+      box-shadow: 0 26px 50px rgba(15, 18, 53, 0.22);
+    }
+    #b-p1 { left: 130px; top: 260px; width: 420px; height: 236px; }
+    #b-p2 { left: 580px; top: 240px; width: 250px; height: 312px; }
+    #b-p3 { left: 860px; top: 300px; width: 230px; height: 260px; }
+    #b-p4 { left: 190px; top: 560px; width: 360px; height: 203px; }
+    #b-p5 { left: 600px; top: 600px; width: 420px; height: 236px; }
+    #b-steps {
+      position: absolute;
+      left: 1150px;
+      top: 280px;
+      width: 640px;
+      padding: 26px 34px 22px;
+      border-radius: 36px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 34px 70px rgba(30, 26, 104, 0.16), inset 0 2px 0 #ffffff;
+    }
+    #root .row {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      height: 66px;
+    }
+    #root .num {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      flex: none;
+      border-radius: 50%;
+      background: #e8eaf2;
+      color: #7281a8;
+      font-size: 28px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #root .lbl {
+      font-size: 34px;
+      font-weight: 700;
+      color: #7281a8;
+    }
+    #b-badge {
+      margin-top: 10px;
+      padding-top: 14px;
+      border-top: 2px solid #e8eaf2;
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: #5e59a6;
+    }
+  </style>
+  <div id="root" data-composition-id="bukti" data-width="1920" data-height="1080">
+    <div id="b-head">Setiap sumbangan</div>
+    <div id="b-stage" data-layout-allow-overflow data-layout-ignore>
+      <img id="b-p1" class="ph" src="assets/foto/banjir-redah.jpg" alt="" />
+      <img id="b-p2" class="ph" src="assets/foto/hantar-kotak.jpg" alt="" />
+      <img id="b-p3" class="ph" src="assets/foto/katil-pasang.jpg" alt="" />
+      <img id="b-p4" class="ph" src="assets/foto/serahan.jpg" alt="" />
+      <img id="b-p5" class="ph" src="assets/foto/muat-bekalan.jpg" alt="" />
+    </div>
+    <div id="b-steps">
+      <div id="b-r1" class="row"><div class="num">1</div><div class="lbl">Anda infak</div></div>
+      <div id="b-r2" class="row"><div class="num">2</div><div class="lbl">Kami rekod</div></div>
+      <div id="b-r3" class="row"><div class="num">3</div><div class="lbl">Sukarelawan salurkan</div></div>
+      <div id="b-r4" class="row"><div class="num">4</div><div class="lbl">Laporan dikongsi</div></div>
+      <div id="b-badge">Pertubuhan berdaftar<br />PPM-002-10-13032020</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#b-head", { opacity: 0, y: 40, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "power3.out" }, 0.1);
+    const ph = [["#b-p1", -6], ["#b-p2", 5], ["#b-p3", -4], ["#b-p4", 4], ["#b-p5", -3]];
+    ph.forEach(([s, r], i) => {
+      tl.fromTo(s, { opacity: 0, z: -600, rotation: r * 3, rotationY: r * 4 }, { opacity: 1, z: 0, rotation: r, rotationY: 0, duration: 0.8, ease: "expo.out" }, 0.1 + i * 0.12);
+      tl.to(s, { y: i % 2 ? -18 : 18, duration: 3.0, ease: "sine.inOut" }, 0.9 + i * 0.05);
+    });
+    tl.fromTo("#b-steps", { opacity: 0, y: 60, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "power3.out" }, 0.3);
+    // Langkah menyala mengikut suara: rekod, salurkan, laporan.
+    const on = (row, t) => {
+      tl.to(`${row} .num`, { backgroundColor: "#c5162e", color: "#ffffff", scale: 1.12, duration: 0.18, ease: "power2.out" }, t);
+      tl.to(`${row} .num`, { scale: 1, duration: 0.25, ease: "back.out(3)" }, t + 0.18);
+      tl.to(`${row} .lbl`, { color: "#1e1a68", duration: 0.2 }, t);
+    };
+    on("#b-r1", 0.5);
+    on("#b-r2", 1.3);
+    on("#b-r3", 2.2);
+    on("#b-r4", 3.3);
+    tl.to(["#b-head", "#b-stage", "#b-steps"], { opacity: 0, y: -40, duration: 0.3, ease: "power2.in", stagger: 0.03 }, 4.15);
+    window.__timelines["bukti"] = tl;
+  </script>
+</template>

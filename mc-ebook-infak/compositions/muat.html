@@ -1,0 +1,148 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Poppins", sans-serif;
+      perspective: 1500px;
+    }
+    #m-book {
+      position: absolute;
+      left: 96px;
+      top: 600px;
+      width: 340px;
+      height: 483px;
+      border-radius: 16px;
+      object-fit: cover;
+      box-shadow: 0 40px 70px rgba(15, 18, 53, 0.3);
+    }
+    #m-card {
+      position: absolute;
+      left: 462px;
+      top: 640px;
+      width: 420px;
+      padding: 34px 32px 36px;
+      border-radius: 34px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 34px 70px rgba(30, 26, 104, 0.16), inset 0 2px 0 #ffffff;
+    }
+    #m-tag {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 20px;
+      background: #f4d9de;
+      color: #c5162e;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    #m-h {
+      margin-top: 14px;
+      font-size: 40px;
+      line-height: 1.12;
+      font-weight: 800;
+      color: #1e1a68;
+      letter-spacing: -0.02em;
+    }
+    #m-p {
+      margin-top: 12px;
+      font-size: 24px;
+      line-height: 1.4;
+      font-weight: 500;
+      color: #2b2e3a;
+    }
+    #m-btn {
+      position: relative;
+      margin-top: 24px;
+      height: 76px;
+      border-radius: 38px;
+      background: #c5162e;
+      overflow: hidden;
+    }
+    #m-btn .lbl {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: #ffffff;
+      font-size: 30px;
+      font-weight: 700;
+    }
+    #m-btn-done { background: #2fa36b; opacity: 0; }
+    #m-btn-done svg { width: 34px; height: 34px; }
+    #m-cursor {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 72px;
+      height: 72px;
+      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.25));
+    }
+    #m-chip {
+      position: absolute;
+      left: 190px;
+      top: 1150px;
+      width: 700px;
+      height: 96px;
+      border-radius: 48px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 20px 40px rgba(30, 26, 104, 0.12), inset 0 2px 0 #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      font-size: 40px;
+      font-weight: 700;
+      color: #1e1a68;
+    }
+    #m-chip svg { width: 46px; height: 46px; }
+  </style>
+  <div id="root" data-composition-id="muat" data-width="1080" data-height="1920">
+    <img id="m-book" src="assets/ebook/sedekah-subuh-30-hari.jpg" alt="eBook Sedekah Subuh 30 Hari" />
+    <div id="m-card">
+      <span id="m-tag">PERCUMA</span>
+      <div id="m-h">Jom dapatkan eBook percuma</div>
+      <div id="m-p">10 eBook tentang sedekah, doa, wakaf dan panduan keluarga.</div>
+      <div id="m-btn">
+        <div id="m-btn-lbl" class="lbl">Muat Turun</div>
+        <div id="m-btn-done" class="lbl">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          Dimuat turun
+        </div>
+      </div>
+    </div>
+    <svg id="m-cursor" viewBox="0 0 24 24" data-layout-ignore>
+      <path d="M4 2.5l15 9.2-6.6 1.3 3.8 7.4-2.9 1.4-3.8-7.4-4.9 4.5z" fill="#1e1a68" stroke="#ffffff" stroke-width="1.4" stroke-linejoin="round" />
+    </svg>
+    <div id="m-chip">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="#2fa36b" /><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      Tanpa perlu mendaftar
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Buku masuk dengan pusingan 3D, kemudian terapung.
+    tl.fromTo("#m-book", { opacity: 0, x: -260, z: -400, rotationY: -40 }, { opacity: 1, x: 0, z: 0, rotationY: 14, duration: 0.6, ease: "expo.out" }, 0);
+    tl.to("#m-book", { y: -18, rotationY: 8, duration: 2.0, ease: "sine.inOut" }, 0.6);
+    tl.fromTo("#m-card", { opacity: 0, x: 120, scale: 0.92 }, { opacity: 1, x: 0, scale: 1, duration: 0.5, ease: "power3.out" }, 0.08);
+
+    // Kursor masuk dari bawah kanan, klik "Muat Turun".
+    tl.fromTo("#m-cursor", { x: 1100, y: 1500 }, { x: 690, y: 1012, duration: 0.42, ease: "power3.out" }, 0.08);
+    tl.to("#m-cursor", { scale: 0.82, duration: 0.06, ease: "power1.in" }, 0.5);
+    tl.to("#m-cursor", { scale: 1, duration: 0.12, ease: "power1.out" }, 0.56);
+    tl.to("#m-btn", { scale: 0.95, duration: 0.06 }, 0.5);
+    tl.to("#m-btn", { scale: 1, duration: 0.18, ease: "back.out(3)" }, 0.56);
+    tl.to("#m-btn-lbl", { opacity: 0, y: -20, duration: 0.15 }, 0.55);
+    tl.fromTo("#m-btn-done", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.2, ease: "power2.out" }, 0.58);
+    tl.to("#m-cursor", { x: 1150, y: 1650, duration: 0.5, ease: "power2.in" }, 1.1);
+
+    // Cip "Tanpa perlu mendaftar" mengikut suara.
+    tl.fromTo("#m-chip", { opacity: 0, y: 40, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(2)" }, 1.5);
+
+    // Keluar: semua mengecil ke tengah, memberi ruang kepada hati.
+    tl.to(["#m-book", "#m-card", "#m-chip"], { opacity: 0, scale: 0.6, y: -40, duration: 0.35, ease: "power2.in", stagger: 0.03 }, 2.6);
+    window.__timelines["muat"] = tl;
+  </script>
+</template>

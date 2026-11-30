@@ -20,3 +20,8 @@ out/
 # Fail kerja skill video review
 work/
 __pycache__/
+
+# Cache HyperFrames per projek (dijana semula secara automatik)
+.hyperframes/
+.waveform-cache/
+.thumbnails/

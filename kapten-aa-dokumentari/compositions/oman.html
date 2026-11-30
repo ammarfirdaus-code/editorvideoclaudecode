@@ -1,0 +1,71 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #om-wipe { position: absolute; inset: 0; overflow: hidden; background: #14211d; }
+    #om-cam { position: absolute; inset: 0; }
+    #om-map { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+    #om-laluan { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    .om-pin { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; box-shadow: 0 0 0 6px #14211d; }
+    .om-pin > div { width: 100%; height: 100%; border-radius: 50%; background: #d9822b; }
+    .om-lbl { position: absolute; background: #14211d; color: #e9dfc8; font: 700 34px Inter, sans-serif; padding: 6px 16px; white-space: nowrap; }
+    .om-slab { position: absolute; left: 96px; background: #14211d; color: #e9dfc8; }
+    #om-bila { top: 110px; padding: 12px 36px; font: 700 40px Inter, sans-serif; }
+    #om-tajuk { top: 194px; padding: 6px 36px 14px; font-family: "League Gothic", sans-serif; font-size: 170px; line-height: 1; letter-spacing: 0.01em; text-transform: uppercase; }
+    #om-apa { top: 396px; width: 700px; padding: 16px 36px; font: 400 36px/1.3 Inter, sans-serif; }
+    .om-kap { position: absolute; left: 96px; top: 640px; width: 700px; background: #e9dfc8; color: #14211d; padding: 22px 36px 26px; }
+    .om-kap h3 { font-family: "League Gothic", sans-serif; font-weight: 400; font-size: 110px; line-height: 1; text-transform: uppercase; }
+    .om-kap p { font: 700 38px/1.3 Inter, sans-serif; margin-top: 8px; }
+    #om-k4 h3 { color: #b85f10; }
+    #om-kredit { position: absolute; right: 96px; bottom: 54px; background: #14211d; color: #e9dfc8; font: 400 22px Inter, sans-serif; padding: 6px 14px; }
+  </style>
+  <div id="root" data-composition-id="oman" data-width="1920" data-height="1080">
+    <div id="om-wipe">
+      <div id="om-cam" data-layout-allow-overflow>
+        <img id="om-map" class="clip" data-start="0" data-duration="15.4" data-track-index="0" src="assets/maps/oman.jpg" alt="" />
+        <svg id="om-laluan" class="clip" data-start="7" data-duration="8.4" data-track-index="1" viewBox="0 0 1920 1080">
+          <path id="om-laluan-p" d="M909 815 Q 1180 470 1550 296" fill="none" stroke="#14211d" stroke-width="14" stroke-linecap="butt" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="100" />
+          <path id="om-laluan-q" d="M909 815 Q 1180 470 1550 296" fill="none" stroke="#d9822b" stroke-width="6" stroke-linecap="butt" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="100" />
+        </svg>
+        <div id="om-pin1" class="clip om-pin" data-start="4.2" data-duration="11.2" data-track-index="2" style="left: 909px; top: 815px"><div id="om-pin1-i"></div></div>
+        <div id="om-lbl1" class="clip om-lbl" data-start="4.4" data-duration="11" data-track-index="3" style="left: 945px; top: 790px"><span id="om-lbl1-t">Nizwa</span></div>
+        <div id="om-pin2" class="clip om-pin" data-start="8.1" data-duration="7.3" data-track-index="4" style="left: 1550px; top: 296px"><div id="om-pin2-i"></div></div>
+        <div id="om-lbl2" class="clip om-lbl" data-start="8.3" data-duration="7.1" data-track-index="5" style="left: 1586px; top: 271px"><span id="om-lbl2-t">Muscat</span></div>
+      </div>
+    </div>
+    <div id="om-bila" class="clip om-slab" data-start="0.7" data-duration="14.7" data-track-index="6"><span id="om-bila-t">November 2026 · Oman</span></div>
+    <div id="om-tajuk" class="clip om-slab" data-start="1.1" data-duration="14.3" data-track-index="7"><span id="om-tajuk-t">Kembara Wahyu</span></div>
+    <div id="om-apa" class="clip om-slab" data-start="2" data-duration="13.4" data-track-index="8"><span id="om-apa-t">Penggambaran untuk Ramadan 2027. Hari ke-6 daripada 14</span></div>
+    <div id="om-k1" class="clip om-kap" data-start="4.2" data-duration="2.9" data-track-index="9"><div id="om-k1-t"><h3>Nizwa</h3><p>Demam tiga hari. Dimasukkan ke hospital</p></div></div>
+    <div id="om-k2" class="clip om-kap" data-start="7.1" data-duration="2.7" data-track-index="9"><div id="om-k2-t"><h3>Ke Muscat</h3><p>Jangkitan paru-paru. Dipindahkan ke hospital lain</p></div></div>
+    <div id="om-k3" class="clip om-kap" data-start="9.8" data-duration="2.5" data-track-index="9"><div id="om-k3-t"><h3>1.20 pagi</h3><p>Sukar bernafas. Beliau ditidurkan</p></div></div>
+    <div id="om-k4" class="clip om-kap" data-start="12.3" data-duration="3.1" data-track-index="9"><div id="om-k4-t"><h3>6.58 petang</h3><p>Beliau meninggal dunia</p></div></div>
+    <div id="om-kredit" class="clip" data-start="0.7" data-duration="14.7" data-track-index="10" data-layout-ignore>Imej: Esri, Maxar, Earthstar Geographics · Fakta: Kosmo, Sinar Harian, Siakap Keli</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const slab = (id, t) => {
+      tl.fromTo(id, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, t);
+      tl.fromTo(id + "-t", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.25, ease: "power4.out" }, t + 0.12);
+    };
+    const kap = (id, t, d) => {
+      tl.fromTo(id + "-t", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, t + 0.05);
+      if (d) tl.to(id + "-t", { opacity: 0, filter: "blur(8px)", duration: 0.15, ease: "power3.in" }, t + d - 0.17);
+    };
+    tl.fromTo("#om-wipe", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power2.inOut" }, 0);
+    tl.fromTo("#om-cam", { scale: 1 }, { scale: 1.06, duration: 15.4, ease: "none" }, 0);
+    slab("#om-bila", 0.7);
+    slab("#om-tajuk", 1.1);
+    slab("#om-apa", 2);
+    tl.fromTo("#om-pin1-i", { scale: 0 }, { scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 4.2);
+    tl.fromTo("#om-lbl1-t", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power2.out" }, 4.45);
+    tl.fromTo("#om-k1", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 4.2);
+    kap("#om-k1", 4.3, 2.8);
+    tl.fromTo(["#om-laluan-p", "#om-laluan-q"], { attr: { "stroke-dashoffset": 100 } }, { attr: { "stroke-dashoffset": 0 }, duration: 1.1, ease: "power2.inOut" }, 7.1);
+    tl.fromTo("#om-pin2-i", { scale: 0 }, { scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 8.1);
+    tl.fromTo("#om-lbl2-t", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power2.out" }, 8.35);
+    kap("#om-k2", 7.1, 2.7);
+    kap("#om-k3", 9.8, 2.5);
+    kap("#om-k4", 12.3, 0);
+    window.__timelines["oman"] = tl;
+  </script>
+</template>
