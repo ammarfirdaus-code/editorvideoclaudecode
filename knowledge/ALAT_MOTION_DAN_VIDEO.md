@@ -9,9 +9,9 @@ untuk motion graphic atau edit video.
 |---|---|---|
 | **GSAP** (gsap.com) | ✅ Ada | Enjin animasi utama dalam HyperFrames. `scripts/vendor-gsap.sh` menyalin GSAP ke dalam projek supaya render tidak bergantung pada CDN. |
 | **Three.js** (threejs.org) | ✅ Ada | Runtime 3D dalam HyperFrames (`references/types/3d.md`, `path-tracing.md`), dan juga skill `motion-studio-3d`. |
-| **LottieFiles MCP** (lottiefiles.com/mcp) | ⚠️ Separuh | Fail Lottie / dotLottie **boleh dimainkan** dalam HyperFrames (lihat `references/runtimes.md`). Tetapi **MCP LottieFiles belum disambung**, jadi Claude belum boleh cari atau muat turun animasi dari pustaka LottieFiles. |
-| **Genjutsu** (genjutsu.athevon.dev) | ❌ Tiada | Belum dipasang. |
-| **animations.dev/skills** | ❌ Tiada | Belum dipasang. |
+| **LottieFiles MCP** (lottiefiles.com/mcp) | ✅ Ditambah | Dua server dalam `.mcp.json` repo ini: `lottiefiles-creator` (bina animasi Lottie) dan `lottiefiles` (urus akaun/pustaka). Perlu **log masuk akaun LottieFiles** sekali melalui `/mcp` (OAuth). Fail Lottie juga boleh dimainkan dalam HyperFrames (`references/runtimes.md`). |
+| **Genjutsu** (genjutsu.athevon.dev) | ✅ Dipasang | Skill `genjutsu` (user-level, `~/.agents/skills/genjutsu`, dipautkan ke `~/.claude/skills`). Mod: `cast` (motion & micro-interaction), `paint` (sistem visual), `bunshin` (pasukan agen bina laman penuh). Percuma, MIT. |
+| **animations.dev/skills** | ❌ Tak boleh | Kandungan Emil Kowalski, perlu daftar emel dan pendaftaran kini **ditutup** ("Notify me"). Tiada arahan pasang awam. |
 
 ## 2. Semua alat yang sudah ada
 
@@ -37,15 +37,16 @@ untuk motion graphic atau edit video.
 | `video-motion-graphic-klien`, `video-promo-kinetik-explainer` | skill | Aliran kerja video klien dan promo kinetik. |
 | **Lottie / dotLottie** | runtime HyperFrames | Mainkan animasi eksport After Effects (`.json` / `.lottie`) dalam video. |
 | **Lemo-Opuscar** | `vendor/lemo-opuscar` + skill `lemo-opuscar` | 99 gaya filem siap, dibuat sepenuhnya dengan kod. Pilih gaya, beri cerita, dan agen menghasilkan filem. Gunakan effort **high**. |
-| **Blender Skills** | `vendor/blender-skills` + ~94 skill `.claude/skills/*` | Pemodelan, rigging, animasi, pencahayaan, render dan gaya visual (anime, noir, PSX, low-poly, dll.). ⚠️ Perlukan Blender + Blender MCP, yang **belum dipasang** di PC ini. |
+| **Blender Skills** | `vendor/blender-skills` + ~94 skill `.claude/skills/*` | Pemodelan, rigging, animasi, pencahayaan, render dan gaya visual (anime, noir, PSX, low-poly, dll.). ⚠️ Blender 5.3 dah dipasang tetapi **disekat oleh Smart App Control Windows**, jadi Blender MCP belum boleh disambung (lihat bahagian 4). |
+| **genjutsu** | skill user-level | Motion UI, micro-interaction, sistem visual (React/CSS/Three.js). Bagus untuk elemen animasi dalam komposisi HyperFrames. |
 
 ### Audio
 | Alat | Di mana | Kegunaan |
 |---|---|---|
-| **earshot** | `vendor/earshot` + skill `earshot` | Bunyi efek (922 reka bentuk): UI, foley, ambience, whoosh. Boleh juga "mendengar" dan menilai audio sesuatu video. ⚠️ CLI `earshot` belum dipasang (`pip install`) di PC ini. |
+| **earshot 1.0** | `vendor/earshot` + skill `earshot` | Bunyi efek (922 reka bentuk): UI, foley, ambience, whoosh. Panggil dengan **`python -m earshot make "..." -o fail.wav`** (fail `earshot.exe` disekat Smart App Control). Ciri "dengar" (describe/compare) perlukan extra `listen` (torch, ~2 GB), belum dipasang. |
 | `real-sound` | skill `.claude/skills/real-sound` | Reka bunyi dan susun atur audio untuk filem: mix, master, audit lesen, QA. |
 | **VoiceStudio** | `vendor/voicestudio` (submodule) | Klon suara, reka suara, dubbing video, transkripsi dan audiobook dalam 646 bahasa. |
-| **Whisper (whisper.cpp)** | `scripts/setup.sh` | Transkripsi luar talian (termasuk BM) untuk kapsyen dan masa perkataan. ⚠️ `whisper-cli` belum dipasang di PC ini. |
+| **Whisper (whisper.cpp v1.9.5)** | `%LOCALAPPDATA%\Programs\whisper\whisper-cli.exe` (dalam PATH), model `~/.cache/whisper/ggml-small.bin` | Transkripsi luar talian (termasuk BM) untuk kapsyen dan masa perkataan. Contoh: `whisper-cli -m $HOME\.cache\whisper\ggml-small.bin -l ms -f audio.wav -ojf` |
 
 ### Skill aliran kerja projek
 - `video-review-kedai-makan`: suntingan review kedai makan dalam format 9:16 (stabilize, grade, kapsyen, rating bintang, CTA).
@@ -68,7 +69,8 @@ untuk motion graphic atau edit video.
 | Voiceover atau dubbing | VoiceStudio / `media-use` |
 | Model atau scene 3D penuh | Blender Skills (perlu Blender MCP) |
 
-## 4. Belum ada / perlu dipasang
-1. **LottieFiles MCP**: untuk cari dan ambil animasi Lottie terus dari pustaka.
-2. **Genjutsu** dan **animations.dev skills**: skill motion tambahan.
-3. Di PC ini: `whisper-cli`, CLI `earshot`, Blender + Blender MCP.
+## 4. Baki / tindakan pengguna
+1. **LottieFiles**: jalankan `/mcp` dalam Claude Code, luluskan server projek `lottiefiles-creator` dan `lottiefiles`, kemudian log masuk akaun LottieFiles.
+2. **Blender + Blender MCP**: Blender 5.3 dipasang (`C:\Program Files\Blender Foundation\Blender 5.3`) tetapi Smart App Control menyekat DLL-nya. Pilihan: matikan Smart App Control (Windows Security → App & browser control; **tidak boleh dihidupkan semula tanpa reset Windows**), atau guna Blender pada mesin lain. Selepas Blender boleh berjalan: pasang addon `addon.py` dari github.com/ahujasid/blender-mcp, dan tambah server `blender` (`uvx --python 3.11 blender-mcp`; uv 0.13 sudah dipasang).
+3. **animations.dev skills**: tunggu pendaftaran dibuka.
+4. Pilihan: extra `listen` earshot (`python -m pip install --user "torch>=2.6" "transformers>=4.40" "librosa>=0.10"`).

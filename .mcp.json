@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "lottiefiles-creator": {
+      "type": "http",
+      "url": "https://creator.mcp.lottiefiles.com/mcp"
+    },
+    "lottiefiles": {
+      "type": "http",
+      "url": "https://mcp.lottiefiles.com/mcp"
+    }
+  }
+}
