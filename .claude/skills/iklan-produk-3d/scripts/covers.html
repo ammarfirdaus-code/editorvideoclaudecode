@@ -1,0 +1,6 @@
+<html><body><canvas id=c></canvas><script type=module>
+import * as pdfjs from './pdf.min.mjs';
+pdfjs.GlobalWorkerOptions.workerSrc='./pdf.worker.min.mjs';
+window.render=async(url,pg=1,scale=2)=>{const d=await pdfjs.getDocument(url).promise;const p=await d.getPage(pg);const v=p.getViewport({scale});const c=document.getElementById('c');c.width=v.width;c.height=v.height;await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;return [c.toDataURL('image/png'),d.numPages];};
+window.ready=true;
+</script></body></html>
