@@ -27,6 +27,7 @@ Contoh siap: `My Drive/1. AMMARCREAVA CREATIVE/02_Projects/B_Produk_Sendiri/2026
 
    Dapatkan kelulusan storyboard sebelum render penuh (ikut VGC Master Knowledge).
 3. **Aset.** Cover sebenar dari PDF (`covers.mjs` + pdfjs), imej skrin (`screens.html`), PNG notifikasi (`notif.html` → `node notif.mjs`, deviceScaleFactor 2). Logo dalam petak ikon **mesti atas latar putih** (logo AF ada huruf putih — atas gradien ia pudar).
+   **Logo rasmi Ammarcreava (Dis 2026):** `1. AMMARCREAVA CREATIVE/LOGO RASMI 2026-12/` — salin `PNG/Ammarcreava_Logo-Ikon_1024.png` jadi `af-logo.png` (notifikasi, skrin, pil, syiling). Wordmark penutup = bahagian teks `SVG/Ammarcreava_Logo-Mendatar.svg` (potong kumpulan `translate(1090,605.5)` hingga `<metadata>` → `wordmark_raw.svg`, `node wordmark_bbox.mjs` → `wordmark.svg` dipangkas), dilukis dengan `drawImage` — jangan taip semula nama dengan fon. `capture.mjs` perlu jenis MIME `.svg`. Selepas tukar logo, jana semula `node notif.mjs` dan `node shots.mjs`.
 4. **Bina** dalam `scripts/` (salin ke folder kerja, `npm install`):
    - `film.html` — semua shot, frame-deterministik melalui `window.renderFrame(f)`. Ubah teks/warna/produk di sini.
    - `rooms.js` — bilik S1 & S7 dalam Three.js (versi tanpa Blender). `?mode=three`.
@@ -66,5 +67,5 @@ Contoh siap: `My Drive/1. AMMARCREAVA CREATIVE/02_Projects/B_Produk_Sendiri/2026
 
 ## Fail
 
-`scripts/` — templat projek penuh: `film.html`, `rooms.js`, `scene.py`, `campath.py`, `s1path.json`, `timeline.json`, `music.py`, `capture.mjs`, `notif.html/.mjs`, `screens.html`, `covers.html/.mjs`, `shots.mjs`, `plates_full.sh`, `render_blender.ps1`, `motion.py`, `package.json`.
+`scripts/` — templat projek penuh: `film.html`, `rooms.js`, `scene.py`, `campath.py`, `s1path.json`, `timeline.json`, `music.py`, `capture.mjs`, `notif.html/.mjs`, `screens.html`, `covers.html/.mjs`, `shots.mjs`, `plates_full.sh`, `render_blender.ps1`, `motion.py`, `wordmark_bbox.mjs`, `package.json`.
 Aset projek (cover PNG, `af-logo.png`, `screens/*.png`) tidak disertakan — jana semula untuk produk baharu.
