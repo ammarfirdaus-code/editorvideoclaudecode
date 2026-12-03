@@ -80,13 +80,14 @@ for k, b in enumerate(np.arange(GROOVE0, END - 1e-6, B / 2)):
 for b in (0.0, 0.3, 0.6):
     n = int(0.25 * SR); add(lp(saw(hz(81), n), 900) * env(n, 0.002, 0.08), b, 0.15)
 
-# morph transitions: noise riser into an impact on the cut
-for tc in (0.9, 1.8, 3.6, 4.2, 6.0, 7.2, 9.0, 10.2, 12.6):
-    n = int(0.42 * SR); t = np.arange(n) / SR; x = rng.standard_normal(n)
-    r = lp(x, 300 + 7000 * (t / t[-1]) ** 2) * (t / t[-1]) ** 2.2
-    add(r, tc - 0.42, 0.22, 0.0)
-    m = int(0.5 * SR); tt = np.arange(m) / SR
-    add(np.sin(2 * np.pi * np.cumsum(70 - 35 * tt / tt[-1]) / SR) * np.exp(-tt * 7), tc, 0.35)
+# morph transitions: only the three big ones get a sound, a slow soft swell (dark, no hiss) and a gentle low thump
+for tc in (1.8, 6.0, 12.6):
+    n = int(1.0 * SR); t = np.arange(n) / SR; x = rng.standard_normal(n)
+    sw = (t / t[-1]) ** 1.6
+    r = lp(lp(x, 200 + 1800 * sw), 200 + 1800 * sw) * sw * np.minimum(1, (t[-1] - t) / 0.06 + 0.0)
+    add(r, tc - 1.0, 0.16, 0.0)
+    m = int(0.6 * SR); tt = np.arange(m) / SR
+    add(np.sin(2 * np.pi * np.cumsum(60 - 20 * tt / tt[-1]) / SR) * env(m, 0.01, 0.18), tc, 0.18)
 
 # ending: drums stop, bell on the final chord, pad tail
 for i_, m in enumerate([69, 72, 76, 81]):
