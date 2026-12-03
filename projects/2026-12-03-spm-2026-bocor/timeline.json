@@ -1,0 +1,304 @@
+{
+ "fps": 30,
+ "scenes": [
+  {
+   "id": "S0",
+   "start": 0.0,
+   "dur": 27.7667,
+   "vo": "vo/s0.wav",
+   "voAt": 0.5,
+   "voDur": 24.47,
+   "title": null,
+   "caps": [
+    {
+     "t": 0.5,
+     "e": 2.437,
+     "text": "Enam belas November."
+    },
+    {
+     "t": 2.437,
+     "e": 2.907,
+     "text": "Ipoh."
+    },
+    {
+     "t": 2.907,
+     "e": 14.991,
+     "text": "Di dalam sebuah bilik kebal yang sepatutnya paling selamat di negeri ini, sebuah karung keselamatan dipotong dari bawah."
+    },
+    {
+     "t": 14.991,
+     "e": 17.084,
+     "text": "Tiada siapa perasan."
+    },
+    {
+     "t": 17.084,
+     "e": 21.076,
+     "text": "Dua minggu kemudian, seluruh Malaysia tahu."
+    },
+    {
+     "t": 21.076,
+     "e": 25.595,
+     "text": "Persoalannya, macam mana soalan SPM boleh bocor?"
+    }
+   ]
+  },
+  {
+   "id": "S1",
+   "start": 27.7667,
+   "dur": 35.0667,
+   "vo": "vo/s1.wav",
+   "voAt": 2.5,
+   "voDur": 31.76,
+   "title": "ASAP SEBELUM API",
+   "caps": [
+    {
+     "t": 2.5,
+     "e": 7.46,
+     "text": "Sebenarnya, asapnya dah nampak sejak awal November."
+    },
+    {
+     "t": 7.46,
+     "e": 11.663,
+     "text": "Dakwaan soalan Ujian Bertutur Bahasa Inggeris bocor."
+    },
+    {
+     "t": 11.663,
+     "e": 17.129,
+     "text": "Lembaga Peperiksaan nafikan, katanya itu cuma ramalan tema."
+    },
+    {
+     "t": 17.129,
+     "e": 22.731,
+     "text": "Kemudian soalan Pendidikan Moral tular, tapi selepas kertas tamat."
+    },
+    {
+     "t": 22.731,
+     "e": 29.718,
+     "text": "Dua puluh lapan November, kertas didakwa dijual di Telegram, lima ratus ringgit satu."
+    },
+    {
+     "t": 29.718,
+     "e": 32.239,
+     "text": "Ramai anggap, biasalah."
+    },
+    {
+     "t": 32.239,
+     "e": 33.749,
+     "text": "Setiap tahun ada."
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "start": 62.8334,
+   "dur": 18.3333,
+   "vo": "vo/s2.wav",
+   "voAt": 2.5,
+   "voDur": 15.04,
+   "title": "30 NOVEMBER",
+   "caps": [
+    {
+     "t": 2.5,
+     "e": 4.357,
+     "text": "Tiga puluh November."
+    },
+    {
+     "t": 4.357,
+     "e": 14.433,
+     "text": "Seorang guru mendakwa, tiga puluh sembilan daripada empat puluh soalan Matematik sama dengan bahan yang tersebar lebih awal."
+    },
+    {
+     "t": 14.433,
+     "e": 17.046,
+     "text": "Kali ini, laporan polis dibuat."
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "start": 81.1667,
+   "dur": 17.2667,
+   "vo": "vo/s3.wav",
+   "voAt": 2.5,
+   "voDur": 13.97,
+   "title": "SEHARI SEBELUM",
+   "caps": [
+    {
+     "t": 2.5,
+     "e": 4.357,
+     "text": "Kemudian Sejarah."
+    },
+    {
+     "t": 4.357,
+     "e": 6.455,
+     "text": "Kemudian Biologi."
+    },
+    {
+     "t": 6.455,
+     "e": 11.519,
+     "text": "Soalan didakwa tular sehari sebelum calon masuk dewan."
+    },
+    {
+     "t": 11.519,
+     "e": 16.074,
+     "text": "Netizen bandingkan, dan ramai kata, ia sama."
+    }
+   ]
+  },
+  {
+   "id": "S4",
+   "start": 98.4334,
+   "dur": 44.5667,
+   "vo": "vo/s4.wav",
+   "voAt": 2.5,
+   "voDur": 41.28,
+   "title": "MACAM MANA BOLEH BOCOR?",
+   "caps": [
+    {
+     "t": 2.5,
+     "e": 5.647,
+     "text": "Jadi, macam mana boleh bocor?"
+    },
+    {
+     "t": 5.647,
+     "e": 13.447,
+     "text": "Setiap kertas SPM ada kod keselamatan tersembunyi, yang boleh menunjukkan dari mana kertas itu datang."
+    },
+    {
+     "t": 13.447,
+     "e": 18.261,
+     "text": "Kod itu membawa penyiasat ke sebuah bilik kebal di Ipoh, Perak."
+    },
+    {
+     "t": 18.261,
+     "e": 28.685,
+     "text": "Polis percaya, bahagian bawah karung keselamatan dipotong, kertas ditarik keluar, kemudian karung ditampal semula dengan pita yang sama warna."
+    },
+    {
+     "t": 28.685,
+     "e": 32.112,
+     "text": "Dari luar, nampak macam tak pernah disentuh."
+    },
+    {
+     "t": 32.112,
+     "e": 34.37,
+     "text": "Sedangkan peraturannya jelas."
+    },
+    {
+     "t": 34.37,
+     "e": 41.289,
+     "text": "Tiada siapa boleh masuk bilik kebal seorang diri, dan CCTV hidup dua puluh empat jam."
+    },
+    {
+     "t": 41.289,
+     "e": 44.093,
+     "text": "Jadi, macam mana semua ini terlepas?"
+    }
+   ]
+  },
+  {
+   "id": "S5",
+   "start": 143.0001,
+   "dur": 32.1333,
+   "vo": "vo/s5.wav",
+   "voAt": 2.5,
+   "voDur": 28.84,
+   "title": "2 DISEMBER",
+   "caps": [
+    {
+     "t": 2.5,
+     "e": 3.632,
+     "text": "Dua Disember."
+    },
+    {
+     "t": 3.632,
+     "e": 11.832,
+     "text": "Polis Perak menahan tiga guru lelaki, berumur empat puluh tujuh hingga lima puluh sembilan tahun."
+    },
+    {
+     "t": 11.832,
+     "e": 17.262,
+     "text": "Dua daripadanya penyelia kawasan di bilik kebal itu sendiri."
+    },
+    {
+     "t": 17.262,
+     "e": 22.523,
+     "text": "Seorang lagi dipercayai menerima kertas daripada suspek pertama."
+    },
+    {
+     "t": 22.523,
+     "e": 25.879,
+     "text": "Mereka direman hingga lima Disember."
+    },
+    {
+     "t": 25.879,
+     "e": 30.668,
+     "text": "Ingat, mereka masih disyaki, belum didakwa di mahkamah."
+    }
+   ]
+  },
+  {
+   "id": "S6",
+   "start": 175.1334,
+   "dur": 37.2,
+   "vo": "vo/s6.wav",
+   "voAt": 2.5,
+   "voDur": 33.89,
+   "title": "YANG MENANGGUNG",
+   "caps": [
+    {
+     "t": 2.5,
+     "e": 14.611,
+     "text": "Lembaga Peperiksaan mengesahkan beberapa kertas bocor, termasuk Matematik, Sejarah, Biologi, Perniagaan, Sains dan Fizik."
+    },
+    {
+     "t": 14.611,
+     "e": 19.539,
+     "text": "Kertas Sains dan Fizik yang sepatutnya esok, ditangguhkan."
+    },
+    {
+     "t": 19.539,
+     "e": 29.901,
+     "text": "Calon yang terjejas perlu menduduki semula kertas itu, pada sebelas hingga dua puluh satu Januari tahun depan."
+    },
+    {
+     "t": 29.901,
+     "e": 33.451,
+     "text": "Yang curang mungkin segelintir."
+    },
+    {
+     "t": 33.451,
+     "e": 37.59,
+     "text": "Tapi yang menanggung, ratusan ribu anak kita."
+    }
+   ]
+  },
+  {
+   "id": "S7",
+   "start": 212.3334,
+   "dur": 16.3667,
+   "vo": "vo/s7.wav",
+   "voAt": 0.8,
+   "voDur": 11.05,
+   "title": null,
+   "caps": [
+    {
+     "t": 0.8,
+     "e": 5.429,
+     "text": "Kepada semua calon SPM, teruskan berjuang."
+    },
+    {
+     "t": 5.429,
+     "e": 7.339,
+     "text": "Kau dah buat yang terbaik."
+    },
+    {
+     "t": 7.339,
+     "e": 11.097,
+     "text": "Dan usaha itu, tiada siapa boleh curi."
+    }
+   ]
+  }
+ ],
+ "total": 228.7001
+}

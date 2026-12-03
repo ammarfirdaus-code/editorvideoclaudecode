@@ -78,3 +78,12 @@ whisper-cli -m ~/.cache/whisper/ggml-small.bin -l ms -ojf -of transcript audio.w
 ```
 
 `-l ms` sets Malay. Use `-l auto` if the clip mixes languages.
+
+## Template dokumentari 3D
+
+| Template | Gaya | Setup |
+|---|---|---|
+| `templates/lakonan-semula-3d` | Lakonan semula 3D: watak realistik (Rocketbox), CCTV, peta low-poly, dewan peperiksaan, kad info | `bash scripts/setup-lakonan-3d.sh /path/kerja` |
+| `templates/dokumentari-3d-abstrak` | Bilik kebal 3D gaya forensik, kad bab, tanpa watak manusia | salin folder, `npm i three@0.170.0 playwright` |
+
+Contoh projek: `projects/2026-12-03-spm-2026-bocor`.
