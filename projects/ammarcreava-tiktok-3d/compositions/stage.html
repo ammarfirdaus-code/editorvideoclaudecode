@@ -144,38 +144,68 @@
         m.userData.home = [lx, ly]; phone.add(m); return m;
       })();
 
-      // ---------- ebook covers as real 3D books: cover, back, spine, page block ----------
+      // ---------- ebook covers as real 3D books: hinged cover, leaves that flip, spine, page block ----------
       const pageTex = (() => {
         const c = document.createElement("canvas"); c.width = 64; c.height = 512; const g = c.getContext("2d");
         g.fillStyle = "#f4f1ea"; g.fillRect(0, 0, 64, 512);
         for (let i = 0; i < 64; i += 3) { g.fillStyle = i % 6 ? "rgba(120,110,95,0.10)" : "rgba(120,110,95,0.20)"; g.fillRect(i, 0, 1, 512); }
-        const t = tex(c); return t;
+        return tex(c);
       })();
       const pageTexH = (() => { const t = pageTex.clone(); t.center.set(0.5, 0.5); t.rotation = Math.PI / 2; t.needsUpdate = true; return t; })();
+      const leafTex = (() => {
+        const c = document.createElement("canvas"); c.width = 512; c.height = 732; const g = c.getContext("2d");
+        g.fillStyle = "#fbf9f4"; g.fillRect(0, 0, 512, 732);
+        const r = seeded(3); let y = 70;
+        g.fillStyle = "#7C3AED"; g.fillRect(56, y, 230, 22); y += 60;
+        while (y < 670) {
+          const lines = 3 + Math.floor(r() * 4);
+          for (let k = 0; k < lines && y < 670; k++, y += 30) { g.fillStyle = "rgba(40,35,60,0.28)"; g.fillRect(56, y, (k === lines - 1 ? 0.45 + r() * 0.3 : 0.92) * 400, 10); }
+          y += 26;
+        }
+        return tex(c);
+      })();
       function edgeColor(img) {
         const c = document.createElement("canvas"); c.width = 1; c.height = 1; const g = c.getContext("2d");
         g.drawImage(img, 0, 0, 40, img.height, 0, 0, 1, 1);
         const d = g.getImageData(0, 0, 1, 1).data; return new THREE.Color(`rgb(${d[0]},${d[1]},${d[2]})`);
       }
+      const BK = { W: 1.0, H: 1.43, D: 0.16, c: 0.014 };
+      const rndB = seeded(31);
       const coverCards = covers.map((img) => {
-        const c = document.createElement("canvas"); c.width = 840; c.height = 1200; const g = c.getContext("2d");
+        const { W, H, D, c } = BK;
+        const cv = document.createElement("canvas"); cv.width = 840; cv.height = 1200; const g = cv.getContext("2d");
         g.drawImage(img, 0, 0, 840, 1200);
-        // a soft hinge crease near the spine, as on a printed cover
         const gr = g.createLinearGradient(0, 0, 60, 0);
         gr.addColorStop(0, "rgba(0,0,0,0.35)"); gr.addColorStop(0.5, "rgba(255,255,255,0.10)"); gr.addColorStop(1, "rgba(0,0,0,0)");
         g.fillStyle = gr; g.fillRect(0, 0, 60, 1200);
-        const coverMap = tex(c);
+        const coverMap = tex(cv);
         const spineCol = edgeColor(img);
-        const backCol = spineCol.clone().multiplyScalar(0.7);
-        const front = new THREE.MeshStandardMaterial({ map: coverMap, emissiveMap: coverMap, emissive: 0xffffff, emissiveIntensity: 0.55, color: 0x9a9a9a, roughness: 0.45, metalness: 0, transparent: true });
+        const front = new THREE.MeshStandardMaterial({ map: coverMap, emissiveMap: coverMap, emissive: 0xffffff, emissiveIntensity: 0.55, color: 0x9a9a9a, roughness: 0.45, transparent: true });
         const spine = new THREE.MeshStandardMaterial({ color: spineCol, roughness: 0.5, transparent: true });
-        const back = new THREE.MeshStandardMaterial({ color: backCol, roughness: 0.55, transparent: true });
+        const back = new THREE.MeshStandardMaterial({ color: spineCol.clone().multiplyScalar(0.7), roughness: 0.55, transparent: true });
+        const inner = new THREE.MeshStandardMaterial({ color: spineCol.clone().lerp(new THREE.Color(0xffffff), 0.75), roughness: 0.7, transparent: true });
         const pagesV = new THREE.MeshStandardMaterial({ map: pageTex, roughness: 0.9, transparent: true });
         const pagesH = new THREE.MeshStandardMaterial({ map: pageTexH, roughness: 0.9, transparent: true });
-        // BoxGeometry faces: +x, -x, +y, -y, +z, -z
-        const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), [pagesV, spine, pagesH, pagesH, front, back]);
-        m.userData.mats = [pagesV, spine, pagesH, front, back];
-        scene.add(m); return m;
+        const leafMat = new THREE.MeshStandardMaterial({ map: leafTex, emissiveMap: leafTex, emissive: 0xffffff, emissiveIntensity: 0.35, color: 0xbbbbbb, roughness: 0.85, side: THREE.DoubleSide, transparent: true });
+        const grp = new THREE.Group(); scene.add(grp);
+        const backM = new THREE.Mesh(new THREE.BoxGeometry(W, H, c), back); backM.position.z = -D / 2 + c / 2; grp.add(backM);
+        const spineM = new THREE.Mesh(new THREE.BoxGeometry(c, H, D), spine); spineM.position.x = -W / 2 + c / 2; grp.add(spineM);
+        const bw = W - 0.04, bd = D - 2 * c - 0.008;
+        const block = new THREE.Mesh(new THREE.BoxGeometry(bw, H - 0.04, bd), [pagesV, pagesV, pagesH, pagesH, leafMat, leafMat]);
+        block.position.set(-W / 2 + c + bw / 2, 0, -0.004); grp.add(block);
+        const blockTop = -0.004 + bd / 2;
+        // leaves hinge at the spine, between the page block and the cover
+        const leaves = [0, 1, 2].map((k) => {
+          const piv = new THREE.Group(); piv.position.set(-W / 2 + c, 0, blockTop + 0.0015 + k * 0.002); grp.add(piv);
+          const lw = W - 0.05;
+          const leaf = new THREE.Mesh(new THREE.PlaneGeometry(lw, H - 0.05), leafMat); leaf.position.x = lw / 2; piv.add(leaf);
+          return piv;
+        });
+        // front cover hinges at the spine
+        const cpiv = new THREE.Group(); cpiv.position.set(-W / 2, 0, D / 2 - c / 2); grp.add(cpiv);
+        const coverM = new THREE.Mesh(new THREE.BoxGeometry(W, H, c), [spine, spine, spine, spine, front, inner]); coverM.position.x = W / 2; cpiv.add(coverM);
+        grp.userData = { mats: [front, spine, back, inner, pagesV, pagesH, leafMat], cover: cpiv, leaves, maxC: 0.7 + rndB() * 0.3 };
+        return grp;
       });
       const rnd = seeded(7);
       const free = coverCards.map((_, i) => {
@@ -272,6 +302,14 @@
           fromE.set(f.rx + spin, f.ry + spin * 0.7, f.rz + spin * 0.4);
           fromQ.setFromEuler(fromE);
           const p = E.io3(clamp01((t - 6.62 - i * 0.03) / 0.42));
+          // open a little, flip a few leaves one by one, then close again before landing
+          const ud = m.userData, tO = 6.03 + i * 0.05;
+          const shut = (st) => 1 - E.io(clamp01((t - st) / 0.2));
+          ud.cover.rotation.y = -ud.maxC * E.out(clamp01((t - tO) / 0.18)) * shut(6.4 + i * 0.02);
+          ud.leaves.forEach((lv, k) => {
+            const a = ud.maxC * (0.82 - k * 0.2);
+            lv.rotation.y = -a * E.io(clamp01((t - (tO + 0.08 + k * 0.06)) / 0.14)) * shut(6.36 + i * 0.02 + (2 - k) * 0.015);
+          });
           if (i < 4) {
             const [lx, ly] = landLocal[i];
             tmpM.compose(new THREE.Vector3(lx, ly, FRONT + 0.01), new THREE.Quaternion(), new THREE.Vector3(landW, landH, 1));
@@ -280,14 +318,14 @@
             if (!phone.visible) { tmpP.set(0, -0.1, 0); tmpQ.identity(); tmpS.set(landW * 0.62, landH * 0.62, 1); }
             m.position.set(lerp(fx, tmpP.x, p), lerp(fy, tmpP.y, p), lerp(fz, tmpP.z, p));
             m.quaternion.copy(fromQ).slerp(tmpQ, p);
-            m.scale.set(lerp(1.0, tmpS.x, p), lerp(1.43, tmpS.y, p), lerp(0.16, 0.002, p));
+            m.scale.set(lerp(1, tmpS.x / BK.W, p), lerp(1, tmpS.y / BK.H, p), lerp(1, 0.002 / BK.D, p));
             const op = 1 - clamp01((t - 7.04) / 0.08);
             m.userData.mats.forEach((mt) => (mt.opacity = op));
           } else {
             const out = E.in3(p);
             m.position.set(fx * (1 + out * 2.5), fy * (1 + out * 2.5), fz + out * 3);
             m.quaternion.copy(fromQ);
-            m.scale.set(1.0, 1.43, 0.16);
+            m.scale.set(1, 1, 1);
             m.userData.mats.forEach((mt) => (mt.opacity = 1));
           }
         });
