@@ -1,0 +1,29 @@
+<template>
+  <style>
+    @font-face { font-family: "BricolageHF"; src: url("assets/fonts/bricolage-grotesque-latin-800-normal.woff2") format("woff2"); font-weight: 800; }
+    @font-face { font-family: "DMSansHF"; src: url("assets/fonts/dm-sans-latin-500-normal.woff2") format("woff2"); font-weight: 500; }
+    #root { position: absolute; inset: 0; font-family: "BricolageHF"; font-weight: 800; }
+    #tag3-l1, #tag3-l2 { position: absolute; font-size: 130px; line-height: 1; letter-spacing: -0.04em; color: #fff; white-space: nowrap; }
+    #tag3-l1 { left: 130px; top: 330px; }
+    #tag3-l2 { right: 160px; top: 470px; }
+  </style>
+  <div id="root" data-composition-id="tag3" data-width="1080" data-height="1920" data-layout-allow-overlap>
+    <div id="tag3-l1" class="clip" data-start="0" data-duration="2.4">Terus buat</div>
+    <div id="tag3-l2" class="clip" data-start="0" data-duration="2.4">sendiri.</div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const ink = (t) => { const c = { D: "#FFFFFF", P: "#FFFFFF", W: "#1A1530" }; return c[t]; };
+      const plan = [[0,"D"],[0.6,"P"],[1.2,"W"],[1.5,"D"],[1.8,"P"],[1.95,"W"],[2.1,"D"],[2.25,"P"]];
+      tl.fromTo("#tag3-l1", { opacity: 0, filter: "blur(10px)", scale: 1.08 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.16, ease: "power4.out", transformOrigin: "0% 50%" }, 0);
+      tl.fromTo("#tag3-l2", { opacity: 0, x: 60, filter: "blur(10px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.22, ease: "expo.out" }, 0.3);
+      plan.forEach(([t, g]) => tl.set("#tag3-l1", { color: ink(g) }, t));
+      tl.set("#tag3-l2", { color: "#EC4899" }, 0);
+      plan.forEach(([t, g]) => { if (t >= 0.56) tl.set("#tag3-l2", { color: ink(g) }, t); });
+      tl.set("#tag3-l2", { color: ink(plan.filter(([t]) => t <= 0.56).pop()[1]) }, 0.56);
+      tl.set({}, {}, 2.4);
+      window.__timelines["tag3"] = tl;
+    })();
+  </script>
+</template>

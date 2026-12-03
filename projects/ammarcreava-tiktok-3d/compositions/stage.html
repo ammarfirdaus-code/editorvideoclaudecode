@@ -1,0 +1,298 @@
+<template>
+  <style>
+    @font-face { font-family: "DMSansHF"; src: url("assets/fonts/dm-sans-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
+    @font-face { font-family: "BricolageHF"; src: url("assets/fonts/bricolage-grotesque-latin-800-normal.woff2") format("woff2"); font-weight: 800; }
+    #root { position: absolute; inset: 0; }
+    #stage-canvas { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  </style>
+  <div id="root" data-composition-id="stage" data-width="1080" data-height="1920">
+    <canvas id="stage-canvas" class="clip" data-start="0" data-duration="15" width="1080" height="1920"></canvas>
+  </div>
+  <script type="module">
+    import * as THREE from "./vendor/three.module.min.js";
+
+    // ---------- helpers ----------
+    const E = {
+      lin: (p) => p,
+      out: (p) => (p === 1 ? 1 : 1 - Math.pow(2, -10 * p)), // expo.out
+      io: (p) => (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2), // power2.inOut
+      io3: (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2),
+      in3: (p) => p * p * p,
+      back: (p) => { const c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); },
+    };
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const lerp = (a, b, p) => a + (b - a) * p;
+    function kf(t, keys) {
+      if (t <= keys[0].t) return keys[0].v;
+      for (let i = 0; i < keys.length - 1; i++) {
+        const a = keys[i], b = keys[i + 1];
+        if (t < b.t) {
+          const p = E[b.e || "io"]((t - a.t) / (b.t - a.t));
+          const o = {};
+          for (const k in a.v) o[k] = lerp(a.v[k], b.v[k] ?? a.v[k], p);
+          for (const k in b.v) if (!(k in o)) o[k] = b.v[k];
+          return o;
+        }
+      }
+      return keys[keys.length - 1].v;
+    }
+    function seeded(a) {
+      return function () {
+        a |= 0; a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    async function loadImg(src) { const i = new Image(); i.src = src; await i.decode(); return i; }
+    function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+    function tex(canvas) { const t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+    // ---------- constants ----------
+    const SCR_W = 1170, STATUS = 140, SCR_H = 2532 + STATUS; // screen canvas px
+    const SW = 1.8, SH = SW * (SCR_H / SCR_W); // screen world size
+    const BW = SW + 0.15, BH = SH + 0.17, BR = 0.3; // body
+    const css2local = (x, y) => [((x * 3) / SCR_W - 0.5) * SW, (0.5 - (STATUS + y * 3) / SCR_H) * SH];
+
+    async function build() {
+      await Promise.all([
+        document.fonts.load('700 90px "DMSansHF"'),
+        document.fonts.load('800 90px "BricolageHF"'),
+      ]);
+      const screenFiles = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => `assets/screens/home-0${i}.png`);
+      const coverFiles = [
+        "kulit-ebook-minit-mesyuarat-dengan-ai.jpg",
+        "kulit-ebook-67-prompt-video-claude.jpg",
+        "kulit-ebook-buat-video-dokumentari-denga.jpg",
+        "kulit-ebook-nano-banana-21-untuk-peniaga.jpg",
+        "kulit-ebook-combo-siri-ai-bm-3-ebook.jpg",
+        "kulit-ebook-ai-untuk-masjid-dan-dakwah.jpg",
+      ].map((f) => `assets/brand/${f}`);
+      const [screens, covers] = await Promise.all([
+        Promise.all(screenFiles.map(loadImg)),
+        Promise.all(coverFiles.map(loadImg)),
+      ]);
+
+      // ---------- renderer ----------
+      const canvas = document.getElementById("stage-canvas");
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+      renderer.setPixelRatio(1);
+      renderer.setSize(1080, 1920, false);
+      renderer.setClearColor(0x000000, 0);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(30, 1080 / 1920, 0.05, 100);
+      camera.position.set(0, 0, 10);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+      const key = new THREE.DirectionalLight(0xfff1e0, 2.4); key.position.set(3, 4, 6); scene.add(key);
+      const rim = new THREE.DirectionalLight(0xb9c8ff, 3.0); rim.position.set(-5, 2, -3); scene.add(rim);
+      const rim2 = new THREE.DirectionalLight(0xe9d5ff, 1.6); rim2.position.set(5, -2, -2); scene.add(rim2);
+
+      // ---------- phone ----------
+      const phone = new THREE.Group(); scene.add(phone);
+      const shape = new THREE.Shape();
+      { const x = -BW / 2, y = -BH / 2, w = BW, h = BH, r = BR;
+        shape.moveTo(x + r, y); shape.lineTo(x + w - r, y); shape.quadraticCurveTo(x + w, y, x + w, y + r);
+        shape.lineTo(x + w, y + h - r); shape.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        shape.lineTo(x + r, y + h); shape.quadraticCurveTo(x, y + h, x, y + h - r);
+        shape.lineTo(x, y + r); shape.quadraticCurveTo(x, y, x + r, y); }
+      const bodyGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.035, bevelSegments: 5, curveSegments: 18 });
+      bodyGeo.translate(0, 0, -0.07);
+      const body = new THREE.Mesh(bodyGeo, new THREE.MeshStandardMaterial({ color: 0x2c2838, metalness: 0.6, roughness: 0.42 }));
+      phone.add(body);
+      const FRONT = 0.07 + 0.035 + 0.002;
+      // side buttons
+      const btnMat = new THREE.MeshStandardMaterial({ color: 0x3a3548, metalness: 0.7, roughness: 0.35 });
+      [[BW / 2 + 0.02, 0.9, 0.5], [-BW / 2 - 0.02, 1.05, 0.28], [-BW / 2 - 0.02, 0.55, 0.45], [-BW / 2 - 0.02, 0.0, 0.45]].forEach(([x, y, h]) => {
+        const b = new THREE.Mesh(new THREE.BoxGeometry(0.04, h, 0.08), btnMat); b.position.set(x, y, 0); phone.add(b);
+      });
+
+      // screen textures: status bar + screenshot, rounded corners, dynamic island
+      function screenCanvas(img) {
+        const c = document.createElement("canvas"); c.width = SCR_W; c.height = SCR_H;
+        const g = c.getContext("2d");
+        rr(g, 0, 0, SCR_W, SCR_H, 150); g.clip();
+        g.fillStyle = "#ffffff"; g.fillRect(0, 0, SCR_W, SCR_H);
+        g.drawImage(img, 0, STATUS, SCR_W, 2532);
+        g.fillStyle = "#15121F"; g.font = '700 46px "DMSansHF"'; g.textBaseline = "middle"; g.fillText("9:41", 120, 76);
+        rr(g, 940, 58, 78, 36, 9); g.lineWidth = 4; g.strokeStyle = "#15121F"; g.stroke();
+        g.fillRect(946, 64, 56, 24);
+        rr(g, SCR_W / 2 - 170, 30, 340, 96, 48); g.fillStyle = "#000"; g.fill();
+        return tex(c);
+      }
+      const screenTex = screens.map(screenCanvas);
+      const screenMat = new THREE.MeshBasicMaterial({ map: screenTex[1], toneMapped: false, transparent: true });
+      const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(SW, SH), screenMat);
+      screenMesh.position.z = FRONT; phone.add(screenMesh);
+
+      // soft drop shadow behind the phone
+      { const c = document.createElement("canvas"); c.width = 512; c.height = 1024; const g = c.getContext("2d");
+        g.filter = "blur(40px)"; g.fillStyle = "rgba(20,10,40,0.55)"; rr(g, 96, 96, 320, 832, 80); g.fill();
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(BW * 1.6, BH * 1.25), new THREE.MeshBasicMaterial({ map: tex(c), transparent: true, depthWrite: false }));
+        m.position.set(0.12, -0.18, -0.5); phone.add(m); }
+
+      // pop-out card: the hero headline block of home-01 lifts off the screen
+      const pop = (() => {
+        const [cx, cy, cw, ch] = [12, 72, 366, 156];
+        const c = document.createElement("canvas"); c.width = cw * 3; c.height = ch * 3; const g = c.getContext("2d");
+        rr(g, 0, 0, c.width, c.height, 54); g.clip();
+        g.drawImage(screens[1], cx * 3, cy * 3, cw * 3, ch * 3, 0, 0, c.width, c.height);
+        const w = (cw * 3 / SCR_W) * SW, h = (ch * 3 / SCR_H) * SH;
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex(c), toneMapped: false, transparent: true }));
+        const [lx, ly] = css2local(cx + cw / 2, cy + ch / 2);
+        m.userData.home = [lx, ly]; phone.add(m); return m;
+      })();
+
+      // ---------- ebook cover cards ----------
+      const coverCards = covers.map((img) => {
+        const c = document.createElement("canvas"); c.width = 840; c.height = 1200; const g = c.getContext("2d");
+        rr(g, 0, 0, 840, 1200, 40); g.clip(); g.drawImage(img, 0, 0, 840, 1200);
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex(c), toneMapped: false, transparent: true, side: THREE.DoubleSide }));
+        scene.add(m); return m;
+      });
+      const rnd = seeded(7);
+      const free = coverCards.map((_, i) => {
+        const ang = (i / coverCards.length) * Math.PI * 2 + 0.4;
+        return { x: Math.cos(ang) * (1.5 + rnd() * 0.6), y: Math.sin(ang) * (2.3 + rnd() * 0.5) + 0.2, z: -0.5 + rnd() * 2,
+          rx: (rnd() - 0.5) * 1.6, ry: (rnd() - 0.5) * 1.8, rz: (rnd() - 0.5) * 1.4, spin: (rnd() - 0.5) * 1.4 };
+      });
+      const landRects = [[36, 209], [213, 209], [36, 582], [213, 582]];
+      const landLocal = landRects.map(([x, y]) => { const [lx, ly] = css2local(x + 70.5, y + 100.5); return [lx, ly]; });
+      const landW = (141 * 3 / SCR_W) * SW, landH = landW * (201 / 141);
+
+      // ---------- step pills ----------
+      const steps = ["Pilih ebook", "Bayar dengan selamat", "Buka di Pustaka Saya"];
+      const pillGroup = new THREE.Group(); scene.add(pillGroup);
+      const pills = steps.map((label, i) => {
+        const c = document.createElement("canvas"); c.width = 1560; c.height = 380; const g = c.getContext("2d");
+        g.shadowColor = "rgba(40,20,80,0.28)"; g.shadowBlur = 50; g.shadowOffsetY = 24;
+        rr(g, 70, 70, 1420, 220, 110); g.fillStyle = "#ffffff"; g.fill();
+        g.shadowColor = "transparent";
+        g.beginPath(); g.arc(180, 180, 72, 0, Math.PI * 2); g.fillStyle = "#7C3AED"; g.fill();
+        g.fillStyle = "#fff"; g.font = '800 84px "BricolageHF"'; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(i + 1), 180, 186);
+        g.textAlign = "left"; g.fillStyle = "#1A1530"; g.font = '700 84px "DMSansHF"'; g.fillText(label, 290, 184);
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 2.7 * 380 / 1560), new THREE.MeshBasicMaterial({ map: tex(c), toneMapped: false, transparent: true, depthWrite: false }));
+        pillGroup.add(m); return m;
+      });
+
+      // ---------- choreography (seconds, 100 BPM: one beat = 0.6 s) ----------
+      const phoneShots = [
+        { t0: 1.8, t1: 3.6, keys: [
+          { t: 1.8, v: { x: 0.55, y: -0.6, z: 4.2, rx: -0.35, ry: -0.75, rz: 0.18, s: 1 } },
+          { t: 2.5, e: "out", v: { x: 0.05, y: -0.05, z: 1.6, rx: -0.12, ry: -0.22, rz: 0.04, s: 1 } },
+          { t: 3.0, e: "io", v: { x: 0, y: -0.05, z: 0.2, rx: -0.04, ry: 0.06, rz: 0, s: 0.92 } },
+          { t: 3.6, e: "lin", v: { x: 0, y: -0.05, z: 0, rx: -0.02, ry: 0.16, rz: 0, s: 0.9 } } ],
+          screen: [[1.8, 1]] },
+        { t0: 3.6, t1: 4.2, keys: [
+          { t: 3.6, v: { x: 0.5, y: 1.72, z: 6.5, rx: -0.3, ry: -0.15, rz: 0.05, s: 1 } },
+          { t: 4.2, e: "lin", v: { x: 0.0, y: 1.7, z: 6.7, rx: -0.2, ry: 0.06, rz: 0.02, s: 1 } } ],
+          screen: [[3.6, 0]] },
+        { t0: 4.2, t1: 6.0, keys: [
+          { t: 4.2, v: { x: 0, y: -0.26, z: 0, rx: -0.06, ry: -0.5, rz: 0, s: 0.44 } },
+          { t: 4.6, e: "out", v: { x: 0, y: -0.2, z: 0, rx: -0.06, ry: -0.2, rz: 0, s: 0.5 } },
+          { t: 6.0, e: "lin", v: { x: 0, y: -0.2, z: 0, rx: -0.06, ry: 0.22, rz: 0, s: 0.5 } } ],
+          screen: [[4.2, 2], [4.8, 3], [5.4, 1], [5.7, 4]] },
+        { t0: 6.55, t1: 7.2, keys: [
+          { t: 6.55, v: { x: 0.2, y: -3.2, z: 0, rx: 0.3, ry: 0.5, rz: -0.1, s: 0.62 } },
+          { t: 7.0, e: "out", v: { x: 0, y: -0.1, z: 0, rx: -0.03, ry: 0.05, rz: 0, s: 0.62 } },
+          { t: 7.2, e: "lin", v: { x: 0, y: -0.1, z: 0, rx: -0.03, ry: 0.1, rz: 0, s: 0.62 } } ],
+          screen: [[6.55, 3]] },
+        { t0: 7.2, t1: 9.0, keys: [
+          { t: 7.2, v: { x: 0.05, y: -0.17, z: 0, rx: -0.05, ry: 0.35, rz: 0, s: 0.5 } },
+          { t: 9.0, e: "lin", v: { x: 0.05, y: -0.17, z: 0, rx: -0.05, ry: -0.25, rz: 0, s: 0.5 } } ],
+          screen: [[7.2, 3], [7.8, 1], [8.4, 2]] },
+        { t0: 10.2, t1: 12.6, keys: [
+          { t: 10.2, v: { x: 0, y: -0.26, z: 0, rx: -0.06, ry: 0.5, rz: 0, s: 0.44 } },
+          { t: 10.6, e: "out", v: { x: 0, y: -0.2, z: 0, rx: -0.06, ry: 0.2, rz: 0, s: 0.5 } },
+          { t: 12.6, e: "lin", v: { x: 0, y: -0.2, z: 0, rx: -0.06, ry: -0.25, rz: 0, s: 0.5 } } ],
+          screen: [[10.2, 4], [10.8, 5], [11.4, 2], [11.7, 3], [12.0, 6], [12.15, 7], [12.3, 1], [12.45, 0]] },
+      ];
+
+      const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpP = new THREE.Vector3(), tmpS = new THREE.Vector3();
+      const fromQ = new THREE.Quaternion(), fromE = new THREE.Euler();
+
+      function render(t) {
+        // phone
+        const shot = phoneShots.find((s) => t >= s.t0 && t < s.t1);
+        phone.visible = !!shot;
+        if (shot) {
+          const v = kf(t, shot.keys);
+          phone.position.set(v.x, v.y, v.z);
+          phone.rotation.set(v.rx, v.ry, v.rz);
+          phone.scale.setScalar(v.s);
+          let idx = shot.screen[0][1];
+          for (const [st, si] of shot.screen) if (t >= st) idx = si;
+          screenMat.map = screenTex[idx];
+          // pop-out only in the hero shot
+          const [hx, hy] = pop.userData.home;
+          pop.visible = shot.t0 === 1.8 && t >= 2.45 && t < 3.5;
+          const up = t < 3.15 ? E.out(clamp01((t - 2.45) / 0.35)) : 1 - E.io(clamp01((t - 3.15) / 0.3));
+          pop.position.set(hx, hy, FRONT + 0.004 + up * 0.6);
+          pop.scale.setScalar(1 + up * 0.1);
+          pop.rotation.set(-up * 0.12, up * 0.1, 0);
+        }
+        phone.updateMatrixWorld(true);
+
+        // covers: 6.0–7.12
+        const coversOn = t >= 6.0 && t < 7.12;
+        coverCards.forEach((m, i) => {
+          m.visible = coversOn;
+          if (!coversOn) return;
+          const f = free[i];
+          const enter = E.out(clamp01((t - 6.0 - i * 0.04) / 0.5));
+          const spin = f.spin * (t - 6.0);
+          const fx = lerp(f.x * 2.4, f.x, enter), fy = lerp(f.y * 2.0, f.y, enter), fz = lerp(-4, f.z, enter);
+          fromE.set(f.rx + spin, f.ry + spin * 0.7, f.rz + spin * 0.4);
+          fromQ.setFromEuler(fromE);
+          const p = E.io3(clamp01((t - 6.62 - i * 0.03) / 0.42));
+          if (i < 4) {
+            const [lx, ly] = landLocal[i];
+            tmpM.compose(new THREE.Vector3(lx, ly, FRONT + 0.01), new THREE.Quaternion(), new THREE.Vector3(landW, landH, 1));
+            tmpM.premultiply(phone.matrixWorld);
+            tmpM.decompose(tmpP, tmpQ, tmpS);
+            if (!phone.visible) { tmpP.set(0, -0.1, 0); tmpQ.identity(); tmpS.set(landW * 0.62, landH * 0.62, 1); }
+            m.position.set(lerp(fx, tmpP.x, p), lerp(fy, tmpP.y, p), lerp(fz, tmpP.z, p));
+            m.quaternion.copy(fromQ).slerp(tmpQ, p);
+            m.scale.set(lerp(1.12, tmpS.x, p), lerp(1.6, tmpS.y, p), 1);
+            m.material.opacity = 1 - clamp01((t - 7.04) / 0.08);
+          } else {
+            const out = E.in3(p);
+            m.position.set(fx * (1 + out * 2.5), fy * (1 + out * 2.5), fz + out * 3);
+            m.quaternion.copy(fromQ);
+            m.scale.set(1.12, 1.6, 1);
+            m.material.opacity = 1;
+          }
+        });
+
+        // step pills: 9.0–10.2
+        const pillsOn = t >= 9.0 && t < 10.2;
+        pillGroup.visible = pillsOn;
+        if (pillsOn) {
+          const straight = E.io(clamp01((t - 9.75) / 0.4));
+          pillGroup.rotation.set(lerp(0.38, 0, straight), lerp(0.85, 0, straight), lerp(-0.32, 0, straight));
+          pillGroup.scale.setScalar(lerp(1, 0.86, straight));
+          pillGroup.position.set(lerp(-0.1, 0, straight), lerp(0.1, -0.05, straight), 0);
+          pills.forEach((m, i) => {
+            const p = E.out(clamp01((t - 9.0 - i * 0.08) / 0.45));
+            m.position.set(lerp(4.5, 0, p), lerp(-2.5, 0.72 - i * 0.72, p), lerp(-2, 0, p));
+            m.material.opacity = clamp01(p * 3);
+          });
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      const proxy = { t: 0 };
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(proxy, { t: 0 }, { t: 15, duration: 15, ease: "none", onUpdate: () => render(proxy.t) }, 0);
+      window.addEventListener("hf-seek", (e) => render(e.detail.time));
+      render(0);
+      window.__timelines["stage"] = tl;
+    }
+
+    window.__hf = window.__hf || {};
+    window.__hf.buildReady = window.__hf.buildReady || {};
+    window.__hf.buildReady["stage"] = build();
+  </script>
+</template>

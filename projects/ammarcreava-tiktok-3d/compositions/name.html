@@ -1,0 +1,27 @@
+<template>
+  <style>
+    @font-face { font-family: "BricolageHF"; src: url("assets/fonts/bricolage-grotesque-latin-800-normal.woff2") format("woff2"); font-weight: 800; }
+    @font-face { font-family: "DMSansHF"; src: url("assets/fonts/dm-sans-latin-500-normal.woff2") format("woff2"); font-weight: 500; }
+    #root { position: absolute; inset: 0; }
+    #name-badge { position: absolute; left: 440px; top: 640px; width: 200px; height: 200px; }
+    #name-word { position: absolute; left: 100px; right: 100px; top: 890px; text-align: center; font-family: "BricolageHF"; font-weight: 800; font-size: 82px; letter-spacing: -0.03em; color: #1A1530; white-space: nowrap; }
+    #name-word span { display: inline-block; }
+    #name-word .dot { color: #7C3AED; }
+    #name-sub { position: absolute; left: 120px; right: 120px; top: 1018px; text-align: center; font-family: "DMSansHF"; font-weight: 500; font-size: 42px; color: #5A5D66; }
+  </style>
+  <div id="root" data-composition-id="name" data-width="1080" data-height="1920">
+    <img id="name-badge" class="clip" data-start="0" data-duration="0.9" src="assets/brand/logo-af.png" alt="" />
+    <div id="name-word" class="clip" data-start="0" data-duration="0.9">
+      <span>A</span><span>m</span><span>m</span><span>a</span><span>r</span><span>c</span><span>r</span><span>e</span><span>a</span><span>v</span><span>a</span><span class="dot">.</span><span class="dot">m</span><span class="dot">y</span>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#name-badge", { y: -760, rotation: -25, scale: 0.6 }, { y: 0, rotation: 0, scale: 1, duration: 0.42, ease: "back.out(1.4)" }, 0);
+      tl.set({}, {}, 0.9);
+      tl.fromTo("#name-word span", { opacity: 0.15, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.12, stagger: 0.025, ease: "power2.out" }, 0.18);
+      window.__timelines["name"] = tl;
+    })();
+  </script>
+</template>
