@@ -1,0 +1,628 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=block" rel="stylesheet">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { makeRooms } from '/rooms.js';
+
+const W = 1920, H = 1080, FPS = 30;
+const TL = await (await fetch('/timeline.json')).json();
+const B = 60 / 135;
+// ---- potongan babak (saat) ----
+const CUT = { s2: 10 * B, s3: 8.0, s4: 12.0, s5: 15.556, s6: 17.778, s7: 21.333, s8: 24.0, s9: 28.0, end: 29.333 };
+
+// ---------- util ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const eOut = x => 1 - Math.pow(1 - x, 3);
+const eIn = x => x * x * x;
+const eInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eBack = x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const eBack2 = x => { const c1 = 2.6, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const PURPLE = '#6049e8', PINK = '#c447b8', INK = '#1d1640', MUTED = '#7b74a3';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NoToneMapping;
+document.body.appendChild(renderer.domElement);
+const composer = new EffectComposer(renderer);
+const rp = new RenderPass(new THREE.Scene(), new THREE.PerspectiveCamera());
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.4, 0.6, 0.86);
+composer.addPass(rp); composer.addPass(bloom); composer.addPass(new OutputPass());
+
+await document.fonts.load('800 100px Poppins'); await document.fonts.load('700 100px Poppins');
+await document.fonts.load('600 100px Poppins'); await document.fonts.load('500 100px Poppins'); await document.fonts.load('400 100px Poppins');
+
+const loadImg = src => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = j; i.src = src; });
+const IMG = {};
+for (const k of ['00', '01', '02', '03', '04', '05', '06', '07', '08', '09', '10']) IMG['c' + k] = await loadImg('/covers/' + k + '.png');
+IMG.logo = await loadImg('/af-logo.png'); IMG.word = await loadImg('/wordmark.svg');
+IMG.landing = await loadImg('/screens/landing.png');
+
+const texLoader = new THREE.TextureLoader();
+const loadTex = src => new Promise(r => texLoader.load(src, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; r(t); }));
+
+function canvasTex(cw, ch) {
+  const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+  const ctx = c.getContext('2d'); const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.minFilter = THREE.LinearMipmapLinearFilter;
+  return { c, ctx, tex };
+}
+function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function font(w, s) { return `${w} ${s}px Poppins`; }
+function gradBg(ctx, w, h, inner, outer, cx = .5, cy = .45) {
+  const g = ctx.createRadialGradient(w * cx, h * cy, 0, w * cx, h * cy, Math.max(w, h) * .75);
+  g.addColorStop(0, inner); g.addColorStop(1, outer); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+}
+function blob(ctx, x, y, r, col, a) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r); const h = col.replace('#', ''); const rgb = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)).join(','); g.addColorStop(0, `rgba(${rgb},1)`); g.addColorStop(1, `rgba(${rgb},0)`);
+  ctx.globalAlpha = a; ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); ctx.globalAlpha = 1;
+}
+const VIEW_D = 20.15; // pada fov 30, 1 unit = 100px skrin
+// bar bulat: saiz skrin sama dari S2 ke S3
+const T15 = Math.tan(15 * Math.PI / 180), T16 = Math.tan(16 * Math.PI / 180);
+const S3_D1 = 11.63, S3_D0 = S3_D1 * 1.05;
+const PILL_PX = 1.5 / (2 * S3_D0 * T15) * 1080;
+const S2_DZ = 0.18 * 1080 / (PILL_PX * 2 * T16);
+const S2_CX = -1.056 + (960 - 200) / (1080 / (2 * S2_DZ * T16));
+const ppu3 = d => 1080 / (2 * d * T15);
+
+// =====================================================================
+// S2 — laptop malam + bar arahan terapung (Three.js 3D)
+// =====================================================================
+const s2 = { scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(32, W / H, 0.05, 100) };
+{
+  const sc = s2.scene; sc.background = new THREE.Color('#140d33'); sc.fog = new THREE.Fog('#140d33', 6, 16);
+  sc.add(new THREE.HemisphereLight('#8f7bff', '#1a1030', 0.9));
+  const key = new THREE.SpotLight('#ffd9a8', 28, 12, 0.6, 0.6); key.position.set(-1.6, 3.4, 1.8); key.target.position.set(0, 0.8, 0); sc.add(key, key.target);
+  const rim = new THREE.PointLight('#b28cff', 8, 6); rim.position.set(2.2, 1.8, -0.8); sc.add(rim);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(14, 7), new THREE.MeshStandardMaterial({ color: '#2a1d5c', roughness: .9 }));
+  wall.position.set(0, 2.5, -1.6); sc.add(wall);
+  // cahaya bulat di dinding
+  const glow = canvasTex(512, 512); { const g = glow.ctx; blob(g, 256, 256, 256, '#a78bff', 0.55); glow.tex.needsUpdate = true; }
+  const gm = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 4.5), new THREE.MeshBasicMaterial({ map: glow.tex, transparent: true, depthWrite: false, toneMapped: false }));
+  gm.position.set(0, 1.9, -1.58); sc.add(gm);
+  const desk = new THREE.Mesh(new RoundedBoxGeometry(5.2, 0.08, 2.2, 3, 0.02), new THREE.MeshStandardMaterial({ color: '#c08a5a', roughness: .55 }));
+  desk.position.set(0, 0.70, 0.2); sc.add(desk);
+  // rak + buku
+  const shelfM = new THREE.MeshStandardMaterial({ color: '#f1ecff', roughness: .6 });
+  const shelf = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.05, 0.3), shelfM); shelf.position.set(0, 2.15, -1.42); sc.add(shelf);
+  const bc = ['#6049e8', '#c447b8', '#f2a7c8', '#8640e4', '#3b2b8f', '#e8558a'];
+  for (let i = 0; i < 12; i++) {
+    const h = 0.26 + (i * 37 % 10) / 100; const b = new THREE.Mesh(new THREE.BoxGeometry(0.07, h, 0.22), new THREE.MeshStandardMaterial({ color: bc[i % 6], roughness: .6 }));
+    b.position.set(-1.1 + i * 0.09 + (i > 5 ? 0.6 : 0), 2.175 + h / 2, -1.42); sc.add(b);
+  }
+  // pokok & mug
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.08, 0.16, 24), new THREE.MeshStandardMaterial({ color: '#c96a42', roughness: .8 })); pot.position.set(-1.25, 0.82, -0.2); sc.add(pot);
+  for (let i = 0; i < 8; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), new THREE.MeshStandardMaterial({ color: '#3f8a4f' })); l.scale.set(.5, 1.8, .5); const a = i / 8 * Math.PI * 2; l.position.set(-1.25 + Math.cos(a) * .05, 1.0 + (i % 3) * .05, -0.2 + Math.sin(a) * .05); l.rotation.z = Math.cos(a) * .3; sc.add(l); }
+  const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.16, 24), new THREE.MeshStandardMaterial({ color: '#6049e8', roughness: .4 })); mug.position.set(1.2, 0.82, 0.25); sc.add(mug);
+  // laptop
+  const alu = new THREE.MeshStandardMaterial({ color: '#c9c9d6', metalness: .6, roughness: .32 });
+  const lw = 1.5, ld = 1.0;
+  const base = new THREE.Mesh(new RoundedBoxGeometry(lw, 0.035, ld, 3, 0.012), alu); base.position.set(0, 0.76, 0.3); sc.add(base);
+  const kb = new THREE.Mesh(new THREE.BoxGeometry(lw * .85, 0.004, ld * .4), new THREE.MeshStandardMaterial({ color: '#1f1b2e', roughness: .7 })); kb.position.set(0, 0.779, 0.18); sc.add(kb);
+  const hinge = new THREE.Group(); hinge.position.set(0, 0.775, 0.3 - ld / 2); hinge.rotation.x = -0.28; sc.add(hinge);
+  const lid = new THREE.Mesh(new RoundedBoxGeometry(lw, ld * .95, 0.025, 3, 0.01), alu); lid.position.set(0, ld * .475, -0.012); hinge.add(lid);
+  const bez = new THREE.Mesh(new THREE.PlaneGeometry(lw * .98, ld * .93), new THREE.MeshBasicMaterial({ color: '#0b0912' })); bez.position.set(0, ld * .475, 0.0015); hinge.add(bez);
+  const scrTex = await loadTex('/screens/landing.png');
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(lw * .93, ld * .85), new THREE.MeshBasicMaterial({ map: scrTex, toneMapped: false, color: '#d6d0e8' })); scr.position.set(0, ld * .48, 0.002); hinge.add(scr);
+  const scrLight = new THREE.PointLight('#d9d0ff', 1.2, 2.0); scrLight.position.set(0, 1.2, 0.6); sc.add(scrLight);
+  // bar arahan
+  s2.bar = canvasTex(1800, 260);
+  s2.barMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.8 * 1.2, 0.26 * 1.2), new THREE.MeshBasicMaterial({ map: s2.bar.tex, transparent: true, toneMapped: false, depthWrite: false }));
+  s2.barMesh.position.set(0, 1.85, 0.05); sc.add(s2.barMesh);
+  // habuk partikel
+  const pg = new THREE.BufferGeometry(); const pp = [];
+  let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 260; i++) pp.push((rnd() - .5) * 6, rnd() * 3.2, (rnd() - .5) * 3);
+  pg.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3));
+  s2.dust = new THREE.Points(pg, new THREE.PointsMaterial({ color: '#d8ccff', size: 0.012, transparent: true, opacity: .7 })); sc.add(s2.dust);
+}
+function drawBar(bar, widthK, text, caret, sendOn = 0) {
+  const { c, ctx, tex } = bar; ctx.clearRect(0, 0, c.width, c.height);
+  const fullW = c.width - 40, h = 150, w = Math.max(h, fullW * widthK), x = (c.width - w) / 2, y = (c.height - h) / 2;
+  ctx.save(); ctx.shadowColor = 'rgba(140,110,255,.6)'; ctx.shadowBlur = 30;
+  rr(ctx, x, y, w, h, h / 2); ctx.fillStyle = 'rgba(236,232,250,.97)'; ctx.fill(); ctx.restore();
+  // lencana AF
+  ctx.save(); rr(ctx, x + 20, y + 20, 110, 110, 30); ctx.clip(); ctx.drawImage(IMG.logo, x + 20, y + 20, 110, 110); ctx.restore();
+  if (widthK > .45) {
+    ctx.globalAlpha = seg(widthK, .45, .7);
+    ctx.font = font(600, 64); ctx.fillStyle = INK; ctx.textBaseline = 'middle';
+    ctx.fillText(text, x + 160, y + h / 2 + 3);
+    const tw = ctx.measureText(text).width;
+    if (caret) { ctx.fillStyle = PURPLE; ctx.fillRect(x + 166 + tw, y + 40, 5, 72); }
+    // butang hantar
+    const bx = x + w - 85, by = y + h / 2;
+    const g = ctx.createLinearGradient(bx - 50, 0, bx + 50, 0); g.addColorStop(0, PURPLE); g.addColorStop(1, PINK);
+    ctx.beginPath(); ctx.arc(bx, by, 52, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(bx, by + 24); ctx.lineTo(bx, by - 22); ctx.moveTo(bx - 18, by - 4); ctx.lineTo(bx, by - 22); ctx.lineTo(bx + 18, by - 4); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  tex.needsUpdate = true;
+}
+function renderS2(t) { // t = saat global
+  const lt = t - CUT.s2, dur = CUT.s3 - CUT.s2;
+  const cam = s2.cam;
+  // 1) zoom out laju dari skrin laptop (0–0.75 s)  2) zoom in berterusan ke bar arahan
+  const zo = eOut(seg(lt, 0, 0.75));
+  const u = seg(lt, 0.7, dur); const zi = 0.85 * eInOut(u) + 0.15 * u * u; // laju di hujung, tiada berhenti
+  const P0 = [0.1, 1.28, 1.25], P1 = [0.45, 1.5, 4.5], P2 = [S2_CX, 1.85, 0.05 + S2_DZ];
+  const L0 = [0, 1.22, -0.1], L1 = [0, 1.25, 0], L2 = [S2_CX, 1.85, 0.05];
+  const mix = (a, b, c) => [0, 1, 2].map(i => lerp(lerp(a[i], b[i], zo), c[i], zi));
+  const p = mix(P0, P1, P2), l = mix(L0, L1, L2);
+  cam.position.set(p[0], p[1], p[2]); cam.lookAt(l[0], l[1], l[2]);
+  // pop (0.3–0.7 s), kembang (0.7–1.3 s)
+  const pop = eBack(seg(lt, 0.3, 0.7)); const wid = lerp(0.075, 1, eInOut(seg(lt, 0.7, 1.3)));
+  s2.barMesh.scale.setScalar(Math.max(0.001, pop));
+  s2.barMesh.position.y = 1.85 + Math.sin(lt * 1.6) * 0.01 * (1 - zi);
+  const word = 'Saya nak'; let n = 0; TL.typeAll2.forEach(tt => { if (t >= tt) n++; });
+  const caret = lt > 1.3 && (n < word.length ? true : Math.floor(t * 2.2) % 2 === 0);
+  drawBar(s2.bar, wid, word.slice(0, n), caret);
+  s2.dust.rotation.y = lt * 0.04; s2.dust.position.y = -lt * 0.02;
+  bloom.enabled = true; bloom.strength = 0.22; bloom.threshold = 0.97; bloom.radius = 0.4;
+  rp.scene = s2.scene; rp.camera = cam;
+}
+
+// =====================================================================
+// UI scene (S3, S4, S5) — kanvas di atas satah dalam ruang 3D
+// =====================================================================
+const ui = { scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(30, W / H, 0.1, 200) };
+ui.bg = canvasTex(1920, 1080);
+ui.bgMesh = new THREE.Mesh(new THREE.PlaneGeometry(19.2 * 3.4, 10.8 * 3.4), new THREE.MeshBasicMaterial({ map: ui.bg.tex, toneMapped: false }));
+ui.bgMesh.position.z = -24; ui.scene.add(ui.bgMesh);
+// kad input (S3): 13 x 3.8 unit, kanvas 2x
+ui.card = canvasTex(4000, 860);
+ui.cardMesh = new THREE.Mesh(new THREE.PlaneGeometry(20, 4.3), new THREE.MeshBasicMaterial({ map: ui.card.tex, transparent: true, toneMapped: false }));
+ui.scene.add(ui.cardMesh);
+ui.cursor = canvasTex(128, 128);
+{ const g = ui.cursor.ctx; g.beginPath(); g.moveTo(20, 10); g.lineTo(20, 104); g.lineTo(46, 80); g.lineTo(64, 118); g.lineTo(80, 110); g.lineTo(62, 74); g.lineTo(98, 72); g.closePath();
+  g.fillStyle = '#7d63ff'; g.shadowColor = 'rgba(40,20,120,.5)'; g.shadowBlur = 10; g.fill(); g.lineWidth = 6; g.strokeStyle = '#fff'; g.shadowBlur = 0; g.stroke(); ui.cursor.tex.needsUpdate = true; }
+ui.cursorMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62), new THREE.MeshBasicMaterial({ map: ui.cursor.tex, transparent: true, toneMapped: false, depthTest: false }));
+ui.cursorMesh.renderOrder = 10; ui.scene.add(ui.cursorMesh);
+// satah penuh (S4, S5)
+ui.full = canvasTex(1920, 1080);
+ui.fullMesh = new THREE.Mesh(new THREE.PlaneGeometry(19.2, 10.8), new THREE.MeshBasicMaterial({ map: ui.full.tex, transparent: true, toneMapped: false }));
+ui.scene.add(ui.fullMesh);
+
+function drawSoftBg(ctx, w, h, t, mode = 'lav') {
+  if (mode === 'lav') {
+    gradBg(ctx, w, h, '#f4f1ff', '#cfc4ff', .5 + Math.sin(t * .3) * .05, .4);
+    blob(ctx, w * (.15 + .05 * Math.sin(t * .5)), h * .85, w * .45, '#8f78ff', .55);
+    blob(ctx, w * .9, h * .1, w * .35, '#e6a6ff', .45);
+    blob(ctx, w * .55, h * .5, w * .3, '#ffffff', .6);
+  } else {
+    gradBg(ctx, w, h, '#efeaff', '#6a50ea', .5, .5);
+    blob(ctx, w * .2, h * .9, w * .4, '#c447b8', .35);
+  }
+}
+
+const S3_TEXT = 'Saya nak belajar AI dari kosong';
+const CARD_PPU = 200; // px kanvas per unit
+const CARD_CW = 4000, CARD_HALF = CARD_CW / CARD_PPU / 2;
+let CARD_W; { const c = ui.card.ctx; c.font = font(600, 128); CARD_W = Math.ceil(40 + 320 + c.measureText(S3_TEXT).width + 80 + 274 + 40); }
+const SEND_PX = { x: CARD_W - 40 - 170, y: 430 };
+const SEND_U = { x: SEND_PX.x / CARD_PPU - CARD_HALF, y: 2.15 - SEND_PX.y / CARD_PPU };
+const MORPH = { t0: 11.58, t1: 11.97 };
+const BAR_TARGET = { x: SEND_U.x - 2.6, y: SEND_U.y + 0.25 }; // pusat bar (unit dunia)
+function typedFrac3(t) { // bilangan huruf pecahan (untuk kamera licin)
+  const T3 = TL.typeAll3; let n = 9;
+  for (let i = 0; i < T3.length; i++) {
+    if (t >= T3[i]) { const last = i + 1 >= T3.length; const nx = last ? T3[i] + 1 : T3[i + 1]; n = 10 + i + (last ? 0 : clamp((t - T3[i]) / (nx - T3[i]))); }
+  }
+  return Math.min(n, S3_TEXT.length);
+}
+function typedCount3(t) { let n = 9; TL.typeAll3.forEach(tt => { if (t >= tt) n++; }); return n; }
+function caretU(t) {
+  const ctx = ui.card.ctx; ctx.font = font(600, 128); const nf = typedFrac3(t), n0 = Math.floor(nf), fr = nf - n0;
+  const w0 = ctx.measureText(S3_TEXT.slice(0, n0)).width, w1 = ctx.measureText(S3_TEXT.slice(0, Math.min(S3_TEXT.length, n0 + 1))).width;
+  return (372 + lerp(w0, w1, fr)) / CARD_PPU - CARD_HALF;
+}
+function s3Cam(t) {
+  // saiz bar tetap (d malar); kamera ikut caret secara melintang, purata 12 sampel / 0.5 s
+  const x0 = -9.8 + 760 / ppu3(S3_D0), off = (1300 - 960) / ppu3(S3_D1);
+  let acc = 0;
+  for (let i = 0; i < 12; i++) acc += Math.max(x0, caretU(Math.max(CUT.s3, t - 0.5 * i / 11)) - off);
+  const followX = acc / 12 + 0.12 * (t - CUT.s3);
+  const endType = TL.typeAll3[TL.typeAll3.length - 1];
+  const ku = seg(t, endType + 0.05, MORPH.t0); const k = ku * ku * (2 - ku); // tak berhenti sebelum morph
+  let x = lerp(followX, SEND_U.x - (1250 - 960) / ppu3(S3_D1), k), y = 0.03 * Math.sin((t - CUT.s3) * 1.3);
+  let d = lerp(S3_D0, S3_D1, eOut(seg(t, CUT.s3, CUT.s3 + 0.8)));
+  let lx = x, ly = y;
+  const mu = seg(t, MORPH.t0, MORPH.t1); const m = 0.65 * eInOut(mu) + 0.35 * mu; // tak berhenti di hujung
+  x = lerp(x, BAR_TARGET.x, m); y = lerp(y, BAR_TARGET.y + 0.9, m); d = lerp(d, VIEW_D, m);
+  lx = lerp(lx, BAR_TARGET.x, m); ly = lerp(ly, BAR_TARGET.y + 0.9, m);
+  return { x, y, d, lx, ly, m };
+}
+function drawCard(t, sendState, contentA = 1) {
+  // pil sama seperti bar S2 (skala 2x): tinggi 300, logo, teks 128px, butang hantar
+  const { c, ctx, tex } = ui.card; ctx.clearRect(0, 0, c.width, c.height);
+  const x = 40, h = 300, y = 430 - h / 2, w = CARD_W - 80;
+  ctx.save(); ctx.globalAlpha = contentA; ctx.shadowColor = 'rgba(140,110,255,.6)'; ctx.shadowBlur = 60;
+  rr(ctx, x, y, w, h, h / 2); ctx.fillStyle = 'rgba(236,232,250,.97)'; ctx.fill(); ctx.restore();
+  ctx.save(); ctx.globalAlpha = contentA;
+  ctx.save(); rr(ctx, x + 40, y + 40, 220, 220, 60); ctx.clip(); ctx.drawImage(IMG.logo, x + 40, y + 40, 220, 220); ctx.restore();
+  const n = typedCount3(t); const txt = S3_TEXT.slice(0, n);
+  ctx.font = font(600, 128); ctx.fillStyle = INK; ctx.textBaseline = 'middle';
+  ctx.fillText(txt, x + 320, y + h / 2 + 6);
+  const tw = ctx.measureText(txt).width;
+  const typing = t < TL.typeAll3[TL.typeAll3.length - 1] + 0.2;
+  if (typing || Math.floor(t * 2.2) % 2 === 0) { ctx.fillStyle = PURPLE; ctx.fillRect(x + 332 + tw, y + 80, 10, 144); }
+  ctx.restore();
+  const sx = SEND_PX.x, sy = SEND_PX.y;
+  if (sendState.drawBtn) {
+    const r = 104 * (1 - 0.12 * sendState.press);
+    const g = ctx.createLinearGradient(sx - r, 0, sx + r, 0); g.addColorStop(0, PURPLE); g.addColorStop(1, PINK);
+    ctx.save(); ctx.globalAlpha = contentA; ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+    if (sendState.ring > 0) { ctx.beginPath(); ctx.arc(sx, sy, r + 70 * sendState.ring, 0, Math.PI * 2); ctx.strokeStyle = `rgba(96,73,232,${1 - sendState.ring})`; ctx.lineWidth = 12; ctx.stroke(); }
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 18; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(sx, sy + 48); ctx.lineTo(sx, sy - 44); ctx.moveTo(sx - 36, sy - 8); ctx.lineTo(sx, sy - 44); ctx.lineTo(sx + 36, sy - 8); ctx.stroke(); ctx.restore();
+  }
+  tex.needsUpdate = true;
+}
+// satah pil: morph butang -> bar kemajuan (1 unit = 200px kanvas)
+ui.pill = canvasTex(2400, 400);
+ui.pillMesh = new THREE.Mesh(new THREE.PlaneGeometry(12, 2), new THREE.MeshBasicMaterial({ map: ui.pill.tex, transparent: true, toneMapped: false, depthTest: false }));
+ui.pillMesh.renderOrder = 8; ui.scene.add(ui.pillMesh);
+function drawPill(m, centerU, ppu = 200) {
+  // m: 0 = bulatan butang, 1 = bar (trek putih 8.2u x 0.6u + isian ungu 0.808u x 0.48u)
+  const { c, ctx, tex } = ui.pill; ctx.clearRect(0, 0, c.width, c.height);
+  ui.pillMesh.position.set(BAR_TARGET.x, BAR_TARGET.y, 0.05);
+  const toPx = (ux, uy) => [(ux - BAR_TARGET.x) * ppu + c.width / 2, c.height / 2 - (uy - BAR_TARGET.y) * ppu];
+  const trackL = BAR_TARGET.x - 4.1;
+  const tk = eOut(seg(m, 0.3, 1));
+  if (tk > 0) {
+    const [x0, y0] = toPx(trackL, BAR_TARGET.y + 0.3);
+    ctx.save(); ctx.globalAlpha = Math.min(1, tk * 1.5); ctx.shadowColor = 'rgba(90,60,200,.25)'; ctx.shadowBlur = 30;
+    rr(ctx, x0, y0, 8.2 * ppu * tk, 0.6 * ppu, 0.3 * ppu); ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.fill(); ctx.restore();
+  }
+  const fcx = lerp(centerU.x, trackL + 0.06 + 0.404, m), fcy = lerp(centerU.y, BAR_TARGET.y, m);
+  const w = lerp(1.04, 0.808, m) + 1.2 * Math.sin(Math.PI * m), h = lerp(1.04, 0.48, m);
+  const [px, py] = toPx(fcx, fcy);
+  const g = ctx.createLinearGradient(px - w * ppu / 2, 0, px + w * ppu / 2, 0);
+  g.addColorStop(0, m > .5 ? '#7f6bff' : PURPLE); g.addColorStop(1, m > .5 ? '#3a23b8' : PINK);
+  rr(ctx, px - w * ppu / 2, py - h * ppu / 2, w * ppu, h * ppu, h * ppu / 2); ctx.fillStyle = g; ctx.fill();
+  if (m < 0.4) {
+    ctx.save(); ctx.globalAlpha = 1 - m / 0.4; ctx.strokeStyle = '#fff'; ctx.lineWidth = 16; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(px, py + 46); ctx.lineTo(px, py - 42); ctx.moveTo(px - 36, py - 8); ctx.lineTo(px, py - 44); ctx.lineTo(px + 36, py - 8); ctx.stroke(); ctx.restore();
+  }
+  tex.needsUpdate = true;
+}
+function renderS3(t) {
+  const { ctx } = ui.bg; drawSoftBg(ctx, 1920, 1080, t); ui.bg.tex.needsUpdate = true;
+  ui.fullMesh.visible = false; ui.cardMesh.visible = true;
+  const click = TL.click[0];
+  const C = s3Cam(t);
+  const send = { on: t >= click ? 1 : 0, press: clamp(1 - Math.abs(t - click) / 0.12), ring: t >= click ? seg(t, click, click + 0.4) : 0, drawBtn: t < MORPH.t0 };
+  const contentA = 1 - eOut(seg(t, MORPH.t0 + 0.02, MORPH.t0 + 0.28));
+  drawCard(t, send, contentA);
+  ui.pillMesh.visible = t >= MORPH.t0; if (t >= MORPH.t0) drawPill(C.m, SEND_U);
+  ui.cam.position.set(C.x, C.y, C.d); ui.cam.lookAt(C.lx, C.ly, 0);
+  ui.cardMesh.position.set(0, 0, 0);
+  ui.cardMesh.rotation.set(0, 0, 0);
+  ui.bgMesh.position.set(lerp(C.x * 0.6, C.x, C.m), lerp(0, C.y, C.m), -24);
+  const endType = TL.typeAll3[TL.typeAll3.length - 1];
+  const ck = eInOut(seg(t, click - 0.9, click - 0.08));
+  const cx = lerp(SEND_U.x + 2.8, SEND_U.x + 0.12, ck), cy = lerp(SEND_U.y - 2.2, SEND_U.y - 0.18, ck);
+  ui.cursorMesh.visible = t > click - 0.92 && t < MORPH.t0 + 0.25;
+  ui.cursorMesh.material.transparent = true; ui.cursorMesh.material.opacity = 1 - seg(t, MORPH.t0, MORPH.t0 + 0.2);
+  ui.cursorMesh.position.set(cx + 0.2, cy - 0.2, 0.3); ui.cursorMesh.scale.setScalar(1 - 0.15 * send.press);
+  bloom.enabled = false; rp.scene = ui.scene; rp.camera = ui.cam;
+}
+
+// S4 — teks kinetik + bar kemajuan (bar bersambung dari morph butang)
+function renderS4(t) {
+  const lt = t - CUT.s4; const { ctx, tex } = ui.full;
+  ctx.clearRect(0, 0, 1920, 1080);
+  const words = [['dan', INK], ['belajar', INK], ['ikut', INK], ['langkah.', 'grad']];
+  ctx.font = font(700, 100); ctx.textBaseline = 'alphabetic';
+  const sp = 30; const ws = words.map(w => ctx.measureText(w[0]).width); const total = ws.reduce((a, b) => a + b, 0) + sp * 3;
+  const shift = lerp(200, 0, eOut(seg(lt, 0, 2.0)));
+  let x = 960 - total / 2 + shift; const y = 520;
+  words.forEach(([w, col], i) => {
+    const a = seg(lt, i * 0.26, 0.35 + i * 0.26);
+    ctx.save(); ctx.globalAlpha = eOut(a); ctx.filter = `blur(${(1 - eOut(a)) * 16}px)`;
+    if (col === 'grad') { const g = ctx.createLinearGradient(x, 0, x + ws[i], 0); g.addColorStop(0, PURPLE); g.addColorStop(1, PINK); ctx.fillStyle = g; } else ctx.fillStyle = col;
+    ctx.fillText(w, x + (1 - eOut(a)) * 70, y); ctx.restore(); x += ws[i] + sp;
+  });
+  const bw = 820, bh = 60, bx = 960 - bw / 2, by = 600;
+  ctx.save(); ctx.shadowColor = 'rgba(90,60,200,.25)'; ctx.shadowBlur = 30;
+  rr(ctx, bx, by, bw, bh, bh / 2); ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.fill(); ctx.restore();
+  const fk = lerp(0.1, 0.9, eInOut(seg(lt, 0.1, 3.2)));
+  const g = ctx.createLinearGradient(bx, 0, bx + bw * fk, 0); g.addColorStop(0, '#7f6bff'); g.addColorStop(1, '#3a23b8');
+  rr(ctx, bx + 6, by + 6, (bw - 12) * fk, bh - 12, (bh - 12) / 2); ctx.fillStyle = g; ctx.fill();
+  const la = eOut(seg(lt, 0.3, 0.7));
+  ctx.globalAlpha = la; { let lx = bx + 8; ['Bab 1', '  →  ', 'Bab 2', '  →  ', 'Bab 3'].forEach((s, i) => {
+    const on = i % 2 === 0 && fk >= [0.1, 0, 0.42, 0, 0.75][i]; ctx.font = font(on ? 700 : 600, 28); ctx.fillStyle = on ? PURPLE : '#5a5288';
+    ctx.fillText(s, lx, by + bh + 48); lx += ctx.measureText(s).width; }); } ctx.globalAlpha = 1;
+  tex.needsUpdate = true;
+  ui.cardMesh.visible = false; ui.cursorMesh.visible = false; ui.pillMesh.visible = false; ui.fullMesh.visible = true;
+  const pu4 = seg(t, CUT.s4, CUT.s5 + 0.3); const p = 0.5 * pu4 + 0.5 * eOut(pu4);
+  const cxp = lerp(0, -0.7, p), czp = lerp(VIEW_D, VIEW_D * 1.32, p);
+  ui.fullMesh.position.set(0, 0, 0); ui.fullMesh.rotation.set(0, 0, 0);
+  ui.cam.position.set(cxp, 0, czp); ui.cam.lookAt(cxp, 0, 0);
+  ui.bgMesh.position.set(cxp, 0, -24); { const b = ui.bg.ctx; drawSoftBg(b, 1920, 1080, t); ui.bg.tex.needsUpdate = true; }
+  bloom.enabled = false; rp.scene = ui.scene; rp.camera = ui.cam;
+}
+
+// S5 — "Mencari ebook…" kemudian kad "Ebook anda, sedia."
+const MINI = [['c00', 'Panduan Claude', '10 bab · Pemula'], ['c05', 'AI Di Meja Kerja Anda', '11 modul · Pejabat'], ['c07', 'Hack AI Kreatif', '100 arahan · Kreatif']];
+function renderS5(t) {
+  const lt = t - CUT.s5; const { ctx, tex } = ui.full; ctx.clearRect(0, 0, 1920, 1080);
+  const toPurple = eInOut(seg(lt, 0.35, 0.75));
+  drawSoftBg(ctx, 1920, 1080, t, 'lav');
+  if (toPurple > 0) { ctx.globalAlpha = toPurple; drawSoftBg(ctx, 1920, 1080, t, 'purple'); ctx.globalAlpha = 1; }
+  // loader
+  const la = 1 - seg(lt, 0.45, 0.6);
+  if (la > 0) {
+    ctx.globalAlpha = la * eOut(seg(lt, 0, 0.15)); ctx.font = font(600, 44); ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const dots = '.'.repeat(1 + Math.floor(Math.max(0, lt) * 8) % 3); ctx.fillText('Mencari ebook' + dots, 960, 520); ctx.textAlign = 'left';
+    rr(ctx, 860, 570, 200, 8, 4); ctx.fillStyle = 'rgba(96,73,232,.15)'; ctx.fill();
+    rr(ctx, 860, 570, 200 * eInOut(seg(lt, 0, 0.55)), 8, 4); ctx.fillStyle = PURPLE; ctx.fill(); ctx.globalAlpha = 1;
+  }
+  // kad
+  const ca = eOut(seg(lt, 0.5, 0.7));
+  if (ca > 0) {
+    const shrink = eInOut(seg(t, CUT.s6 - 0.45, CUT.s6));
+    const pa = seg(lt, 0.5, 0.95); const sc = lerp(0.5, 1, eBack2(pa)) * lerp(1, 0.62, shrink);
+    ctx.save(); ctx.globalAlpha = ca * (1 - shrink * 0.6); ctx.translate(960 - 330 * shrink, 540 + 120 * shrink + 90 * (1 - eOut(pa))); ctx.scale(sc, sc);
+    const cw = 1320, ch = 600; ctx.shadowColor = 'rgba(30,10,90,.35)'; ctx.shadowBlur = 60; ctx.shadowOffsetY = 24;
+    rr(ctx, -cw / 2, -ch / 2, cw, ch, 44); ctx.fillStyle = 'rgba(255,255,255,.93)'; ctx.fill(); ctx.shadowColor = 'transparent';
+    ctx.save(); rr(ctx, -cw / 2 + 60, -ch / 2 + 52, 50, 50, 25); ctx.clip(); ctx.drawImage(IMG.logo, -cw / 2 + 60, -ch / 2 + 52, 50, 50); ctx.restore();
+    ctx.font = font(500, 26); ctx.fillStyle = MUTED; ctx.textBaseline = 'middle'; ctx.fillText('Ammarcreava · Ebook AI', -cw / 2 + 126, -ch / 2 + 78);
+    ctx.font = font(600, 24); ctx.fillStyle = PURPLE; ctx.textAlign = 'right'; ctx.fillText('PDF', cw / 2 - 60, -ch / 2 + 78); ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic'; ctx.font = font(800, 92); ctx.fillStyle = INK; ctx.fillText('Ebook anda,', -cw / 2 + 60, -ch / 2 + 220);
+    const g = ctx.createLinearGradient(-cw / 2 + 60, 0, -cw / 2 + 400, 0); g.addColorStop(0, PURPLE); g.addColorStop(1, PINK); ctx.fillStyle = g; ctx.fillText('sedia.', -cw / 2 + 60, -ch / 2 + 315);
+    MINI.forEach(([img, ti, meta], i) => {
+      const a = seg(t, TL.pop[i], TL.pop[i] + 0.4); if (a <= 0) return;
+      const mw = 380, mh = 170, mx = -cw / 2 + 60 + i * (mw + 30), my = ch / 2 - 60 - mh;
+      if (a < 1) { ctx.save(); ctx.translate(mx + mw / 2, my + mh / 2); const rs = 1 + 0.35 * eOut(a); ctx.scale(rs, rs);
+        rr(ctx, -mw / 2, -mh / 2, mw, mh, 26); ctx.lineWidth = 6; ctx.strokeStyle = `rgba(150,110,255,${0.9 * (1 - a)})`; ctx.stroke(); ctx.restore(); }
+      ctx.save(); ctx.globalAlpha *= eOut(seg(a, 0, 0.35)); ctx.translate(mx + mw / 2, my + mh / 2 + 70 * (1 - eOut(a))); const s = lerp(0.2, 1, eBack2(a)); ctx.scale(s, s); ctx.translate(-mw / 2, -mh / 2);
+      ctx.shadowColor = 'rgba(80,50,200,.3)'; ctx.shadowBlur = 30 * a; ctx.shadowOffsetY = 10;
+      rr(ctx, 0, 0, mw, mh, 22); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#e7e2fb'; ctx.stroke();
+      ctx.save(); rr(ctx, 18, 18, 103, 134, 10); ctx.clip(); ctx.drawImage(IMG[img], 18, 18, 103, 134); ctx.restore();
+      ctx.fillStyle = INK; ctx.font = font(600, 24); wrapText(ctx, ti, 140, 62, 220, 30);
+      ctx.fillStyle = MUTED; ctx.font = font(500, 20); ctx.fillText(meta, 140, 140);
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+  tex.needsUpdate = true;
+  ui.cardMesh.visible = false; ui.cursorMesh.visible = false; ui.pillMesh.visible = false; ui.fullMesh.visible = true;
+  const pu = seg(t, CUT.s5 - 0.2, CUT.s6 + 0.2); const p = 0.5 * pu + 0.5 * eInOut(pu);
+  ui.cam.position.set(0, 0, lerp(VIEW_D * 0.96, VIEW_D * 0.9, p)); ui.cam.lookAt(0, 0, 0);
+  ui.bgMesh.position.set(0, 0, -24);
+  bloom.enabled = false; rp.scene = ui.scene; rp.camera = ui.cam;
+}
+function wrapText(ctx, s, x, y, maxW, lh) {
+  const words = s.split(' '); let line = ''; let yy = y;
+  for (const w of words) { const test = line ? line + ' ' + w : w; if (ctx.measureText(test).width > maxW && line) { ctx.fillText(line, x, yy); line = w; yy += lh; } else line = test; }
+  ctx.fillText(line, x, yy);
+}
+
+// =====================================================================
+// S6 — karusel buku 3D dengan cover sebenar
+// =====================================================================
+const s6 = { scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(30, W / H, 0.1, 100), books: [] };
+{
+  const sc = s6.scene;
+  const bgc = canvasTex(1920, 1080); { const g = bgc.ctx; gradBg(g, 1920, 1080, '#7a4fe0', '#160b3d', .5, .42); blob(g, 960, 470, 700, '#e06ad0', .35); blob(g, 300, 1000, 600, '#5a43e0', .5); bgc.tex.needsUpdate = true; }
+  sc.background = bgc.tex;
+  sc.add(new THREE.HemisphereLight('#ffffff', '#3a2a80', 1.1));
+  const d1 = new THREE.DirectionalLight('#ffffff', 1.4); d1.position.set(2, 3, 5); sc.add(d1);
+  const d2 = new THREE.DirectionalLight('#ff9be8', 0.8); d2.position.set(-4, 1, -2); sc.add(d2);
+  // tekstur tepi halaman
+  const pages = canvasTex(64, 256); { const g = pages.ctx; g.fillStyle = '#f6f2ea'; g.fillRect(0, 0, 64, 256); g.strokeStyle = '#ddd5c6'; for (let y = 2; y < 256; y += 4) { g.beginPath(); g.moveTo(0, y); g.lineTo(64, y); g.stroke(); } pages.tex.needsUpdate = true; }
+  const pageM = new THREE.MeshStandardMaterial({ map: pages.tex, roughness: .9 });
+  for (let i = 0; i < 11; i++) {
+    const key = String(i).padStart(2, '0');
+    const coverTex = new THREE.CanvasTexture(IMG['c' + key]); coverTex.colorSpace = THREE.SRGBColorSpace; coverTex.anisotropy = 8;
+    const front = new THREE.MeshStandardMaterial({ map: coverTex, roughness: .45, emissive: '#ffffff', emissiveMap: coverTex, emissiveIntensity: .35 });
+    const spine = new THREE.MeshStandardMaterial({ color: i % 2 ? '#8640e4' : '#6049e8', roughness: .5 });
+    const back = new THREE.MeshStandardMaterial({ map: coverTex, color: '#9a8ad8', roughness: .6 });
+    // BoxGeometry face order: +x, -x, +y, -y, +z, -z
+    const g = new THREE.BoxGeometry(0.62, 0.8, 0.075);
+    const m = new THREE.Mesh(g, [pageM, spine, pageM, pageM, front, back]);
+    const grp = new THREE.Group(); grp.add(m); sc.add(grp); s6.books.push(grp);
+  }
+  s6.title = canvasTex(2000, 400);
+  s6.titleMesh = new THREE.Mesh(new THREE.PlaneGeometry(5.0, 1.0), new THREE.MeshBasicMaterial({ map: s6.title.tex, transparent: true, toneMapped: false, depthWrite: false }));
+  s6.titleMesh.renderOrder = 5; sc.add(s6.cam); s6.cam.add(s6.titleMesh); s6.titleMesh.position.set(0, 0.62, -5.4);
+  const pg = new THREE.BufferGeometry(); const pp = []; let sd = 5; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 400; i++) pp.push((rnd() - .5) * 10, (rnd() - .5) * 6, (rnd() - .5) * 6);
+  pg.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3));
+  s6.dust = new THREE.Points(pg, new THREE.PointsMaterial({ color: '#ffd9ff', size: 0.02, transparent: true, opacity: .8 })); sc.add(s6.dust);
+}
+function renderS6(t) {
+  const lt = t - CUT.s6; const N = s6.books.length; const R = 2.25;
+  const spin = lt * 0.36 + eOut(seg(lt, 0, 1.0)) * 1.2;
+  s6.books.forEach((b, i) => {
+    const a = i / N * Math.PI * 2 + spin;
+    const fly = eOut(seg(lt, -0.3 + 0.02 * i, 0.4 + 0.02 * i));
+    const tx = Math.sin(a) * R, tz = Math.cos(a) * R - 0.4, ty = Math.sin(lt * 1.4 + i) * 0.05 - 0.15;
+    const sx = (i % 2 ? 1 : -1) * (3 + i * .3), sy = (i % 3 - 1) * 2.4, sz = 3.5;
+    b.position.set(lerp(sx, tx, fly), lerp(sy, ty, fly), lerp(sz, tz, fly));
+    b.rotation.set(Math.sin(lt + i) * 0.05, a + (1 - fly) * 2.5, Math.sin(lt * .8 + i) * 0.04);
+  });
+  // tajuk
+  const { ctx, tex } = s6.title; ctx.clearRect(0, 0, 2000, 400);
+  const a1 = eOut(seg(lt, 0.45, 0.85)), a2 = eOut(seg(lt, 0.95, 1.3));
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.globalAlpha = a1; ctx.font = font(800, 108); ctx.fillStyle = '#ffffff'; ctx.shadowColor = 'rgba(20,0,60,.45)'; ctx.shadowBlur = 30;
+  ctx.fillText('Ebook AI', 1000, 110 + (1 - a1) * 30); ctx.shadowBlur = 0;
+  if (a2 > 0) { ctx.globalAlpha = a2; const pw = 420, ph = 96; const s = lerp(.8, 1, eBack(seg(lt, 0.95, 1.3)));
+    ctx.save(); ctx.translate(1000, 290); ctx.scale(s, s); rr(ctx, -pw / 2, -ph / 2, pw, ph, ph / 2); ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.font = font(700, 50); const g = ctx.createLinearGradient(-150, 0, 150, 0); g.addColorStop(0, PURPLE); g.addColorStop(1, PINK); ctx.fillStyle = g; ctx.fillText('dari RM15', 0, 4); ctx.restore(); }
+  ctx.globalAlpha = 1; ctx.textAlign = 'left'; tex.needsUpdate = true;
+  const cam = s6.cam; const pu = seg(t, CUT.s6 - 0.2, CUT.s7); const p = 0.5 * pu + 0.5 * eInOut(pu);
+  const ex = eIn(seg(t, CUT.s7 - 0.3, CUT.s7)); // whip keluar
+  cam.position.set(lerp(-0.3, 0.3, p) + ex * 2.5, lerp(0.42, 0.3, p), lerp(4.45, 4.05, p));
+  cam.lookAt(ex * 3.5, 0.02, 1.2);
+  s6.dust.rotation.y = lt * 0.05;
+  bloom.enabled = true; bloom.strength = 0.35; bloom.threshold = 0.88; bloom.radius = 0.55;
+  rp.scene = s6.scene; rp.camera = cam;
+}
+
+// =====================================================================
+// Plat Blender (S1, S7) — dilukis pada kanvas + satah skrin penuh
+// =====================================================================
+const pl = { scene: new THREE.Scene(), cam: new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, -10, 10) };
+pl.cv = canvasTex(1920, 1080);
+pl.mesh = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: pl.cv.tex, toneMapped: false }));
+pl.scene.add(pl.mesh);
+const MODE = new URLSearchParams(location.search).get('mode') || 'blender';
+const rooms = MODE === 'three' ? await makeRooms(renderer, W, H, loadTex, IMG) : null;
+async function plateImg(dir, idx) { return await loadImg(`/plates/${dir}/${String(idx).padStart(4, '0')}.png`); }
+async function renderPlate1(t, f) {
+  const idx = clamp(f + 1, 1, 133); const im = rooms ? rooms.s1(idx) : await plateImg('s1f', idx);
+  const { ctx, tex } = pl.cv; const zs = 1 + 0.04 * (t / CUT.s2); ctx.drawImage(im, 960 - 960 * zs, 520 - 540 * zs, 1920 * zs, 1080 * zs); // dolly 2D halus: kamera bergerak dari frem pertama
+  tex.needsUpdate = true; bloom.enabled = false; rp.scene = pl.scene; rp.camera = pl.cam;
+}
+async function renderPlate7(t, f) {
+  const idx = clamp(f - Math.round(CUT.s7 * FPS) + 1, 1, 81); const im = rooms ? rooms.s7(idx) : await plateImg('s7f', idx);
+  const { ctx, tex } = pl.cv; ctx.clearRect(0, 0, 1920, 1080);
+  const sh = eInOut(seg(t, 23.3, 23.78)); const col = eInOut(seg(t, 23.72, CUT.s8));
+  if (sh > 0) { drawSoftBg(ctx, 1920, 1080, t, 'lav'); }
+  const sc = lerp(1, 0.46, sh);
+  let w = 1920 * sc, h = 1080 * sc; let r = lerp(0, 40, sh);
+  // runtuh ke ikon bulat
+  const iconD = 300; w = lerp(w, iconD, col); h = lerp(h, iconD, col); r = lerp(r, iconD / 2, col);
+  ctx.save(); if (sh > 0) { ctx.shadowColor = 'rgba(60,30,160,.35)'; ctx.shadowBlur = 60 * sh; ctx.shadowOffsetY = 20 * sh; }
+  rr(ctx, 960 - w / 2, 540 - h / 2, w, h, r); ctx.fillStyle = '#fff'; ctx.fill(); ctx.restore();
+  ctx.save(); rr(ctx, 960 - w / 2, 540 - h / 2, w, h, r); ctx.clip();
+  ctx.drawImage(im, 960 - w / 2, 540 - h / 2, w, h);
+  if (col > 0) { const g = ctx.createLinearGradient(960 - w / 2, 0, 960 + w / 2, 0); g.addColorStop(0, '#5b4cf0'); g.addColorStop(1, '#e055b0'); ctx.globalAlpha = col; ctx.fillStyle = g; ctx.fillRect(0, 0, 1920, 1080); ctx.globalAlpha = 1; }
+  ctx.restore();
+  // kapsyen
+  const ca = eOut(seg(t, 21.65, 21.95)) * (1 - seg(t, 23.0, 23.3));
+  if (ca > 0) { ctx.save(); ctx.globalAlpha = ca; ctx.font = font(600, 34); const s = 'Baca di telefon, tablet & komputer'; const tw = ctx.measureText(s).width;
+    rr(ctx, 960 - tw / 2 - 40, 930 + (1 - ca) * 20, tw + 80, 76, 38); ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fill();
+    ctx.fillStyle = INK; ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.fillText(s, 960, 969 + (1 - ca) * 20); ctx.restore(); }
+  tex.needsUpdate = true; bloom.enabled = false; rp.scene = pl.scene; rp.camera = pl.cam;
+}
+
+// =====================================================================
+// S8 — syiling logo 3D + wordmark, S9 pudar
+// =====================================================================
+const s8 = { scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(30, W / H, 0.1, 100) };
+{
+  const sc = s8.scene;
+  s8.bg = canvasTex(1920, 1080);
+  sc.background = s8.bg.tex;
+  sc.add(new THREE.HemisphereLight('#ffffff', '#b9a8ff', 1.4));
+  const d = new THREE.DirectionalLight('#ffffff', 1.6); d.position.set(3, 4, 6); sc.add(d);
+  const logoTex = new THREE.CanvasTexture(IMG.logo); logoTex.colorSpace = THREE.SRGBColorSpace; logoTex.anisotropy = 8; logoTex.center.set(0.5, 0.5); logoTex.rotation = -Math.PI / 2;
+  const faceM = new THREE.MeshBasicMaterial({ map: logoTex, toneMapped: false });
+  const edgeM = new THREE.MeshStandardMaterial({ color: '#8b55e6', metalness: .5, roughness: .3 });
+  const R = 1.5 / 2; // diameter 1.5 unit pada jarak 5.4 ≈ 300px
+  const coin = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 0.14, 96, 1), [edgeM, faceM, faceM]);
+  coin.rotation.x = Math.PI / 2; s8.coinPivot = new THREE.Group(); s8.coinPivot.add(coin); sc.add(s8.coinPivot);
+  // betulkan orientasi UV penutup (tekstur menghadap kamera tegak)
+  coin.rotation.y = Math.PI;
+  s8.word = canvasTex(2400, 600);
+  s8.wordMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 1.2), new THREE.MeshBasicMaterial({ map: s8.word.tex, transparent: true, toneMapped: false, depthWrite: false }));
+  sc.add(s8.wordMesh);
+  s8.fade = new THREE.Mesh(new THREE.PlaneGeometry(50, 30), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0, depthTest: false }));
+  s8.fade.renderOrder = 99; sc.add(s8.fade);
+}
+function renderS8(t) {
+  const lt = t - CUT.s8;
+  const { ctx } = s8.bg; drawSoftBg(ctx, 1920, 1080, t, 'lav'); s8.bg.tex.needsUpdate = true;
+  const cam = s8.cam; const D = 1.5 / (300 / 1080 * 2 * Math.tan(15 * Math.PI / 180));
+  const pu8 = seg(lt, 0, 5.3); const push = 0.5 * pu8 + 0.5 * eInOut(pu8);
+  const cx8 = lerp(0.3, 0.1, push); cam.position.set(cx8 - 0.25 * (1 - push), lerp(0.1, -0.03, push), D * lerp(1.04, 0.76, push)); cam.lookAt(cx8, 0, 0);
+  const slide = eInOut(seg(lt, 0.55, 1.15));
+  const pop = lerp(1, 1, 0) * (1 + 0.12 * Math.sin(Math.PI * seg(lt, 0, 0.35)));
+  s8.coinPivot.position.set(lerp(0, -1.55, slide), 0, 0);
+  s8.coinPivot.scale.setScalar(pop * lerp(1, 0.9, slide));
+  s8.coinPivot.rotation.y = lerp(-Math.PI * 2.0, 0, eOut(seg(lt, 0, 0.9))) + Math.sin(lt * 1.2) * 0.06 * seg(lt, 1, 2);
+  // wordmark
+  const { c, ctx: w, tex } = s8.word; w.clearRect(0, 0, c.width, c.height);
+  const rev = eInOut(seg(lt, 0.7, 1.3));
+  w.save(); w.beginPath(); w.rect(0, 0, c.width * rev, c.height); w.clip();
+  { const wh = 122, ww = wh * IMG.word.naturalWidth / IMG.word.naturalHeight; w.drawImage(IMG.word, 28 - (1 - rev) * 120, 300 - wh, ww, wh); } w.restore();
+  const sub = eOut(seg(lt, 1.3, 1.7));
+  w.globalAlpha = sub; w.font = font(500, 88); w.fillStyle = '#5a5288'; w.fillText('Ebook AI', 28, 435 + (1 - sub) * 20);
+  const url = eOut(seg(lt, 1.55, 1.95)); w.globalAlpha = url; w.font = font(700, 92);
+  const g = w.createLinearGradient(28, 0, 600, 0); g.addColorStop(0, PURPLE); g.addColorStop(1, PINK); w.fillStyle = g; w.fillText('ammarcreava.my', 28, 560 + (1 - url) * 20);
+  w.globalAlpha = 1; tex.needsUpdate = true;
+  s8.wordMesh.position.set(lerp(1.6, 1.87, slide), 0.12, 0);
+  // S9 pudar: kelabu → hitam
+  const f1 = eInOut(seg(t, CUT.s9, CUT.s9 + 0.6)) * 0.45, f2 = eInOut(seg(t, CUT.s9 + 0.6, CUT.s9 + 1.1));
+  s8.fade.material.opacity = Math.max(f1, f2); s8.fade.position.set(0, 0, cam.position.z - 1);
+  bloom.enabled = false; rp.scene = s8.scene; rp.camera = cam;
+}
+
+// =====================================================================
+// Peralihan berterusan — tiada potongan keras. Setiap sempadan babak
+// dirender sebagai dua lapisan (A keluar, B masuk) dengan zoom/whip 2D.
+const xa = canvasTex(1920, 1080), xb = canvasTex(1920, 1080);
+const SH = [
+  { end: CUT.s2, fn: (t, f) => renderPlate1(t, f) },
+  { end: CUT.s3, fn: t => renderS2(t) },
+  { end: CUT.s4, fn: t => renderS3(t) },
+  { end: CUT.s5, fn: t => renderS4(t) },
+  { end: CUT.s6, fn: t => renderS5(t) },
+  { end: CUT.s7, fn: t => renderS6(t) },
+  { end: CUT.s8, fn: (t, f) => renderPlate7(t, f) },
+  { end: 99, fn: t => renderS8(t) },
+];
+// tetingkap peralihan (saat sebelum/selepas sempadan) + gaya
+const TR = [
+  { i: 0, w: [-0.30, 0.10], type: 'zoomthru', cy: 500 },  // bilik -> laptop: masuk skrin, keluar skrin
+  { i: 1, w: [-0.28, 0.28], type: 'dissolve' },            // bar -> kotak taip (teks selari)
+  { i: 3, w: [-0.18, 0.18], type: 'zoom' },                // teks kinetik -> loader
+  { i: 4, w: [-0.16, 0.16], type: 'zoom' },                // kad -> karusel buku
+  { i: 5, w: [-0.18, 0.15], type: 'whip' },                // buku -> meja peranti
+  { i: 6, w: [-0.12, 0.10], type: 'dissolve' },            // ikon -> syiling logo
+];
+async function snap(idx, t, f, cv) {
+  await SH[idx].fn(t, f); composer.render();
+  cv.ctx.globalAlpha = 1; cv.ctx.filter = 'none'; cv.ctx.drawImage(renderer.domElement, 0, 0);
+}
+function put(ctx, img, { scale = 1, cx = 960, cy = 540, dx = 0, blur = 0, alpha = 1 }) {
+  ctx.save(); ctx.globalAlpha = alpha; if (blur > 0.5) ctx.filter = `blur(${blur}px)`;
+  ctx.translate(cx + dx, cy); ctx.scale(scale, scale); ctx.drawImage(img, -cx, -cy); ctx.restore();
+}
+window.renderFrame = async (f) => {
+  const t = f / FPS;
+  const tr = TR.find(r => t >= SH[r.i].end + r.w[0] && t < SH[r.i].end + r.w[1]);
+  if (tr) {
+    const at = SH[tr.i].end, k = seg(t, at + tr.w[0], at + tr.w[1]), ke = eInOut(k);
+    const tA = tr.type === 'dissolve' ? Math.min(t, at - 0.001) : t, tB = tr.type === 'dissolve' ? Math.max(t, at) : t;
+    await snap(tr.i, tA, Math.min(f, Math.round(at * FPS) - 1), xa);
+    await snap(tr.i + 1, tB, Math.max(f, Math.round(at * FPS)), xb);
+    const c = pl.cv.ctx; c.clearRect(0, 0, 1920, 1080);
+    if (tr.type === 'zoomthru') {      // tolak masuk skrin A (pecut), B keluar dari skrin
+      put(c, xa.c, { scale: 1 + 0.9 * eIn(k), cy: tr.cy });
+      put(c, xb.c, { scale: 1.25 - 0.25 * eOut(k), alpha: eInOut(seg(k, 0.35, 0.9)) });
+    } else if (tr.type === 'zoom') {   // A terus zoom ke depan, B masuk dari besar
+      put(c, xa.c, { scale: 1 + 0.18 * k, blur: 6 * ke });
+      put(c, xb.c, { scale: 1.12 - 0.12 * eOut(k), blur: 6 * (1 - ke), alpha: ke });
+    } else if (tr.type === 'whip') {   // whip pan ke kanan dengan blur gerakan
+      const s = Math.sin(Math.PI * k) * 40;
+      put(c, xa.c, { dx: -1920 * ke, blur: s });
+      put(c, xb.c, { dx: 1920 * (1 - ke), blur: s });
+    } else {
+      put(c, xa.c, {}); put(c, xb.c, { alpha: ke });
+    }
+    pl.cv.tex.needsUpdate = true; bloom.enabled = false; rp.scene = pl.scene; rp.camera = pl.cam;
+  } else {
+    const idx = SH.findIndex(s => t < s.end);
+    await SH[idx].fn(t, f);
+  }
+  composer.render();
+  return true;
+};
+window.READY = true;
+</script></body></html>

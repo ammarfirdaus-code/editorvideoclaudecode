@@ -1,0 +1,88 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: radial-gradient(ellipse 90% 70% at 50% 40%, #ffffff 0%, #f1f2f7 48%, #dcdfea 100%);
+    }
+    #root .sph {
+      position: absolute;
+      border-radius: 50%;
+    }
+    #st-red {
+      left: -70px; top: 1390px; width: 300px; height: 300px;
+      background: radial-gradient(circle at 32% 28%, #ffffff 0%, #ff9aa5 5%, #ed2b3a 22%, #c5162e 55%, #7a0c1c 100%);
+      box-shadow: 0 50px 90px rgba(197, 22, 46, 0.22);
+    }
+    #st-indigo {
+      left: 840px; top: -90px; width: 360px; height: 360px;
+      background: radial-gradient(circle at 34% 30%, #8f8ad6 0%, #5e59a6 25%, #1e1a68 70%, #0f1235 100%);
+      box-shadow: 0 50px 100px rgba(30, 26, 104, 0.25);
+    }
+    #st-knit {
+      left: -120px; top: 330px; width: 300px; height: 300px;
+      background:
+        repeating-radial-gradient(circle at 48% 46%, rgba(0, 0, 0, 0.06) 0 2px, rgba(255, 255, 255, 0.04) 2px 5px),
+        radial-gradient(circle at 34% 30%, #fbfbfd 0%, #c9ccd6 55%, #8d909b 100%);
+      box-shadow: 0 40px 80px rgba(43, 46, 58, 0.18);
+    }
+    #st-blush {
+      left: 830px; top: 1460px; width: 230px; height: 230px;
+      background: radial-gradient(circle at 34% 30%, #ffffff 0%, #fbe9ec 20%, #f4d9de 55%, #d9a7b1 100%);
+      box-shadow: 0 40px 80px rgba(197, 22, 46, 0.14);
+    }
+    #st-gold {
+      left: 930px; top: 1180px; width: 96px; height: 96px;
+      background: radial-gradient(circle at 34% 30%, #fff4d6 0%, #ffb020 45%, #b8740a 100%);
+      box-shadow: 0 24px 40px rgba(184, 116, 10, 0.25);
+    }
+    #root .bub {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.95) 0 6%, rgba(255, 255, 255, 0.18) 18%, rgba(200, 205, 230, 0.1) 62%, rgba(255, 255, 255, 0.55) 97%);
+      box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.8), inset -8px -10px 22px rgba(30, 26, 104, 0.12), 0 14px 30px rgba(30, 26, 104, 0.08);
+    }
+    #st-b1 { left: 120px; top: 1250px; width: 110px; height: 110px; }
+    #st-b2 { left: 880px; top: 640px; width: 80px; height: 80px; }
+    #st-b3 { left: 60px; top: 160px; width: 70px; height: 70px; }
+    #st-b4 { left: 640px; top: 1620px; width: 120px; height: 120px; }
+  </style>
+  <div id="root" data-composition-id="studio" data-width="1080" data-height="1920" data-layout-ignore>
+    <div id="st-knit" class="sph"></div>
+    <div id="st-indigo" class="sph"></div>
+    <div id="st-red" class="sph"></div>
+    <div id="st-blush" class="sph"></div>
+    <div id="st-gold" class="sph"></div>
+    <div id="st-b1" class="bub"></div>
+    <div id="st-b2" class="bub"></div>
+    <div id="st-b3" class="bub"></div>
+    <div id="st-b4" class="bub"></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const D = 36.5;
+    // Setiap objek terapung perlahan, naik turun dengan bilangan ulangan terhad.
+    const drift = [
+      ["#st-knit", 26, 4.2, 10, 0.0],
+      ["#st-indigo", -30, 5.0, -8, 0.4],
+      ["#st-red", -34, 4.6, 12, 0.9],
+      ["#st-blush", 28, 3.8, -10, 0.2],
+      ["#st-gold", -22, 3.2, 14, 0.6],
+      ["#st-b1", -40, 3.6, 0, 0.3],
+      ["#st-b2", 34, 3.0, 0, 0.8],
+      ["#st-b3", -26, 3.4, 0, 0.1],
+      ["#st-b4", 30, 4.0, 0, 0.5],
+    ];
+    drift.forEach(([sel, dy, per, rot, off]) => {
+      const reps = Math.floor((D - off) / per) - 1;
+      tl.fromTo(sel, { y: 0, rotation: 0 }, { y: dy, rotation: rot, duration: per, ease: "sine.inOut", yoyo: true, repeat: reps }, off);
+    });
+    // Sedikit hanyut mendatar sepanjang filem untuk rasa kamera bergerak.
+    tl.fromTo("#st-knit", { x: 0 }, { x: 40, duration: D, ease: "none" }, 0);
+    tl.fromTo("#st-indigo", { x: 0 }, { x: -50, duration: D, ease: "none" }, 0);
+    tl.fromTo("#st-red", { x: 0 }, { x: 30, duration: D, ease: "none" }, 0);
+    tl.fromTo("#st-blush", { x: 0 }, { x: -40, duration: D, ease: "none" }, 0);
+    window.__timelines["studio"] = tl;
+  </script>
+</template>

@@ -1,0 +1,95 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Poppins", sans-serif;
+    }
+    #k-glow {
+      position: absolute;
+      left: 190px;
+      top: 380px;
+      width: 700px;
+      height: 700px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(244, 217, 222, 0.95) 0%, rgba(244, 217, 222, 0.5) 40%, rgba(244, 217, 222, 0) 70%);
+    }
+    #k-heart {
+      position: absolute;
+      left: 330px;
+      top: 530px;
+      width: 420px;
+      height: 390px;
+    }
+    #root .dot {
+      position: absolute;
+      left: 525px;
+      top: 715px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+    }
+    #k-d1, #k-d4 { background: radial-gradient(circle at 34% 30%, #fff 0%, #ed2b3a 35%, #7a0c1c 100%); }
+    #k-d2, #k-d5 { background: radial-gradient(circle at 34% 30%, #fff4d6 0%, #ffb020 45%, #b8740a 100%); }
+    #k-d3 { background: radial-gradient(circle at 34% 30%, #fff 0%, #f4d9de 45%, #d9a7b1 100%); }
+    #k-d6 { background: radial-gradient(circle at 34% 30%, #8f8ad6 0%, #1e1a68 70%); }
+    #k-l1 {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 1000px;
+      text-align: center;
+      font-size: 76px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #1e1a68;
+    }
+    #k-l1 .w, #k-l2 .w { display: inline-block; }
+    #k-l2 {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 1100px;
+      text-align: center;
+      font-size: 96px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #c5162e;
+    }
+  </style>
+  <div id="root" data-composition-id="hati" data-width="1080" data-height="1920">
+    <div id="k-glow" data-layout-ignore></div>
+    <div id="k-d1" class="dot" data-layout-ignore></div>
+    <div id="k-d2" class="dot" data-layout-ignore></div>
+    <div id="k-d3" class="dot" data-layout-ignore></div>
+    <div id="k-d4" class="dot" data-layout-ignore></div>
+    <div id="k-d5" class="dot" data-layout-ignore></div>
+    <div id="k-d6" class="dot" data-layout-ignore></div>
+    <img id="k-heart" src="assets/brand/heart.png" alt="" />
+    <div id="k-l1"><span class="w">Bila</span> <span class="w">hati</span> <span class="w">tergerak,</span></div>
+    <div id="k-l2"><span class="w">terus</span> <span class="w">beramal.</span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#k-glow", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.6, ease: "power2.out" }, 0);
+    tl.fromTo("#k-heart", { opacity: 0, scale: 0.2, rotation: -12 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.55, ease: "back.out(1.8)" }, 0.02);
+    // Degupan pada "tergerak" dan "beramal".
+    [1.0, 2.05].forEach((t) => {
+      tl.to("#k-heart", { scale: 1.14, duration: 0.12, ease: "power2.out" }, t);
+      tl.to("#k-heart", { scale: 1, duration: 0.35, ease: "elastic.out(1, 0.5)" }, t + 0.12);
+      tl.to("#k-glow", { scale: 1.18, duration: 0.25, yoyo: true, repeat: 1, ease: "sine.inOut" }, t);
+    });
+    // Bola kecil terpancar keluar dari hati pada degupan pertama.
+    const dots = [["#k-d1", -330, -260], ["#k-d2", 320, -300], ["#k-d3", -380, 120], ["#k-d4", 360, 160], ["#k-d5", -150, -420], ["#k-d6", 180, -430]];
+    dots.forEach(([s, x, y], i) => {
+      tl.fromTo(s, { x: 0, y: 0, scale: 0.3, opacity: 0 }, { x, y, scale: 1 + (i % 3) * 0.35, opacity: 1, duration: 0.9, ease: "power3.out" }, 1.0 + i * 0.02);
+      tl.to(s, { y: y - 40, duration: 1.1, ease: "sine.inOut" }, 1.9);
+    });
+    tl.fromTo("#k-l1 .w", { opacity: 0, y: 34, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.4, ease: "power3.out", stagger: 0.14 }, 0.25);
+    tl.fromTo("#k-l2 .w", { opacity: 0, y: 40, scale: 0.85 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(2)", stagger: 0.15 }, 1.95);
+    // Keluar: zum menembusi hati.
+    tl.to("#k-heart", { scale: 3.2, opacity: 0, duration: 0.32, ease: "power2.in" }, 2.66);
+    tl.to(["#k-glow", "#k-l1", "#k-l2", "#k-d1", "#k-d2", "#k-d3", "#k-d4", "#k-d5", "#k-d6"], { opacity: 0, duration: 0.25 }, 2.7);
+    window.__timelines["hati"] = tl;
+  </script>
+</template>

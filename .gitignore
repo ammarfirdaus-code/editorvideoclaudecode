@@ -4,6 +4,8 @@
 *.mov
 *.wav
 *.mp3
+# kecuali bunyi efek skill video review
+!.claude/skills/video-review-kedai-makan/sfx/*.mp3
 
 # Node
 node_modules/
@@ -20,3 +22,12 @@ projects/*/*/stills/
 projects/*/sheet_*.jpg
 projects/*/*/render.log
 projects/*/*/timeline.js
+
+# Fail kerja skill video review
+work/
+__pycache__/
+
+# Cache HyperFrames per projek (dijana semula secara automatik)
+.hyperframes/
+.waveform-cache/
+.thumbnails/

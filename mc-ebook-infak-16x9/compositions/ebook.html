@@ -1,0 +1,226 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Poppins", sans-serif;
+    }
+    #e-stage {
+      position: absolute;
+      inset: 0;
+      perspective: 2000px;
+      perspective-origin: 50% 40%;
+    }
+    #e-row {
+      position: absolute;
+      left: 0;
+      top: 560px;
+      width: 0;
+      height: 0;
+      transform-style: preserve-3d;
+    }
+    /* Satu buku 3D: kulit depan, tulang, muka surat, atas dan bayang lantai. */
+    #root .bk {
+      position: absolute;
+      top: -170px;
+      width: 240px;
+      height: 340px;
+      transform-style: preserve-3d;
+    }
+    #root .shadow {
+      position: absolute;
+      left: -10px;
+      top: 330px;
+      width: 270px;
+      height: 46px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(15, 18, 53, 0.32) 0%, rgba(15, 18, 53, 0) 70%);
+      transform: rotateX(90deg) translateZ(-6px);
+    }
+    #root .face {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 240px;
+      height: 340px;
+      backface-visibility: hidden;
+    }
+    #root .front {
+      border-radius: 3px 10px 10px 3px;
+      overflow: hidden;
+      transform: translateZ(18px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.05);
+    }
+    #root .front img {
+      display: block;
+      width: 240px;
+      height: 340px;
+      object-fit: cover;
+    }
+    #root .front::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.28) 0px, rgba(255, 255, 255, 0.18) 6px, rgba(0, 0, 0, 0.06) 12px, rgba(255, 255, 255, 0) 30px),
+        linear-gradient(125deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 38%);
+    }
+    #root .back {
+      background: #e8eaf2;
+      border-radius: 10px 3px 3px 10px;
+      transform: rotateY(180deg) translateZ(18px);
+    }
+    #root .spine {
+      left: 102px;
+      width: 36px;
+      border-radius: 3px;
+      transform: rotateY(-90deg) translateZ(120px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-image: linear-gradient(90deg, rgba(0, 0, 0, 0.25), rgba(255, 255, 255, 0.12) 45%, rgba(0, 0, 0, 0.2));
+    }
+    #root .spine span {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.92);
+      white-space: nowrap;
+    }
+    #root .pages {
+      left: 104px;
+      width: 32px;
+      top: 6px;
+      height: 328px;
+      transform: rotateY(90deg) translateZ(118px);
+      background: repeating-linear-gradient(90deg, #ffffff 0 2px, #e3e5ee 2px 3px);
+    }
+    #root .top {
+      top: 154px;
+      height: 32px;
+      left: 4px;
+      width: 232px;
+      transform: rotateX(90deg) translateZ(168px);
+      background: repeating-linear-gradient(0deg, #ffffff 0 2px, #e3e5ee 2px 3px);
+    }
+    #e-kicker {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 150px;
+      text-align: center;
+      font-size: 80px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #1e1a68;
+    }
+    #e-title {
+      position: absolute;
+      left: 470px;
+      top: 118px;
+      font-size: 130px;
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: #1e1a68;
+    }
+    #e-free {
+      position: absolute;
+      left: 1080px;
+      top: 140px;
+      width: 380px;
+      height: 96px;
+      border-radius: 48px;
+      background: #c5162e;
+      color: #ffffff;
+      font-size: 54px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 20px 40px rgba(197, 22, 46, 0.3);
+    }
+    #root .chip {
+      position: absolute;
+      top: 850px;
+      height: 92px;
+      border-radius: 46px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 18px 36px rgba(30, 26, 104, 0.12), inset 0 2px 0 #ffffff;
+      font-size: 42px;
+      font-weight: 700;
+      color: #1e1a68;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #e-c1 { left: 605px; width: 270px; }
+    #e-c2 { left: 895px; width: 180px; }
+    #e-c3 { left: 1095px; width: 220px; }
+  </style>
+  <div id="root" data-composition-id="ebook" data-width="1920" data-height="1080">
+    <div id="e-stage" data-layout-allow-overflow data-layout-ignore>
+      <div id="e-row"></div>
+    </div>
+    <div id="e-kicker">Mulakan dengan ilmu.</div>
+    <div id="e-title">10 eBook</div>
+    <div id="e-free">PERCUMA</div>
+    <div id="e-c1" class="chip">Sedekah</div>
+    <div id="e-c2" class="chip">Doa</div>
+    <div id="e-c3" class="chip">Wakaf</div>
+  </div>
+  <script>
+    // Bina 10 buku 3D (bukan klip bermasa; hanya hiasan dalam babak ini).
+    const BOOKS = [
+      ["30-hadis-tentang-memberi", "30 Hadis Tentang Memberi", "#23206e"],
+      ["sedekah-subuh-30-hari", "Sedekah Subuh 30 Hari", "#3a3577"],
+      ["20-ayat-infak-dalam-al-quran", "20 Ayat Infak dalam Al-Quran", "#141838"],
+      ["wakaf-mudah-faham", "Wakaf Mudah Faham", "#9e1b2a"],
+      ["doa-si-pemberi", "Doa Si Pemberi", "#8f1222"],
+      ["jumaat-penghulu-hari", "Jumaat Penghulu Hari", "#4a2a8a"],
+      ["menjaga-orang-tersayang-yang-terlantar", "Menjaga Orang Tersayang", "#c98f9b"],
+      ["didik-anak-suka-memberi", "Didik Anak Suka Memberi", "#2c3f7a"],
+      ["planner-ramadan-si-dermawan", "Planner Ramadan Si Dermawan", "#1a2140"],
+      ["zakat-fidyah-sedekah-wakaf-apa-bezanya", "Zakat, Fidyah, Sedekah, Wakaf", "#7d1620"],
+    ];
+    const row = document.querySelector("#e-row");
+    row.innerHTML = BOOKS.map(([f, t, c], i) => `
+      <div class="bk" id="e-b${i}" style="left:${i * 330}px">
+        <div class="shadow"></div>
+        <div class="face back"></div>
+        <div class="face top"></div>
+        <div class="face pages"></div>
+        <div class="face spine" style="background-color:${c}"><span>${t}</span></div>
+        <div class="face front"><img src="assets/ebook/${f}.jpg" alt="${t}" /></div>
+      </div>`).join("");
+
+    const tl = gsap.timeline({ paused: true });
+    // Barisan buku: setiap buku condong sama rata supaya tulang kelihatan, kemudian barisan meluncur.
+    for (let i = 0; i < 10; i++) gsap.set(`#e-b${i}`, { rotationY: 38 });
+    tl.fromTo("#e-row", { x: 360 }, { x: -1540, duration: 6.5, ease: "power1.inOut" }, 0);
+    for (let i = 0; i < 10; i++) {
+      tl.fromTo(`#e-b${i}`, { y: -120, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "back.out(1.4)" }, 0.1 + i * 0.11);
+      // Setiap buku terangkat sedikit bila melintas tengah skrin.
+      const tc = (360 + i * 330 + 120 - 960) / 1900 * 6.5;
+      if (tc > 0.9 && tc < 6.2) {
+        tl.to(`#e-b${i}`, { y: -26, rotationY: 20, duration: 0.45, ease: "sine.out" }, tc - 0.45);
+        tl.to(`#e-b${i}`, { y: 0, rotationY: 38, duration: 0.5, ease: "sine.in" }, tc + 0.1);
+      }
+    }
+
+    tl.fromTo("#e-kicker", { opacity: 0, y: 40, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "power3.out" }, 0.1);
+    tl.to("#e-kicker", { opacity: 0, y: -40, filter: "blur(8px)", duration: 0.25, ease: "power2.in" }, 1.55);
+    tl.fromTo("#e-title", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.7)" }, 1.8);
+    tl.fromTo("#e-free", { opacity: 0, scale: 0.4, rotation: -8 }, { opacity: 1, scale: 1, rotation: -3, duration: 0.45, ease: "back.out(2.2)" }, 1.92);
+
+    [["#e-c1", 4.55], ["#e-c2", 5.4], ["#e-c3", 6.0]].forEach(([s, t]) => {
+      tl.fromTo(s, { opacity: 0, y: 30, scale: 0.6 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: "back.out(2)" }, t);
+    });
+
+    tl.to("#e-row", { opacity: 0, duration: 0.35, ease: "power2.in" }, 6.5);
+    tl.to(["#e-title", "#e-free", "#e-c1", "#e-c2", "#e-c3"], { opacity: 0, y: -30, duration: 0.3, ease: "power2.in", stagger: 0.02 }, 6.5);
+    window.__timelines["ebook"] = tl;
+  </script>
+</template>

@@ -1,0 +1,137 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Poppins", sans-serif;
+      perspective: 1300px;
+      perspective-origin: 50% 45%;
+    }
+    #h-keys {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+    }
+    #root .key {
+      position: absolute;
+      width: 118px;
+      height: 118px;
+      border-radius: 30px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.95), rgba(244, 217, 222, 0.75));
+      box-shadow: 0 22px 40px rgba(30, 26, 104, 0.14), inset 0 2px 0 rgba(255, 255, 255, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 58px;
+      font-weight: 700;
+      color: #1e1a68;
+    }
+    #root .key img { width: 74px; }
+    #h-k1 { left: 230px; top: 120px; }
+    #h-k2 { left: 1600px; top: 420px; }
+    #h-k3 { left: 260px; top: 700px; }
+    #h-k4 { left: 1480px; top: 760px; }
+    #h-k5 { left: 900px; top: 820px; }
+    #h-k6 { left: 120px; top: 420px; }
+    #h-k7 { left: 1450px; top: 110px; }
+    #h-k8 { left: 600px; top: 850px; font-size: 40px; }
+    #h-title {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 270px;
+      text-align: center;
+      font-size: 120px;
+      line-height: 1.05;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #1e1a68;
+    }
+    #h-title .w { display: inline-block; }
+    #h-title .red { color: #c5162e; }
+    #h-pill {
+      position: absolute;
+      left: 480px;
+      top: 500px;
+      width: 960px;
+      height: 128px;
+      border-radius: 64px;
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: 0 30px 60px rgba(30, 26, 104, 0.14), inset 0 2px 0 #ffffff;
+      display: flex;
+      align-items: center;
+      padding: 0 40px 0 30px;
+      gap: 22px;
+    }
+    #h-pill img { width: 72px; flex: none; }
+    #h-typed {
+      font-size: 44px;
+      font-weight: 600;
+      color: #2b2e3a;
+      white-space: nowrap;
+    }
+    #h-typed .c { opacity: 0; }
+    #h-caret {
+      display: inline-block;
+      width: 4px;
+      height: 52px;
+      background: #c5162e;
+      border-radius: 2px;
+      margin-left: 4px;
+      vertical-align: -10px;
+    }
+    #h-hint {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 950px;
+      text-align: center;
+      font-size: 30px;
+      font-weight: 500;
+      color: #7281a8;
+    }
+  </style>
+  <div id="root" data-composition-id="hook" data-width="1920" data-height="1080">
+    <div id="h-keys" data-layout-ignore>
+      <div id="h-k1" class="key">s</div>
+      <div id="h-k2" class="key">e</div>
+      <div id="h-k3" class="key">d</div>
+      <div id="h-k4" class="key">k</div>
+      <div id="h-k5" class="key"><img src="assets/brand/heart.png" alt="" /></div>
+      <div id="h-k6" class="key">a</div>
+      <div id="h-k7" class="key">h</div>
+      <div id="h-k8" class="key">RM</div>
+    </div>
+    <h1 id="h-title"><span class="w">Nak</span> <span class="w">mula</span> <span class="w red">bersedekah,</span></h1>
+    <div id="h-pill">
+      <img src="assets/brand/heart.png" alt="" />
+      <div><span id="h-typed">tapi tak tahu dari mana?</span><span id="h-caret"></span></div>
+    </div>
+  </div>
+  <script>
+    // Pecahkan teks pil kepada huruf supaya boleh "ditaip" secara tentu (seek-safe).
+    const typed = document.querySelector("#h-typed");
+    const txt = typed.textContent;
+    typed.innerHTML = txt.split("").map((ch) => `<span class="c">${ch === " " ? "&nbsp;" : ch}</span>`).join("");
+
+    const tl = gsap.timeline({ paused: true });
+    // Frame 0 sudah ada tajuk (thumbnail + hook).
+    tl.fromTo("#h-title .w", { y: 18, scale: 0.96 }, { y: 0, scale: 1, duration: 0.5, ease: "power3.out", stagger: 0.08 }, 0);
+    tl.fromTo("#h-pill", { opacity: 0, y: 40, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 0.55);
+    tl.to("#h-typed .c", { opacity: 1, duration: 0.01, stagger: 1.45 / txt.length }, 1.15);
+    tl.fromTo("#h-caret", { opacity: 1 }, { opacity: 0.15, duration: 0.25, yoyo: true, repeat: 9, ease: "steps(1)" }, 0.6);
+
+    // Kekunci terapung datang dari jauh (3D).
+    const keys = ["#h-k1", "#h-k2", "#h-k3", "#h-k4", "#h-k5", "#h-k6", "#h-k7", "#h-k8"];
+    keys.forEach((k, i) => {
+      const r = [-18, 14, -10, 20, 8, -22, 16, -6][i];
+      tl.fromTo(k, { z: -900, opacity: 0, rotationX: 30, rotationY: r * 2, rotation: r }, { z: 0, opacity: 1, rotationX: 0, rotationY: r, rotation: r / 2, duration: 1.1, ease: "power3.out" }, 0.05 + i * 0.12);
+      tl.to(k, { y: [-30, 24, -18, 30, -22, 18, -26, 20][i], duration: 1.8, ease: "sine.inOut" }, 1.1 + i * 0.05);
+    });
+
+    // Keluar: semua terbang ke arah kamera.
+    tl.to(keys, { z: 700, opacity: 0, duration: 0.4, ease: "power2.in", stagger: 0.02 }, 2.95);
+    tl.to(["#h-title", "#h-pill"], { scale: 1.25, opacity: 0, filter: "blur(10px)", duration: 0.32, ease: "power2.in" }, 3.05);
+    window.__timelines["hook"] = tl;
+  </script>
+</template>

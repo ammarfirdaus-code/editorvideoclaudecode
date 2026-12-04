@@ -1,0 +1,28 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; }
+    #nm-pasir { position: absolute; inset: 0; background: #e9dfc8; }
+    #nm-nama { position: absolute; left: 96px; top: 250px; width: 1728px; font-family: "League Gothic", sans-serif; font-size: 330px; line-height: 0.95; letter-spacing: 0.01em; color: #14211d; text-transform: uppercase; white-space: nowrap; }
+    #nm-nama span { display: inline-block; white-space: pre; }
+    #nm-bar { position: absolute; left: 100px; top: 600px; width: 520px; height: 14px; background: #d9822b; }
+    #nm-bar-i { width: 100%; height: 100%; background: #d9822b; }
+    #nm-gelar { position: absolute; left: 96px; top: 650px; font-family: "League Gothic", sans-serif; font-size: 150px; line-height: 1; color: #14211d; text-transform: uppercase; }
+    #nm-peranan { position: absolute; left: 100px; top: 830px; font: 700 46px Inter, sans-serif; color: #14211d; }
+  </style>
+  <div id="root" data-composition-id="nama" data-width="1920" data-height="1080">
+    <div id="nm-pasir" class="clip" data-start="0" data-duration="6.5" data-track-index="0"></div>
+    <div id="nm-nama" class="clip" data-start="0.6" data-duration="5.9" data-track-index="1"><span>A</span><span>K</span><span>H</span><span>M</span><span>A</span><span>L</span><span> </span><span>A</span><span>S</span><span>Y</span><span>R</span><span>A</span><span>F</span></div>
+    <div id="nm-bar" class="clip" data-start="1.7" data-duration="4.8" data-track-index="2"><div id="nm-bar-i"></div></div>
+    <div id="nm-gelar" class="clip" data-start="1.9" data-duration="4.6" data-track-index="3"><span id="nm-gelar-t">“Kapten AA”</span></div>
+    <div id="nm-peranan" class="clip" data-start="2.7" data-duration="3.8" data-track-index="4"><span id="nm-peranan-t">Pengacara saluran kembara RareTV</span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#nm-pasir", { clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)", duration: 0.5, ease: "power2.inOut" }, 0);
+    tl.fromTo("#nm-nama span", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out", stagger: 0.05 }, 0.6);
+    tl.fromTo("#nm-bar-i", { scaleX: 0, transformOrigin: "0 50%" }, { scaleX: 1, duration: 0.5, ease: "expo.out" }, 1.7);
+    tl.fromTo("#nm-gelar-t", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 1.9);
+    tl.fromTo("#nm-peranan-t", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, 2.7);
+    window.__timelines["nama"] = tl;
+  </script>
+</template>

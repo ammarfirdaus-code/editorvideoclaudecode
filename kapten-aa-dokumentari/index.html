@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ms">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #c9c6bf; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, sans-serif; color: #111; }
+      #bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, #d6d3cc 0%, #c4c1ba 60%, #a9a69f 100%); }
+      #brand { position: absolute; left: 60px; top: 34px; font: 700 22px "IBM Plex Mono", monospace; letter-spacing: 0.18em; display: flex; align-items: center; gap: 14px; }
+      #brand i { width: 26px; height: 26px; background: #1f9d55; border-radius: 4px; display: block; }
+      #handle { position: absolute; right: 60px; top: 34px; font: 400 22px "IBM Plex Mono", monospace; letter-spacing: 0.12em; color: #6b6861; }
+      .scene { position: absolute; inset: 0; }
+      .frame { position: absolute; background: #f4f1ea; padding: 18px; box-shadow: 0 18px 40px rgba(0,0,0,0.28); }
+      .frame .win { position: relative; overflow: hidden; background: #222; }
+      .frame.land .win { width: 900px; height: 506px; }
+      .frame.port .win { width: 360px; height: 610px; }
+      .frame.port45 .win { width: 496px; height: 620px; }
+      .frame img, .frame video { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+      .frame .tape { position: absolute; left: 50%; top: -22px; width: 170px; height: 44px; margin-left: -85px; background: rgba(226, 211, 150, 0.9); z-index: 3; }
+      .credit { position: absolute; font: 400 20px "IBM Plex Mono", monospace; color: #6b6861; }
+      .col { position: absolute; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+      .kicker { font: 700 30px "IBM Plex Mono", monospace; letter-spacing: 0.2em; text-transform: uppercase; color: #3a3833; }
+      .big { font-family: "Archivo Black", sans-serif; font-size: 150px; line-height: 0.95; letter-spacing: -0.01em; }
+      .slab { background: #111; color: #f4f1ea; font-family: "Archivo Black", sans-serif; font-size: 62px; line-height: 1.08; padding: 14px 26px 18px; text-transform: uppercase; }
+      .slab.hot { background: #1f9d55; }
+      .strip { background: #f4f1ea; font: 500 29px/1.35 "IBM Plex Mono", monospace; padding: 12px 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.12); }
+      .stack { display: block; }
+      .state { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; width: 700px; }
+      .route { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+      .pin { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; }
+      .pin > div { width: 100%; height: 100%; border-radius: 50%; background: #1f9d55; box-shadow: 0 0 0 5px #111; }
+      .maplbl { position: absolute; background: #111; color: #f4f1ea; font: 700 28px "IBM Plex Mono", monospace; padding: 5px 12px; white-space: nowrap; }
+      .card { position: absolute; inset: 0; background: #111; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; z-index: 50; }
+      .chip { background: #f4f1ea; color: #111; font: 700 32px "IBM Plex Mono", monospace; letter-spacing: 0.14em; padding: 10px 24px; border-radius: 6px; }
+      .ctitle { color: #f4f1ea; font-family: "Archivo Black", sans-serif; font-size: 130px; line-height: 1; text-align: center; max-width: 1500px; }
+      #end { position: absolute; inset: 0; background: #111; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; color: #f4f1ea; }
+      #end h2 { font-family: "Archivo Black", sans-serif; font-size: 84px; font-weight: 400; }
+      #end p { font: 400 28px/1.5 "IBM Plex Mono", monospace; text-align: center; max-width: 1400px; color: #cfccc5; }
+      #line { position: absolute; left: 300px; top: 986px; width: 1520px; height: 3px; background: #111; }
+      .tick { position: absolute; top: 978px; width: 3px; height: 19px; background: #111; }
+      .tickl { position: absolute; top: 1004px; width: 80px; margin-left: -40px; text-align: center; font: 400 20px "IBM Plex Mono", monospace; color: #6b6861; }
+      #dot { position: absolute; left: -13px; top: 974px; width: 26px; height: 26px; border-radius: 50%; background: #1f9d55; box-shadow: 0 0 0 4px #f4f1ea; }
+      .year { position: absolute; left: 60px; top: 948px; width: 190px; text-align: center; background: #f4f1ea; font-family: "Archivo Black", sans-serif; font-size: 50px; padding: 8px 0 12px; border-radius: 6px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+      .cap { position: absolute; left: 0; width: 1920px; top: 856px; display: flex; justify-content: center; z-index: 40; }
+      .cap span { background: rgba(17, 17, 17, 0.92); color: #f4f1ea; font: 700 38px Inter, sans-serif; padding: 12px 26px; border-radius: 8px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="126.01" data-width="1920" data-height="1080">
+      <div id="bg"></div>
+      <div id="brand" data-layout-ignore><i></i>KAPTEN AA · 1987 – 2026</div>
+      <div id="handle" data-layout-ignore>ammarfirdaus</div>
+      <div id="line"></div>
+      <div class="tick" style="left:300px"></div><div class="tickl" style="left:300px" data-layout-ignore>1987</div><div class="tick" style="left:689.744px"></div><div class="tickl" style="left:689.744px" data-layout-ignore>1997</div><div class="tick" style="left:1079.487px"></div><div class="tickl" style="left:1079.487px" data-layout-ignore>2007</div><div class="tick" style="left:1469.231px"></div><div class="tickl" style="left:1469.231px" data-layout-ignore>2017</div><div class="tick" style="left:1664.103px"></div><div class="tickl" style="left:1664.103px" data-layout-ignore>2022</div><div class="tick" style="left:1820px"></div><div class="tickl" style="left:1820px" data-layout-ignore>2026</div>
+      <div id="dot"></div>
+      <div id="yr0" class="clip year" data-start="0" data-duration="13.64" data-track-index="10">2026</div>
+      <div id="yr1" class="clip year" data-start="16.04" data-duration="16.02" data-track-index="10">1987</div>
+      <div id="yr2" class="clip year" data-start="34.46" data-duration="17.07" data-track-index="10">2022</div>
+      <div id="yr3" class="clip year" data-start="53.93" data-duration="11.61" data-track-index="10">2022</div>
+      <div id="yr4" class="clip year" data-start="67.94" data-duration="13.92" data-track-index="10">2026</div>
+      <div id="yr5" class="clip year" data-start="84.26" data-duration="29.14" data-track-index="10">2026</div>
+      <div id="yr6" class="clip year" data-start="113.4" data-duration="8.91" data-track-index="10">2026</div>
+      <div id="sc0" class="scene"><div id="f0" class="frame land" style="left:120px;top:190px"><div class="tape"></div><div class="win" data-layout-allow-overflow><video id="v0" class="clip" data-start="0" data-duration="13.64" data-track-index="2" data-playback-rate="0.66" src="assets/maps/globe-muscat.mp4" muted playsinline></video></div></div><div class="credit" style="left:124px;top:766px" data-layout-ignore>Imej: Esri, Maxar, Earthstar Geographics</div><div class="col" style="left:1120px;top:250px;width:700px">
+      <div id="a0" class="kicker">Muscat, Oman</div>
+      <div id="b0" class="big">6.58<br />PETANG</div>
+      <div id="c0" class="strip">Khamis, 26 November 2026 · malam Jumaat</div>
+    </div></div>
+      <div id="sc1" class="clip scene" data-start="16.04" data-duration="16.02" data-track-index="1"><div id="f1" class="frame land" style="left:120px;top:190px"><div class="tape"></div><div class="win" data-layout-allow-overflow><img id="i1" src="assets/photos/sinar.jpg" alt="" /></div></div><div class="credit" style="left:124px;top:766px" data-layout-ignore>Foto: Sinar Harian</div><div class="col" style="left:1120px;top:220px;width:700px">
+      <div id="a1" class="slab">Muhammad Akhmal Asyraf</div>
+      <div id="b1" class="strip">Lahir 21 Oktober 1987</div>
+      <div id="c1" class="slab" style="margin-top:34px">“Kapten AA”</div>
+      <div id="d1" class="strip">Pengacara saluran kembara RareTV</div>
+    </div></div>
+      <div id="sc2" class="clip scene" data-start="34.46" data-duration="17.07" data-track-index="1"><div id="f2" class="frame land" style="left:120px;top:190px"><div class="tape"></div><div class="win" data-layout-allow-overflow><img id="i2" src="assets/photos/artik-pelancaran.jpg" alt="" /></div></div><div class="credit" style="left:124px;top:766px" data-layout-ignore>Pelancaran Kembara Artik RareTV, Julai 2022 · Foto: Rarecation</div><div class="col" style="left:1120px;top:170px;width:700px">
+      <div id="a2" class="slab">RareTV</div>
+      <div id="b2" class="strip">Di bawah Rumah Pengasih Warga Prihatin, Kajang</div>
+      <div id="c2" class="big" style="margin-top:18px;font-size:104px">HAMPIR<br />2 JUTA</div>
+      <div id="d2" class="strip">tontonan sebulan pada 2022</div>
+      <div id="e2" class="strip">Pendapatan menampung rumah kebajikan itu</div>
+    </div></div>
+      <div id="sc3" class="clip scene" data-start="53.93" data-duration="11.61" data-track-index="1"><div id="f3" class="frame land" style="left:120px;top:190px"><div class="tape"></div><div class="win" data-layout-allow-overflow><img id="i3" src="assets/maps/artik.jpg" alt="" /><div class="pin" style="left:450px;top:253px"><div id="p3"></div></div><div id="l3" class="maplbl" style="left:476px;top:234px">Svalbard, 78° U</div></div></div><div class="credit" style="left:124px;top:766px" data-layout-ignore>Imej: Esri, Maxar, Earthstar Geographics · Fakta: Sinar Harian, Rarecation</div><div class="col" style="left:1120px;top:230px;width:700px">
+      <div id="a3" class="slab">Kembara Artik</div>
+      <div id="b3" class="strip">Mengetuai pasukan ke Norway dan Svalbard</div>
+      <div id="c3" class="big" style="margin-top:30px">20 HARI</div>
+      <div id="d3" class="strip">13 episod</div>
+    </div></div>
+      <div id="sc4" class="clip scene" data-start="67.94" data-duration="13.92" data-track-index="1"><div id="f4" class="frame port" style="left:300px;top:130px"><div class="tape"></div><div class="win" data-layout-allow-overflow><img id="i4" src="assets/photos/fb-oman.jpg" alt="" /></div></div><div class="credit" style="left:304px;top:800px" data-layout-ignore>Sumber: Facebook Akhmal Asyraf</div><div class="col" style="left:900px;top:260px;width:900px">
+      <div id="a4" class="slab">3 Mac 2026</div>
+      <div id="b4" class="strip">Hantaran beliau dalam perjalanan ke Oman</div>
+      <div id="c4" class="slab" style="margin-top:34px;font-size:54px">“Saya dan Oman berjodoh sudah”</div>
+      <div id="d4" class="strip">Petikan hantaran Facebook beliau</div>
+    </div></div>
+      <div id="sc5" class="clip scene" data-start="84.26" data-duration="29.14" data-track-index="1"><div id="f5" class="frame land" style="left:120px;top:190px"><div class="tape"></div><div class="win" data-layout-allow-overflow><img id="i5" src="assets/maps/oman.jpg" alt="" /><svg class="route" viewBox="0 0 1920 1080"><path id="r5a" d="M909 815 Q 1180 470 1550 296" fill="none" stroke="#111" stroke-width="22" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="100" /><path id="r5b" d="M909 815 Q 1180 470 1550 296" fill="none" stroke="#1f9d55" stroke-width="10" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="100" /></svg>
+       <div class="pin" style="left:426.094px;top:382.031px"><div id="p5a"></div></div><div id="l5a" class="maplbl" style="left:452.094px;top:363.031px">Nizwa</div>
+       <div class="pin" style="left:726.563px;top:138.75px"><div id="p5b"></div></div><div id="l5b" class="maplbl" style="left:752.563px;top:119.75px">Muscat</div></div></div><div class="credit" style="left:124px;top:766px" data-layout-ignore>Imej: Esri, Maxar, Earthstar Geographics · Fakta: Kosmo, Sinar Harian, Siakap Keli</div><div class="col stack" style="left:1120px;top:300px;width:700px"><div id="s50" class="state"><div id="h50" class="slab">KEMBARA WAHYU</div><div id="t50" class="strip">Penggambaran Ramadan 2027 · hari ke-6 daripada 14</div></div><div id="s51" class="state"><div id="h51" class="slab">NIZWA</div><div id="t51" class="strip">Demam tiga hari. Dimasukkan ke hospital</div></div><div id="s52" class="state"><div id="h52" class="slab">KE MUSCAT</div><div id="t52" class="strip">Jangkitan paru-paru. Dipindahkan ke hospital lain</div></div><div id="s53" class="state"><div id="h53" class="slab">1.20 PAGI</div><div id="t53" class="strip">Sukar bernafas. Beliau ditidurkan</div></div><div id="s54" class="state"><div id="h54" class="slab hot">6.58 PETANG</div><div id="t54" class="strip">Beliau meninggal dunia</div></div></div></div>
+      <div id="sc6" class="clip scene" data-start="113.4" data-duration="8.91" data-track-index="1"><div id="f6" class="frame port45" style="left:260px;top:120px"><div class="tape"></div><div class="win" data-layout-allow-overflow><img id="i6" src="assets/photos/alhijrah-takziah.jpg" alt="" /></div></div><div class="credit" style="left:264px;top:790px" data-layout-ignore>Poster takziah: TV AlHijrah</div><div class="col" style="left:960px;top:250px;width:860px">
+      <div id="a6" class="slab" style="font-size:76px">“Arwah baik orangnya.”</div>
+      <div id="b6" class="strip">Saiful Nang, pengasas bersama RareTV, di Threads</div>
+      <div id="c6" class="slab hot" style="margin-top:40px;font-size:96px">Al-Fatihah</div>
+      <div id="d6" class="strip">Muhammad Akhmal Asyraf · 1987 – 2026</div>
+    </div></div>
+      <div id="caps" data-track-kind="captions">
+        <div id="cap0" class="clip cap" data-start="0" data-duration="2.94" data-track-index="20"><span>Enam lima puluh lapan petang</span></div>
+        <div id="cap1" class="clip cap" data-start="2.94" data-duration="1.09" data-track-index="20"><span>di Muscat,</span></div>
+        <div id="cap2" class="clip cap" data-start="4.03" data-duration="1.21" data-track-index="20"><span>Oman.</span></div>
+        <div id="cap3" class="clip cap" data-start="5.24" data-duration="1.65" data-track-index="20"><span>Selepas Maghrib,</span></div>
+        <div id="cap4" class="clip cap" data-start="6.89" data-duration="1.81" data-track-index="20"><span>malam Jumaat,</span></div>
+        <div id="cap5" class="clip cap" data-start="8.74" data-duration="2.131" data-track-index="20"><span>seorang pengembara Malaysia</span></div>
+        <div id="cap6" class="clip cap" data-start="10.871" data-duration="2.769" data-track-index="20"><span>menghembuskan nafas terakhir.</span></div>
+        <div id="cap7" class="clip cap" data-start="16.52" data-duration="3.38" data-track-index="20"><span>Namanya Muhammad Akhmal Asyraf.</span></div>
+        <div id="cap8" class="clip cap" data-start="19.9" data-duration="2.58" data-track-index="20"><span>Lahir pada 21 Oktober,</span></div>
+        <div id="cap9" class="clip cap" data-start="22.48" data-duration="3.12" data-track-index="20"><span>1987.</span></div>
+        <div id="cap10" class="clip cap" data-start="25.6" data-duration="3.5" data-track-index="20"><span>Penonton mengenalinya sebagai Kapten AA,</span></div>
+        <div id="cap11" class="clip cap" data-start="29.1" data-duration="2.96" data-track-index="20"><span>pengacara saluran kembara RareTV.</span></div>
+        <div id="cap12" class="clip cap" data-start="34.81" data-duration="2.367" data-track-index="20"><span>RareTV bernaung di bawah Rumah</span></div>
+        <div id="cap13" class="clip cap" data-start="37.177" data-duration="3.323" data-track-index="20"><span>Pengasih Warga Prihatin di Kajang.</span></div>
+        <div id="cap14" class="clip cap" data-start="40.5" data-duration="2.49" data-track-index="20"><span>Pada tahun 2022,</span></div>
+        <div id="cap15" class="clip cap" data-start="42.99" data-duration="1.814" data-track-index="20"><span>saluran itu meraih hampir</span></div>
+        <div id="cap16" class="clip cap" data-start="44.804" data-duration="2.676" data-track-index="20"><span>dua juta tontonan sebulan.</span></div>
+        <div id="cap17" class="clip cap" data-start="47.48" data-duration="2.032" data-track-index="20"><span>Pendapatannya menampung operasi</span></div>
+        <div id="cap18" class="clip cap" data-start="49.512" data-duration="2.018" data-track-index="20"><span>rumah kebajikan tersebut.</span></div>
+        <div id="cap19" class="clip cap" data-start="54.31" data-duration="2.67" data-track-index="20"><span>Ogos 2022.</span></div>
+        <div id="cap20" class="clip cap" data-start="56.98" data-duration="2.294" data-track-index="20"><span>Beliau mengetuai pasukan ke Norway</span></div>
+        <div id="cap21" class="clip cap" data-start="59.274" data-duration="2.956" data-track-index="20"><span>dan Svalbard dalam Kembara Artik.</span></div>
+        <div id="cap22" class="clip cap" data-start="62.23" data-duration="1.18" data-track-index="20"><span>Dua puluh hari</span></div>
+        <div id="cap23" class="clip cap" data-start="63.41" data-duration="2.13" data-track-index="20"><span>di hujung utara dunia.</span></div>
+        <div id="cap24" class="clip cap" data-start="68.34" data-duration="2.86" data-track-index="20"><span>Mac 2026.</span></div>
+        <div id="cap25" class="clip cap" data-start="71.2" data-duration="1.85" data-track-index="20"><span>Dalam perjalanan ke Oman,</span></div>
+        <div id="cap26" class="clip cap" data-start="73.05" data-duration="2.094" data-track-index="20"><span>beliau menulis bahawa dirinya dan</span></div>
+        <div id="cap27" class="clip cap" data-start="75.144" data-duration="2.466" data-track-index="20"><span>Oman seperti sudah berjodoh.</span></div>
+        <div id="cap28" class="clip cap" data-start="77.61" data-duration="1.977" data-track-index="20"><span>Seolah-olah ada satu rahsia</span></div>
+        <div id="cap29" class="clip cap" data-start="79.587" data-duration="2.273" data-track-index="20"><span>yang Allah mahu khabarkan.</span></div>
+        <div id="cap30" class="clip cap" data-start="84.64" data-duration="3" data-track-index="20"><span>November 2026.</span></div>
+        <div id="cap31" class="clip cap" data-start="87.64" data-duration="2.236" data-track-index="20"><span>Beliau kembali ke Oman untuk</span></div>
+        <div id="cap32" class="clip cap" data-start="89.876" data-duration="3.944" data-track-index="20"><span>penggambaran Kembara Wahyu Ramadan 2027.</span></div>
+        <div id="cap33" class="clip cap" data-start="93.82" data-duration="1.46" data-track-index="20"><span>Pada hari keenam,</span></div>
+        <div id="cap34" class="clip cap" data-start="95.28" data-duration="2.06" data-track-index="20"><span>selepas tiga hari demam,</span></div>
+        <div id="cap35" class="clip cap" data-start="97.34" data-duration="1.232" data-track-index="20"><span>beliau dimasukkan ke</span></div>
+        <div id="cap36" class="clip cap" data-start="98.572" data-duration="1.808" data-track-index="20"><span>hospital di Nizwa.</span></div>
+        <div id="cap37" class="clip cap" data-start="100.38" data-duration="2.083" data-track-index="20"><span>Jangkitan paru-paru memaksa beliau</span></div>
+        <div id="cap38" class="clip cap" data-start="102.463" data-duration="2.237" data-track-index="20"><span>dipindahkan ke Muscat.</span></div>
+        <div id="cap39" class="clip cap" data-start="104.7" data-duration="1.89" data-track-index="20"><span>Satu dua puluh pagi,</span></div>
+        <div id="cap40" class="clip cap" data-start="106.59" data-duration="2.12" data-track-index="20"><span>beliau ditidurkan.</span></div>
+        <div id="cap41" class="clip cap" data-start="108.71" data-duration="1.955" data-track-index="20"><span>Enam lima puluh lapan petang,</span></div>
+        <div id="cap42" class="clip cap" data-start="110.665" data-duration="3.125" data-track-index="20"><span>beliau pergi buat selama-lamanya.</span></div>
+        <div id="cap43" class="clip cap" data-start="113.87" data-duration="2.84" data-track-index="20"><span>Kata sahabatnya, Saiful Nang:</span></div>
+        <div id="cap44" class="clip cap" data-start="116.71" data-duration="2.19" data-track-index="20"><span>arwah baik orangnya.</span></div>
+        <div id="cap45" class="clip cap" data-start="118.9" data-duration="1.17" data-track-index="20"><span>Al-Fatihah</span></div>
+        <div id="cap46" class="clip cap" data-start="120.07" data-duration="2.14" data-track-index="20"><span>buat Akhmal Asyraf.</span></div>
+      </div>
+      <div id="card0" class="clip card" data-start="13.64" data-duration="2.4" data-track-index="5"><div id="kc0" class="chip">1987 – 2026</div><div id="kt0" class="ctitle">KAPTEN AA</div></div>
+      <div id="card1" class="clip card" data-start="32.06" data-duration="2.4" data-track-index="5"><div id="kc1" class="chip">SALURAN KEMBARA</div><div id="kt1" class="ctitle">RARETV</div></div>
+      <div id="card2" class="clip card" data-start="51.53" data-duration="2.4" data-track-index="5"><div id="kc2" class="chip">OGOS 2022</div><div id="kt2" class="ctitle">KE HUJUNG UTARA DUNIA</div></div>
+      <div id="card3" class="clip card" data-start="65.54" data-duration="2.4" data-track-index="5"><div id="kc3" class="chip">MAC 2026</div><div id="kt3" class="ctitle">“BERJODOH” DENGAN OMAN</div></div>
+      <div id="card4" class="clip card" data-start="81.86" data-duration="2.4" data-track-index="5"><div id="kc4" class="chip">NOVEMBER 2026</div><div id="kt4" class="ctitle">HARI KEENAM</div></div>
+      <div id="end" class="clip" data-start="122.31" data-duration="3.7" data-track-index="6">
+        <h2>Al-Fatihah</h2>
+        <p>Sumber: Sinar Harian · Kosmo · Siakap Keli · Kisah Dunia · Berita Harian · Rarecation · TV AlHijrah</p>
+        <p>Suara: Google AI Studio · Muzik: “Sad Story” oleh AlexGrohl (Pixabay) · Peta: Esri, Maxar, Earthstar Geographics</p>
+        <p>Suntingan: ammarfirdaus</p>
+      </div>
+      <audio id="vo0" class="clip" data-start="0" data-duration="13.64" data-media-start="0" data-track-index="30" data-volume="1" src="assets/audio/vo.wav"></audio>
+      <audio id="vo1" class="clip" data-start="16.04" data-duration="16.02" data-media-start="13.64" data-track-index="30" data-volume="1" src="assets/audio/vo.wav"></audio>
+      <audio id="vo2" class="clip" data-start="34.46" data-duration="17.07" data-media-start="29.66" data-track-index="30" data-volume="1" src="assets/audio/vo.wav"></audio>
+      <audio id="vo3" class="clip" data-start="53.93" data-duration="11.61" data-media-start="46.73" data-track-index="30" data-volume="1" src="assets/audio/vo.wav"></audio>
+      <audio id="vo4" class="clip" data-start="67.94" data-duration="13.92" data-media-start="58.34" data-track-index="30" data-volume="1" src="assets/audio/vo.wav"></audio>
+      <audio id="vo5" class="clip" data-start="84.26" data-duration="37.45" data-media-start="72.26" data-track-index="30" data-volume="1" src="assets/audio/vo.wav"></audio>
+      <audio id="muzik" class="clip" data-start="0" data-duration="126" data-track-index="31" data-volume="0.2" data-fade-in="0.4" data-fade-out="3" src="assets/audio/muzik.mp3"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.set("#sc0", { opacity: 0 }, 13.69);
+      tl.fromTo("#f0", { opacity: 0, scale: 0.94, rotation: -3.5 }, { opacity: 1, scale: 1, rotation: -1.5, duration: 0.6, ease: "expo.out" }, 0.1);
+      tl.fromTo("#a0", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 2.9);
+      tl.fromTo("#b0", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 0.3);
+      tl.fromTo("#c0", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 5.3);
+      tl.fromTo("#f1", { opacity: 0, scale: 0.94, rotation: -0.8 }, { opacity: 1, scale: 1, rotation: 1.2, duration: 0.6, ease: "expo.out" }, 16.14);
+      tl.fromTo("#i1", { scale: 1 }, { scale: 1.1, duration: 16, ease: "none" }, 16.04);
+      tl.fromTo("#a1", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 16.7);
+      tl.fromTo("#b1", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 20);
+      tl.fromTo("#c1", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 27);
+      tl.fromTo("#d1", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 29.1);
+      tl.fromTo("#f2", { opacity: 0, scale: 0.94, rotation: -3.2 }, { opacity: 1, scale: 1, rotation: -1.2, duration: 0.6, ease: "expo.out" }, 34.56);
+      tl.fromTo("#i2", { scale: 1.25 }, { scale: 1.12, duration: 17.5, ease: "none" }, 34.46);
+      tl.fromTo("#a2", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 34.9);
+      tl.fromTo("#b2", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 36.4);
+      tl.fromTo("#c2", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 43.7);
+      tl.fromTo("#d2", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 45.4);
+      tl.fromTo("#e2", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 47.6);
+      tl.fromTo("#f3", { opacity: 0, scale: 0.94, rotation: -0.5 }, { opacity: 1, scale: 1, rotation: 1.5, duration: 0.6, ease: "expo.out" }, 54.03);
+      tl.fromTo("#a3", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 59.1);
+      tl.fromTo("#b3", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 57.1);
+      tl.fromTo("#p3", { scale: 0 }, { scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 58.1);
+      tl.fromTo("#l3", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 58.4);
+      tl.fromTo("#c3", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 62.3);
+      tl.fromTo("#d3", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 63.8);
+      tl.fromTo("#f4", { opacity: 0, scale: 0.94, rotation: -3.5 }, { opacity: 1, scale: 1, rotation: -1.5, duration: 0.6, ease: "expo.out" }, 68.04);
+      tl.fromTo("#a4", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 68.5);
+      tl.fromTo("#b4", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 71.3);
+      tl.fromTo("#c4", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 74.2);
+      tl.fromTo("#d4", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 77.8);
+      tl.fromTo("#f5", { opacity: 0, scale: 0.94, rotation: -3.2 }, { opacity: 1, scale: 1, rotation: -1.2, duration: 0.6, ease: "expo.out" }, 84.36);
+      tl.fromTo("#i5", { scale: 1 }, { scale: 1.05, duration: 30, ease: "none" }, 84.26);
+      tl.fromTo("#h50", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 84.8);
+      tl.fromTo("#t50", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 85.05);
+      tl.to("#s50", { opacity: 0, duration: 0.2, ease: "power2.in" }, 93.48);
+      tl.fromTo("#h51", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 93.9);
+      tl.fromTo("#t51", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 94.15);
+      tl.to("#s51", { opacity: 0, duration: 0.2, ease: "power2.in" }, 100.08);
+      tl.fromTo("#h52", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 100.45);
+      tl.fromTo("#t52", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 100.7);
+      tl.to("#s52", { opacity: 0, duration: 0.2, ease: "power2.in" }, 104.38);
+      tl.fromTo("#h53", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 104.75);
+      tl.fromTo("#t53", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 105);
+      tl.to("#s53", { opacity: 0, duration: 0.2, ease: "power2.in" }, 108.38);
+      tl.fromTo("#h54", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 108.8);
+      tl.fromTo("#t54", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 109.05);
+      tl.fromTo("#p5a", { scale: 0 }, { scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 98.4);
+      tl.fromTo("#l5a", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 98.6);
+      tl.fromTo(["#r5a", "#r5b"], { attr: { "stroke-dashoffset": 100 } }, { attr: { "stroke-dashoffset": 0 }, duration: 1.6, ease: "power2.inOut" }, 101.6);
+      tl.fromTo("#p5b", { scale: 0 }, { scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 103.1);
+      tl.fromTo("#l5b", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 103.3);
+      tl.fromTo("#f6", { opacity: 0, scale: 0.94, rotation: -0.8 }, { opacity: 1, scale: 1, rotation: 1.2, duration: 0.6, ease: "expo.out" }, 113.5);
+      tl.fromTo("#i6", { scale: 1 }, { scale: 1.06, duration: 12, ease: "none" }, 113.4);
+      tl.fromTo("#a6", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 116.75);
+      tl.fromTo("#b6", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 114);
+      tl.fromTo("#c6", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "expo.out" }, 118.9);
+      tl.fromTo("#d6", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 120.1);
+      tl.fromTo("#kc0", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 13.79);
+      tl.fromTo("#kt0", { opacity: 0, filter: "blur(12px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power4.out" }, 13.94);
+      tl.fromTo("#kc1", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 32.21);
+      tl.fromTo("#kt1", { opacity: 0, filter: "blur(12px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power4.out" }, 32.36);
+      tl.fromTo("#kc2", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 51.68);
+      tl.fromTo("#kt2", { opacity: 0, filter: "blur(12px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power4.out" }, 51.83);
+      tl.fromTo("#kc3", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 65.69);
+      tl.fromTo("#kt3", { opacity: 0, filter: "blur(12px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power4.out" }, 65.84);
+      tl.fromTo("#kc4", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 82.01);
+      tl.fromTo("#kt4", { opacity: 0, filter: "blur(12px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power4.out" }, 82.16);
+      tl.fromTo("#end > *", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out", stagger: 0.04 }, 122.41);
+      tl.set("#dot", { x: 1820 }, 0);
+      tl.to("#dot", { x: 300, duration: 0.9, ease: "power2.inOut" }, 16.14);
+      tl.to("#dot", { x: 1664.103, duration: 0.9, ease: "power2.inOut" }, 34.56);
+      tl.to("#dot", { x: 1664.103, duration: 0.9, ease: "power2.inOut" }, 54.03);
+      tl.to("#dot", { x: 1820, duration: 0.9, ease: "power2.inOut" }, 68.04);
+      tl.to("#dot", { x: 1820, duration: 0.9, ease: "power2.inOut" }, 84.36);
+      tl.to("#dot", { x: 1820, duration: 0.9, ease: "power2.inOut" }, 113.5);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
