@@ -1,0 +1,25 @@
+<template>
+  <style>
+    @font-face { font-family: "BricolageHF"; src: url("assets/fonts/bricolage-grotesque-latin-800-normal.woff2") format("woff2"); font-weight: 800; }
+    @font-face { font-family: "DMSansHF"; src: url("assets/fonts/dm-sans-latin-500-normal.woff2") format("woff2"); font-weight: 500; }
+    #root { position: absolute; inset: 0; }
+    #name-badge { position: absolute; left: 470px; top: 450px; width: 180px; height: 180px; }
+    #name-word { position: absolute; left: 690px; top: 508px; width: 760px; height: auto; }
+    #name-sub { position: absolute; left: 120px; right: 120px; top: 1018px; text-align: center; font-family: "DMSansHF"; font-weight: 500; font-size: 42px; color: #5A5D66; }
+  </style>
+  <div id="root" data-composition-id="name" data-width="1920" data-height="1080">
+    <img id="name-badge" class="clip" data-start="0" data-duration="0.9" src="assets/brand/logo-ikon-2026.png" alt="" />
+    <img id="name-word" class="clip" data-start="0" data-duration="0.9" src="assets/brand/wordmark-2026.png" alt="ammarcreava" />
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#name-badge", { scale: 0.25, filter: "blur(10px)" }, { scale: 1, filter: "blur(0px)", duration: 0.3, ease: "power3.out" }, 0);
+      // zoom through the badge into the phone close-up
+      tl.to(["#name-badge", "#name-word"], { scale: 3.2, opacity: 0, filter: "blur(14px)", duration: 0.16, ease: "power2.in" }, 0.74);
+      tl.set({}, {}, 0.9);
+      tl.fromTo("#name-word", { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.32, ease: "power3.out" }, 0.16);
+      window.__timelines["name"] = tl;
+    })();
+  </script>
+</template>

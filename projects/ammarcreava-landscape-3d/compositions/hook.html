@@ -1,0 +1,25 @@
+<template>
+  <style>
+    @font-face { font-family: "BricolageHF"; src: url("assets/fonts/bricolage-grotesque-latin-800-normal.woff2") format("woff2"); font-weight: 800; }
+    @font-face { font-family: "DMSansHF"; src: url("assets/fonts/dm-sans-latin-500-normal.woff2") format("woff2"); font-weight: 500; }
+    #root { position: absolute; inset: 0; font-family: "BricolageHF"; font-weight: 800; }
+    #hook-wrap { position: absolute; left: 160px; right: 160px; top: 380px; text-align: center; color: #fff; font-size: 150px; line-height: 1.02; letter-spacing: -0.035em; }
+    #hook-wrap span { display: inline-block; }
+    #hook-ai { color: #EC4899; }
+  </style>
+  <div id="root" data-composition-id="hook" data-width="1920" data-height="1080">
+    <div id="hook-wrap" class="clip" data-start="0" data-duration="0.9">
+      <span id="hook-w1">Nak belajar</span><br /><span id="hook-ai">AI?</span>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#hook-wrap", { scale: 1.06 }, { scale: 0.97, duration: 0.9, ease: "power1.out" }, 0);
+      tl.fromTo("#hook-ai", { opacity: 0, filter: "blur(8px)", scale: 1.25 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.15, ease: "power4.out" }, 0.18);
+      // morph into the logo: the question shrinks into the point the badge grows from
+      tl.to("#hook-wrap", { scale: 0.25, y: 60, opacity: 0, filter: "blur(10px)", duration: 0.16, ease: "power2.in" }, 0.74);
+      window.__timelines["hook"] = tl;
+    })();
+  </script>
+</template>

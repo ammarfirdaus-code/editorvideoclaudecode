@@ -1,0 +1,30 @@
+<template>
+  <style>
+    @font-face { font-family: "BricolageHF"; src: url("assets/fonts/bricolage-grotesque-latin-800-normal.woff2") format("woff2"); font-weight: 800; }
+    @font-face { font-family: "DMSansHF"; src: url("assets/fonts/dm-sans-latin-500-normal.woff2") format("woff2"); font-weight: 500; }
+    #root { position: absolute; inset: 0; font-family: "BricolageHF"; font-weight: 800; }
+    #tag1-l1, #tag1-l2 { position: absolute; font-size: 150px; line-height: 1; letter-spacing: -0.04em; color: #fff; white-space: nowrap; }
+    #tag1-l1 { left: 150px; top: 360px; }
+    #tag1-l2 { left: 250px; top: 520px; }
+  </style>
+  <div id="root" data-composition-id="tag1" data-width="1920" data-height="1080" data-layout-allow-overlap>
+    <div id="tag1-l1" class="clip" data-start="0" data-duration="1.8">Ebook AI</div>
+    <div id="tag1-l2" class="clip" data-start="0" data-duration="1.8">dalam BM</div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const ink = (t) => { const c = { D: "#FFFFFF", P: "#FFFFFF", W: "#1A1530" }; return c[t]; };
+      const plan = [[0,"D"]];
+      tl.fromTo("#tag1-l1", { opacity: 0, filter: "blur(10px)", scale: 1.08 }, { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.16, ease: "power4.out", transformOrigin: "0% 50%" }, 0);
+      tl.fromTo("#tag1-l2", { opacity: 0, x: 60, filter: "blur(10px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.22, ease: "expo.out" }, 0.3);
+      plan.forEach(([t, g]) => tl.set("#tag1-l1", { color: ink(g) }, t));
+      tl.set("#tag1-l2", { color: "#EC4899" }, 0);
+      plan.forEach(([t, g]) => { if (t >= 0.56) tl.set("#tag1-l2", { color: ink(g) }, t); });
+      tl.set("#tag1-l2", { color: ink(plan.filter(([t]) => t <= 0.56).pop()[1]) }, 0.56);
+      tl.to(["#tag1-l1", "#tag1-l2"], { opacity: 0, scaleX: 0.7, filter: "blur(10px)", duration: 0.15, ease: "power2.in" }, 1.65);
+      tl.set({}, {}, 1.8);
+      window.__timelines["tag1"] = tl;
+    })();
+  </script>
+</template>
