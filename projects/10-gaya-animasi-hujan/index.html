@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>10 Claude Animation Styles: purple white</title>
+<style>
+@font-face { font-family: 'Bricolage Grotesque'; font-weight: 700 800; src: url(fonts/BricolageGrotesque-800-normal.woff2) format('woff2'); font-display: block; }
+@font-face { font-family: 'DM Sans'; font-weight: 400 700; src: url(fonts/DMSans-500-normal.woff2) format('woff2'); font-display: block; }
+@font-face { font-family: 'Fraunces'; font-style: italic; font-weight: 600; src: url(fonts/Fraunces-600-italic.woff2) format('woff2'); font-display: block; }
+@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 600; src: url(fonts/Fraunces-600-italic.woff2) format('woff2'); font-display: block; }
+@font-face { font-family: 'Space Mono'; font-weight: 400 700; src: url(fonts/SpaceMono-700-normal.woff2) format('woff2'); font-display: block; }
+:root { --ink: #1c1233; --purple: #7c3aed; --purple2: #a855f7; --muted: #8b82a6; --line: #e6dffa; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #fff; }
+body { font-family: 'DM Sans', sans-serif; color: var(--ink); position: relative; }
+#bg { position: absolute; inset: 0; }
+.abs { position: absolute; }
+#head { left: 0; right: 0; top: 118px; text-align: center; }
+#head .l1 { font: 800 118px/1 'Bricolage Grotesque', sans-serif; letter-spacing: -2px; }
+#head .l1 .claude { font: italic 600 124px/1 'Fraunces', serif; color: var(--purple); letter-spacing: -1px; }
+#head .l1 .spark { color: var(--purple2); font-size: 84px; vertical-align: 38px; display: inline-block; }
+#head .l2 { font: 800 106px/1.08 'Bricolage Grotesque', sans-serif; letter-spacing: -1.5px; margin-top: 4px; }
+#head .l2 i { font-style: italic; }
+#head .l2 span.reg { font-weight: 700; font-family: 'DM Sans'; letter-spacing: -2px; }
+#head .l3 { font-size: 38px; color: var(--muted); margin-top: 12px; letter-spacing: 0.5px; }
+.ch { display: inline-block; }
+#list { left: 64px; top: 640px; width: 440px; }
+.row { height: 66px; display: flex; align-items: center; font-size: 39px; font-weight: 700; color: #b9b1cf; white-space: nowrap; position: relative; }
+.row .n { width: 72px; font-weight: 500; color: #a79fbf; }
+.row.on { color: var(--ink); }
+.row.on .n { color: var(--purple); font-weight: 700; }
+.row.done { color: #6f6789; }
+.row .bar { height: 14px; width: 150px; border-radius: 7px; background: linear-gradient(90deg, #ece6fb, #d8cdf6, #ece6fb); background-size: 200% 100%; }
+#top3 { left: 46px; top: 1102px; width: 6px; height: 186px; border-radius: 3px; background: var(--purple); }
+#top3tag { left: 64px; top: 1302px; background: var(--purple); color: #fff; font: 700 24px/1 'DM Sans'; padding: 9px 16px; border-radius: 30px; letter-spacing: 1px; }
+#card { left: 526px; top: 560px; width: 500px; height: 870px; border-radius: 36px; overflow: hidden; background: #120a24;
+  box-shadow: 0 30px 80px rgba(124,58,237,0.35), 0 0 0 6px #fff, 0 0 0 8px #e3d6fd; }
+#card canvas { width: 500px; height: 870px; display: block; }
+#flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+#pill { left: 50%; top: 1530px; height: 76px; padding: 0 34px 0 28px; border-radius: 40px; background: #fff; border: 2px solid var(--line);
+  box-shadow: 0 10px 30px rgba(124,58,237,0.15); display: flex; align-items: center; gap: 16px; font-size: 34px; font-weight: 700; white-space: nowrap; transform: translateX(-50%); }
+#pill .dot { width: 16px; height: 16px; border-radius: 50%; background: var(--purple); box-shadow: 0 0 0 6px rgba(124,58,237,0.15); }
+#dots { left: 0; right: 0; top: 1708px; display: flex; justify-content: center; gap: 18px; }
+#dots i { width: 14px; height: 14px; border-radius: 50%; background: #ddd3f7; display: block; }
+#dots i.on { background: var(--purple); }
+#dots i.cur { background: var(--purple); transform: scale(1.5); box-shadow: 0 0 0 5px rgba(124,58,237,0.18); }
+.thumb { width: 184px; height: 320px; border-radius: 22px; overflow: hidden; box-shadow: 0 14px 34px rgba(124,58,237,0.28), 0 0 0 4px #fff; }
+.thumb canvas { width: 184px; height: 320px; display: block; }
+#outro { left: 0; right: 0; top: 0; bottom: 0; pointer-events: none; }
+.center { left: 0; right: 0; text-align: center; }
+#want { top: 760px; }
+#want .a { font: 800 112px/1.05 'Bricolage Grotesque'; letter-spacing: -2px; }
+#want .b { font: italic 600 128px/1.1 'Fraunces', serif; color: var(--purple); }
+#handle { left: 50%; top: 690px; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; padding: 10px 14px 10px 10px; border-radius: 50px; background: #fff; border: 2px solid var(--line); box-shadow: 0 10px 30px rgba(124,58,237,0.15); font-size: 32px; font-weight: 700; }
+#handle img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; background: #f3edff; }
+#handle .f { background: var(--purple); color: #fff; padding: 10px 20px; border-radius: 30px; font-size: 26px; }
+#comment { top: 820px; }
+#comment .a { font: 800 132px/1.05 'Bricolage Grotesque'; letter-spacing: -2px; }
+#comment .b { font: italic 600 230px/1.05 'Fraunces', serif; color: var(--purple); letter-spacing: -4px; }
+#dm { left: 50%; top: 1240px; transform: translateX(-50%); }
+</style>
+</head>
+<body>
+<canvas id="bg" width="1080" height="1920"></canvas>
+<div id="head" class="abs">
+  <div class="l1"><span class="ch">10</span> <span class="claude"><span class="ch">C</span><span class="ch">l</span><span class="ch">a</span><span class="ch">u</span><span class="ch">d</span><span class="ch">e</span></span><span class="spark ch">✳</span></div>
+  <div class="l2"><i class="ch">Animation</i> <span class="reg ch">styles</span></div>
+  <div class="l3 ch">(To Go Viral)</div>
+</div>
+<div id="list" class="abs"></div>
+<div id="top3" class="abs"></div>
+<div id="top3tag" class="abs">MY TOP 3</div>
+<div id="card" class="abs"><canvas id="cv" width="500" height="870"></canvas><div id="flash"></div></div>
+<div id="pill" class="abs"><span class="dot"></span><span class="txt"></span></div>
+<div id="dots" class="abs"></div>
+<div id="outro" class="abs">
+  <div id="thumbs"></div>
+  <div id="want" class="abs center"><div class="a">Want all 10</div><div class="b">prompts?</div></div>
+  <div id="handle" class="abs"><img src="assets/logo-af.png" alt=""><span>@ammarcreava</span><span class="f">Follow</span></div>
+  <div id="comment" class="abs center"><div class="a">Comment</div><div class="b">“Rain”</div></div>
+  <div id="dm" class="abs" style="height:76px;padding:0 34px 0 28px;border-radius:40px;background:#fff;border:2px solid var(--line);box-shadow:0 10px 30px rgba(124,58,237,0.15);display:flex;align-items:center;gap:14px;font-size:34px;font-weight:700;white-space:nowrap;"><span style="color:var(--purple)">➤</span>Sent straight to your DM</div>
+</div>
+<script src="scenes.js"></script>
+<script>
+const { STYLES, drawStyle } = window.RAIN;
+const T0 = 6.0, D = 4.1, TOUT = T0 + D * 10, DURATION = 55.0;
+window.DURATION = DURATION;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = (x) => { x = clamp(x); return 1 - Math.pow(1 - x, 3); };
+const back = (x) => { x = clamp(x); const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const $ = (s) => document.querySelector(s);
+
+// background: white with lavender glows + drifting specks
+const bg = $('#bg').getContext('2d');
+function drawBg(t) {
+  bg.fillStyle = '#fdfcff'; bg.fillRect(0, 0, 1080, 1920);
+  const blobs = [[160, 380, 620, 'rgba(168,85,247,0.10)'], [980, 1250, 700, 'rgba(124,58,237,0.09)'], [300, 1800, 520, 'rgba(196,160,255,0.12)']];
+  blobs.forEach(([x, y, r, c], i) => { const g = bg.createRadialGradient(x + Math.sin(t * 0.3 + i) * 40, y, 0, x, y, r); g.addColorStop(0, c); g.addColorStop(1, 'rgba(255,255,255,0)'); bg.fillStyle = g; bg.fillRect(0, 0, 1080, 1920); });
+  for (let i = 0; i < 70; i++) {
+    const h = (n) => { const s = Math.sin(n * 91.3 + 7.1) * 43758.5; return s - Math.floor(s); };
+    const x = h(i) * 1080, y = (h(i + 1) * 1920 - t * (8 + h(i + 2) * 14) + 1920 * 4) % 1920;
+    bg.fillStyle = `rgba(124,58,237,${0.08 + h(i + 3) * 0.18})`; bg.beginPath(); bg.arc(x, y, 1.5 + h(i + 4) * 2.5, 0, Math.PI * 2); bg.fill();
+  }
+}
+
+// list rows
+const list = $('#list');
+const rows = STYLES.map((s, i) => { const r = document.createElement('div'); r.className = 'row'; r.innerHTML = `<span class="n">${i + 1})</span><span class="lb"></span>`; list.appendChild(r); return r; });
+const dots = STYLES.map(() => { const d = document.createElement('i'); $('#dots').appendChild(d); return d; });
+const chars = [...document.querySelectorAll('#head .ch')];
+
+// outro thumbs
+const thumbs = STYLES.map((s, i) => {
+  const d = document.createElement('div'); d.className = 'thumb abs';
+  d.innerHTML = '<canvas width="184" height="320"></canvas>'; $('#thumbs').appendChild(d);
+  const row = i < 5 ? 0 : 1, col = i % 5;
+  return { el: d, ctx: d.firstChild.getContext('2d'), x: 50 + col * 200, y: row ? 1490 : 120 };
+});
+const cv = $('#cv').getContext('2d');
+const pill = $('#pill'), pillTxt = $('#pill .txt');
+
+function pillState(t) {
+  const segs = [[1.8, 4.2, 'Wait for #8 🔥'], [4.2, T0 + 0.2, 'Same rain scene']];
+  STYLES.forEach((s, i) => segs.push([T0 + i * D + 0.45, T0 + (i + 1) * D - 0.1, i === 6 ? 'Next styles = next level' : s.cap]));
+  for (const [a, b, txt] of segs) if (t >= a && t < b) return { txt, k: ease((t - a) / 0.3) * ease((b - t) / 0.2) };
+  return null;
+}
+
+window.seek = function (t) {
+  drawBg(t);
+  const out = t >= TOUT;
+  const outK = ease((t - TOUT) / 0.45);
+  // header chars
+  chars.forEach((c, i) => {
+    const k = ease((t - 0.1 - i * 0.05) / 0.45);
+    c.style.opacity = k * (1 - outK); c.style.transform = `translateY(${(1 - k) * 40 - outK * 60}px)`; c.style.filter = `blur(${(1 - k) * 10}px)`;
+  });
+  const cur = t < T0 ? -1 : Math.min(9, Math.floor((t - T0) / D));
+  // list
+  rows.forEach((r, i) => {
+    const k = ease((t - 0.9 - i * 0.07) / 0.4);
+    r.style.opacity = k * (1 - outK); r.style.transform = `translateX(${(1 - k) * -30 - outK * 80}px)`;
+    const lb = r.querySelector('.lb');
+    const name = STYLES[i].name;
+    let html = '';
+    if (i < cur) html = name;
+    else if (i === cur) { const n = Math.floor((t - (T0 + i * D)) / 0.035); html = name.slice(0, clamp(n, 0, name.length)); }
+    else if (cur === 2 || cur === 6) html = '<span class="bar" style="display:block;background-position:' + ((t * 120) % 200) + '% 0"></span>';
+    if (lb._h !== html) { lb.innerHTML = html; lb._h = html; }
+    r.className = 'row' + (i === cur ? ' on' : i < cur ? ' done' : '');
+  });
+  const top3k = ease((t - (T0 + 7 * D)) / 0.4) * (1 - outK);
+  $('#top3').style.opacity = top3k; $('#top3').style.transform = `scaleY(${top3k})`;
+  $('#top3tag').style.opacity = top3k; $('#top3tag').style.transform = `scale(${0.6 + 0.4 * back((t - (T0 + 7 * D)) / 0.5)})`;
+  // card
+  let si, lt, sStart;
+  if (t < T0) {
+    if (t < 3.4) { si = 9; sStart = 1.4; } else if (t < 4.8) { si = 7; sStart = 3.4; } else { si = 0; sStart = 4.8; }
+  } else { si = cur; sStart = T0 + cur * D; }
+  lt = t - sStart;
+  const cardIn = back((t - 1.4) / 0.6);
+  const pop = 1 - ease(lt / 0.35);
+  const card = $('#card');
+  if (!out || outK < 1) {
+    cv.setTransform(1, 0, 0, 1, 0, 0); cv.clearRect(0, 0, 500, 870);
+    drawStyle(cv, si, Math.max(0, lt), 500, 870);
+  }
+  card.style.opacity = clamp((t - 1.4) / 0.25) * (1 - outK);
+  card.style.transform = `scale(${(0.7 + 0.3 * cardIn) * (1 + pop * 0.05) * (1 - outK * 0.3)}) rotate(${pop * (si % 2 ? 1.2 : -1.2)}deg)`;
+  $('#flash').style.opacity = t >= 1.6 ? pop * 0.55 : 0;
+  // pill
+  const ps = out ? null : pillState(t);
+  pill.style.opacity = ps ? ps.k : 0;
+  if (ps) { if (pillTxt.textContent !== ps.txt) pillTxt.textContent = ps.txt; pill.style.transform = `translateX(-50%) translateY(${(1 - ps.k) * 20}px)`; }
+  // dots
+  dots.forEach((d, i) => { d.className = i < cur ? 'on' : i === cur ? 'cur' : ''; });
+  $('#dots').style.opacity = clamp((t - 1.2) / 0.4) * (1 - outK);
+  // outro
+  $('#outro').style.opacity = out ? 1 : 0;
+  if (out) {
+    const ot = t - TOUT;
+    thumbs.forEach((th, i) => {
+      const k = ease((ot - 0.1 - i * 0.06) / 0.6);
+      const sx = 526 + 250 - 92, sy = 560 + 435 - 160;
+      const x = sx + (th.x - sx) * k, y = sy + (th.y - sy) * k;
+      th.el.style.left = x + 'px'; th.el.style.top = y + 'px';
+      th.el.style.opacity = k; th.el.style.transform = `scale(${0.6 + 0.4 * k}) rotate(${(1 - k) * (i - 5) * 4 + Math.sin(ot * 1.5 + i) * 1.2}deg)`;
+      th.ctx.setTransform(1, 0, 0, 1, 0, 0); th.ctx.clearRect(0, 0, 184, 320);
+      drawStyle(th.ctx, i, ot + i * 0.37 + 1.5, 184, 320);
+    });
+    const wa = ease((ot - 0.6) / 0.5) * (1 - ease((ot - 3.2) / 0.35));
+    $('#want').style.opacity = wa; $('#want').style.transform = `translateY(${(1 - wa) * 40}px) scale(${0.9 + 0.1 * wa})`;
+    const hk = back((ot - 3.6) / 0.5);
+    $('#handle').style.opacity = clamp((ot - 3.6) / 0.2); $('#handle').style.transform = `translateX(-50%) scale(${hk})`;
+    const ck = ease((ot - 3.8) / 0.45), rk = back((ot - 4.1) / 0.55);
+    $('#comment .a').style.opacity = ck; $('#comment .a').style.transform = `translateY(${(1 - ck) * 40}px)`;
+    $('#comment .b').style.opacity = clamp((ot - 4.1) / 0.2); $('#comment .b').style.transform = `scale(${rk * (1 + Math.sin(ot * 4) * 0.015)})`;
+    const dk = ease((ot - 4.9) / 0.4);
+    $('#dm').style.opacity = dk; $('#dm').style.transform = `translateX(-50%) translateY(${(1 - dk) * 30}px)`;
+  }
+};
+Promise.all([
+  document.fonts.load("800 50px 'Bricolage Grotesque'"), document.fonts.load("italic 600 50px 'Fraunces'"),
+  document.fonts.load("500 50px 'DM Sans'"), document.fonts.load("700 50px 'Space Mono'"),
+  new Promise((r) => { const im = document.querySelector('#handle img'); im.complete ? r() : (im.onload = im.onerror = r); }),
+]).then(() => { window.seek(0); window.READY = true; });
+// live preview when opened in a browser
+if (!navigator.webdriver) { const s = performance.now(); (function loop() { if (window.READY) window.seek(((performance.now() - s) / 1000) % DURATION); requestAnimationFrame(loop); })(); }
+</script>
+</body>
+</html>

@@ -20,3 +20,7 @@ projects/*/*/stills/
 projects/*/sheet_*.jpg
 projects/*/*/render.log
 projects/*/*/timeline.js
+projects/*/stills/
+projects/*/render.log
+projects/*/cards.jpg
+projects/*/sheet_check.jpg
