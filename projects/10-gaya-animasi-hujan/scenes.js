@@ -4,6 +4,7 @@
   const TAU = Math.PI * 2;
   const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
   const lerp = (a, b, k) => a + (b - a) * k;
+  const T = (k, d) => (window.SCENE_TXT && window.SCENE_TXT[k]) || d; // per-language in-scene labels
 
   // ---- shared geometry (unit u = H/100) ----------------------------------
   function pose(W, H, t, o = {}) {
@@ -195,7 +196,7 @@
     for (let i = 0; i < 6; i++) { c.fillStyle = cols[i]; c.fillRect(Math.round(w * 0.06 + i * w * 0.155), Math.round(h * 0.92), 6, 3); c.fillStyle = '#ddd'; c.fillRect(Math.round(w * 0.06 + i * w * 0.155) + 3, Math.round(h * 0.92) + 3, 1, 3); }
     ctx.imageSmoothingEnabled = false; ctx.drawImage(b, 0, 0, w * px, h * px); ctx.imageSmoothingEnabled = true;
     ctx.fillStyle = '#1b1240'; ctx.font = `700 ${Math.round(W * 0.034)}px 'Space Mono', monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('RAIN QUEST', W * 0.5, H * 0.08 * 1 + px * 2.5);
+    ctx.fillText(T('quest', 'RAIN QUEST'), W * 0.5, H * 0.08 * 1 + px * 2.5);
     ctx.fillStyle = '#fff'; ctx.font = `700 ${Math.round(W * 0.028)}px 'Space Mono', monospace`;
     ctx.fillText('+10', P.x * px + W * 0.12, (P.head.y) * px + Math.sin(t * 6) * 6);
   }
@@ -214,9 +215,9 @@
     for (let i = 0; i < 160; i++) { ctx.fillStyle = `rgba(255,255,255,${0.03 + hash(i) * 0.04})`; ctx.fillRect(hash(i + 1) * W, hash(i + 2) * H, W * 0.05 * hash(i + 3), 2); }
     const jit = Math.floor(t * 8);
     ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    ctx.font = `600 italic ${Math.round(W * 0.085)}px 'Fraunces', serif`; ctx.fillText('Rainy Night 101', W * 0.08, H * 0.1);
+    ctx.font = `600 italic ${Math.round(W * 0.085)}px 'Fraunces', serif`; ctx.fillText(T('night', 'Rainy Night 101'), W * 0.08, H * 0.1);
     ctx.font = `500 ${Math.round(W * 0.04)}px 'Space Mono', monospace`; ctx.fillStyle = 'rgba(230,220,255,0.75)';
-    ctx.fillText('UMBRELLA + RAIN', W * 0.12, H * 0.16);
+    ctx.fillText(T('umbRain', 'UMBRELLA + RAIN'), W * 0.12, H * 0.16);
     const P = pose(W, H, t);
     const u = P.u;
     // ground line + lamp
@@ -232,7 +233,7 @@
     const cp = canopyPath(P); ctx.fillStyle = 'rgba(200,140,255,0.45)'; ctx.fill(cp); chalkStroke(ctx, cp, u * 0.55, '#e7c8ff', jit + 9);
     // label arrows
     const ar = new Path2D(); ar.moveTo(W * 0.78, H * 0.2); ar.quadraticCurveTo(W * 0.85, H * 0.26, P.umb.x + P.umb.R * 0.6, P.umb.y - P.umb.R * 0.4); chalkStroke(ctx, ar, u * 0.35, '#fff', jit + 10);
-    ctx.fillStyle = '#fff'; ctx.font = `500 ${Math.round(W * 0.035)}px 'Space Mono', monospace`; ctx.fillText('umbrella', W * 0.66, H * 0.195);
+    ctx.fillStyle = '#fff'; ctx.font = `500 ${Math.round(W * 0.035)}px 'Space Mono', monospace`; ctx.fillText(T('umbLow', 'umbrella'), W * 0.66, H * 0.195);
     // chalk rain dashes
     rain(ctx, W, H, t, { n: 60, color: 'rgba(255,255,255,0.55)', w: u * 0.35, len: H * 0.025, speed: H * 0.9 });
     // chalk tray
@@ -354,7 +355,7 @@
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, 0, W * 0.27, H * 0.045, 0, 0, TAU); ctx.fill(); ctx.lineWidth = W * 0.01; ctx.stroke();
       ctx.beginPath(); ctx.moveTo(-W * 0.15, H * 0.035); ctx.lineTo(-W * 0.24, H * 0.07); ctx.lineTo(-W * 0.06, H * 0.04); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#111'; ctx.font = `700 italic ${Math.round(W * 0.055)}px 'Bricolage Grotesque', sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('Almost home...', 0, 0); ctx.restore();
+      ctx.fillText(T('almost', 'Almost home...'), 0, 0); ctx.restore();
     }
   }
 
@@ -395,9 +396,9 @@
     ctx.strokeStyle = 'rgba(180,140,255,0.8)'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
     ctx.beginPath(); ctx.moveTo(P.umb.x + P.umb.R + u * 3, P.umb.y - P.umb.R * 0.5); ctx.lineTo(P.umb.x + P.umb.R + u * 3, P.gy); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = '#f2efff'; ctx.font = `700 ${Math.round(W * 0.028)}px 'Space Mono', monospace`; ctx.textAlign = 'left';
-    ctx.fillText('UMBRELLA', P.umb.x + P.umb.R * 0.4, P.umb.y - P.umb.R * 0.75);
+    ctx.fillText(T('umbUp', 'UMBRELLA'), P.umb.x + P.umb.R * 0.4, P.umb.y - P.umb.R * 0.75);
     ctx.fillText('h = 1.62m', P.umb.x + P.umb.R + u * 4, P.gy - u * 20);
-    ctx.fillText('RAIN  ↓  9.8 m/s', W * 0.06, H * 0.08);
+    ctx.fillText(T('rainDim', 'RAIN  ↓  9.8 m/s'), W * 0.06, H * 0.08);
     ctx.beginPath(); ctx.moveTo(W * 0.04, P.gy); ctx.lineTo(W * 0.96, P.gy); ctx.strokeStyle = '#f2efff'; ctx.stroke();
     // rain as dotted ticks
     ctx.fillStyle = 'rgba(242,239,255,0.7)';

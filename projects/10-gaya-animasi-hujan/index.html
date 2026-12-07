@@ -58,6 +58,9 @@ body { font-family: 'DM Sans', sans-serif; color: var(--ink); position: relative
 #comment .a { font: 800 132px/1.05 'Bricolage Grotesque'; letter-spacing: -2px; }
 #comment .b { font: italic 600 230px/1.05 'Fraunces', serif; color: var(--purple); letter-spacing: -4px; }
 #dm { left: 50%; top: 1240px; transform: translateX(-50%); }
+#comment .b.hujan { font-size: 196px; letter-spacing: 0; margin-top: 6px; }
+#url { left: 50%; top: 1344px; transform: translateX(-50%); display: none; align-items: center; gap: 14px; height: 80px; padding: 0 40px; border-radius: 40px;
+  background: linear-gradient(90deg, #7c3aed, #a855f7); color: #fff; font: 800 40px/1 'Bricolage Grotesque'; letter-spacing: 0.5px; box-shadow: 0 14px 34px rgba(124,58,237,0.35); }
 </style>
 </head>
 <body>
@@ -79,10 +82,42 @@ body { font-family: 'DM Sans', sans-serif; color: var(--ink); position: relative
   <div id="handle" class="abs"><img src="assets/logo-af.png" alt=""><span>@ammarcreava</span><span class="f">Follow</span></div>
   <div id="comment" class="abs center"><div class="a">Comment</div><div class="b">“Rain”</div></div>
   <div id="dm" class="abs" style="height:76px;padding:0 34px 0 28px;border-radius:40px;background:#fff;border:2px solid var(--line);box-shadow:0 10px 30px rgba(124,58,237,0.15);display:flex;align-items:center;gap:14px;font-size:34px;font-weight:700;white-space:nowrap;"><span style="color:var(--purple)">➤</span>Sent straight to your DM</div>
+  <div id="url" class="abs"><span class="globe">🌐</span>ammarcreava.my</div>
 </div>
+<script>
+// Language: index.html?lang=ms for Bahasa Melayu (default English)
+window.LANG = new URLSearchParams(location.search).get('lang') || 'en';
+window.I18N = {
+  ms: {
+    scene: { quest: 'MISI HUJAN', night: 'Malam Hujan 101', umbRain: 'PAYUNG + HUJAN', umbLow: 'payung', almost: 'Dah nak sampai...', umbUp: 'PAYUNG', rainDim: 'HUJAN  ↓  9.8 m/s' },
+    names: ['Misi 8-Bit', 'Lakaran Kapur', 'Neon Emas', 'Konsol Retro', 'Komik Pop', 'Poster Rata', 'Rajah Garisan', '3D Sinematik', 'Blok Mainan', '3D Lembut'],
+    caps: ['Vibe game piksel retro', 'Estetik papan hitam kelas', 'Garisan bercahaya yang kemas', 'Rasa game low-poly klasik', 'Tenaga buku komik', 'Minimal, sedia jadi poster', 'Gaya pelan teknikal', 'Cahaya + hujan = sinema', 'Dibina blok demi blok', 'Lembut, selesa, matte'],
+    wait: 'Tunggu #8 🔥', same: 'Babak hujan yang sama', next: 'Gaya seterusnya lagi gempak', top3: 'TOP 3 SAYA',
+    l2: '<i class="ch">Gaya</i> <span class="reg ch">animasi</span>', l3: '(Untuk Viral)',
+    want: '<div class="a">Nak belajar</div><div class="a">buat video</div><div class="b">macam ni?</div>',
+    comment: '<div class="a">Komen</div><div class="b hujan">“HUJAN”</div>',
+    dm: '<span style="color:var(--purple)">📘</span>Ebook <b style="color:var(--purple)">PERCUMA</b>&nbsp;terus ke DM',
+    url: true,
+  },
+};
+window.TXT = window.I18N[window.LANG] || null;
+if (window.TXT) window.SCENE_TXT = window.TXT.scene;
+</script>
 <script src="scenes.js"></script>
 <script>
 const { STYLES, drawStyle } = window.RAIN;
+const TX = window.TXT;
+if (TX) {
+  STYLES.forEach((s, i) => { s.name = TX.names[i]; s.cap = TX.caps[i]; });
+  document.querySelector('#head .l2').innerHTML = TX.l2;
+  document.querySelector('#head .l3').textContent = TX.l3;
+  document.querySelector('#top3tag').textContent = TX.top3;
+  document.querySelector('#want').innerHTML = TX.want;
+  document.querySelector('#comment').innerHTML = TX.comment;
+  document.querySelector('#dm').innerHTML = TX.dm;
+  document.querySelector('#url').style.display = TX.url ? 'flex' : 'none';
+  document.documentElement.lang = window.LANG;
+}
 const T0 = 6.0, D = 4.1, TOUT = T0 + D * 10, DURATION = 55.0;
 window.DURATION = DURATION;
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -120,8 +155,8 @@ const cv = $('#cv').getContext('2d');
 const pill = $('#pill'), pillTxt = $('#pill .txt');
 
 function pillState(t) {
-  const segs = [[1.8, 4.2, 'Wait for #8 🔥'], [4.2, T0 + 0.2, 'Same rain scene']];
-  STYLES.forEach((s, i) => segs.push([T0 + i * D + 0.45, T0 + (i + 1) * D - 0.1, i === 6 ? 'Next styles = next level' : s.cap]));
+  const segs = [[1.8, 4.2, TX ? TX.wait : 'Wait for #8 🔥'], [4.2, T0 + 0.2, TX ? TX.same : 'Same rain scene']];
+  STYLES.forEach((s, i) => segs.push([T0 + i * D + 0.45, T0 + (i + 1) * D - 0.1, i === 6 ? (TX ? TX.next : 'Next styles = next level') : s.cap]));
   for (const [a, b, txt] of segs) if (t >= a && t < b) return { txt, k: ease((t - a) / 0.3) * ease((b - t) / 0.2) };
   return null;
 }
@@ -197,6 +232,8 @@ window.seek = function (t) {
     $('#comment .b').style.opacity = clamp((ot - 4.1) / 0.2); $('#comment .b').style.transform = `scale(${rk * (1 + Math.sin(ot * 4) * 0.015)})`;
     const dk = ease((ot - 4.9) / 0.4);
     $('#dm').style.opacity = dk; $('#dm').style.transform = `translateX(-50%) translateY(${(1 - dk) * 30}px)`;
+    const uk = back((ot - 5.4) / 0.5);
+    $('#url').style.opacity = clamp((ot - 5.4) / 0.2); $('#url').style.transform = `translateX(-50%) scale(${uk * (1 + Math.sin(ot * 5) * 0.02)})`;
   }
 };
 Promise.all([

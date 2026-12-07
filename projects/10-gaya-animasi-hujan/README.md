@@ -15,7 +15,11 @@ Gaya: 8-Bit Quest, Chalk Doodle, Golden Neon, Retro Console, Pop Comic, Flat Pos
 python3 build_audio.py          # audio.wav: lo-fi + hujan + tick setiap tukar gaya (numpy sahaja)
 node render.js                  # -> 10-claude-animation-styles-ungu.mp4
 node render.js --stills 8,37,50 # semak frame pantas
+node render.js --lang ms        # versi BM -> 10-gaya-animasi-claude-ungu-ms.mp4
 ```
-Buka `index.html` dalam pelayar untuk pratonton langsung.
+Buka `index.html` (atau `index.html?lang=ms`) dalam pelayar untuk pratonton langsung.
+
+## Versi BM (`--lang ms`)
+Semua teks dalam Bahasa Melayu ("10 Claude✳ Gaya animasi (Untuk Viral)", nama gaya, kapsyen dan label dalam babak). CTA penutup: "Nak belajar buat video macam ni?", kemudian "Komen “HUJAN”", "Ebook PERCUMA terus ke DM" dan butang **ammarcreava.my**. Teks BM ada dalam `window.I18N.ms` dalam `index.html`.
 
 Tukar teks: tajuk dan CTA dalam `index.html`, nama gaya dan kapsyen pil dalam `STYLES` di hujung `scenes.js`. Masa ditetapkan oleh `T0`, `D` dan `DURATION` dalam `index.html` dan `build_audio.py`.
