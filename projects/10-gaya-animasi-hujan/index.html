@@ -58,6 +58,17 @@ body { font-family: 'DM Sans', sans-serif; color: var(--ink); position: relative
 #comment .a { font: 800 132px/1.05 'Bricolage Grotesque'; letter-spacing: -2px; }
 #comment .b { font: italic 600 230px/1.05 'Fraunces', serif; color: var(--purple); letter-spacing: -4px; }
 #dm { left: 50%; top: 1240px; transform: translateX(-50%); }
+body.cover #handle { top: 600px; }
+body.cover #comment { top: 680px; }
+body.cover #dm { left: 430px; top: 1214px; }
+body.cover #url { left: 430px; top: 1312px; }
+#cover { left: 150px; top: 1066px; width: 230px; height: 328px; display: none; }
+#cover img { width: 230px; height: 328px; border-radius: 10px 18px 18px 10px; display: block; box-shadow: 0 24px 50px rgba(76,29,149,0.45), inset 0 0 0 1px rgba(255,255,255,0.3); }
+#cover .spine { position: absolute; left: 0; top: 0; bottom: 0; width: 14px; border-radius: 10px 0 0 10px; background: linear-gradient(90deg, rgba(0,0,0,0.25), rgba(255,255,255,0.15), rgba(0,0,0,0)); }
+#cover .stk { position: absolute; right: -34px; top: -30px; width: 128px; height: 128px; border-radius: 50%; background: #ffd23f; color: #1c1233; display: flex; align-items: center; justify-content: center; text-align: center;
+  font: 800 25px/1.05 'Bricolage Grotesque'; transform: rotate(14deg); box-shadow: 0 10px 24px rgba(0,0,0,0.2); border: 4px solid #fff; }
+#ebname { left: 430px; top: 1068px; display: none; font: 800 46px/1.08 'Bricolage Grotesque'; letter-spacing: -1px; color: var(--ink); }
+#ebname small { display: block; font: 700 26px/1 'DM Sans'; color: var(--purple); letter-spacing: 2px; margin-bottom: 10px; }
 #comment .b.hujan { font-size: 196px; letter-spacing: 0; margin-top: 6px; }
 #url { left: 50%; top: 1344px; transform: translateX(-50%); display: none; align-items: center; gap: 14px; height: 80px; padding: 0 40px; border-radius: 40px;
   background: linear-gradient(90deg, #7c3aed, #a855f7); color: #fff; font: 800 40px/1 'Bricolage Grotesque'; letter-spacing: 0.5px; box-shadow: 0 14px 34px rgba(124,58,237,0.35); }
@@ -82,6 +93,8 @@ body { font-family: 'DM Sans', sans-serif; color: var(--ink); position: relative
   <div id="handle" class="abs"><img src="assets/logo-af.png" alt=""><span>@ammarcreava</span><span class="f">Follow</span></div>
   <div id="comment" class="abs center"><div class="a">Comment</div><div class="b">“Rain”</div></div>
   <div id="dm" class="abs" style="height:76px;padding:0 34px 0 28px;border-radius:40px;background:#fff;border:2px solid var(--line);box-shadow:0 10px 30px rgba(124,58,237,0.15);display:flex;align-items:center;gap:14px;font-size:34px;font-weight:700;white-space:nowrap;"><span style="color:var(--purple)">➤</span>Sent straight to your DM</div>
+  <div id="cover" class="abs"><img src="assets/panduan-claude-pemula.jpg" alt=""><span class="spine"></span><span class="stk">EBOOK<br>PERCUMA</span></div>
+  <div id="ebname" class="abs"><small>EBOOK</small>Panduan Claude<br>Pemula</div>
   <div id="url" class="abs"><span class="globe">🌐</span>ammarcreava.my</div>
 </div>
 <script>
@@ -98,6 +111,7 @@ window.I18N = {
     comment: '<div class="a">Komen</div><div class="b hujan">“HUJAN”</div>',
     dm: '<span style="color:var(--purple)">📘</span>Ebook <b style="color:var(--purple)">PERCUMA</b>&nbsp;terus ke DM',
     url: true,
+    cover: true,
   },
 };
 window.TXT = window.I18N[window.LANG] || null;
@@ -107,6 +121,8 @@ if (window.TXT) window.SCENE_TXT = window.TXT.scene;
 <script>
 const { STYLES, drawStyle } = window.RAIN;
 const TX = window.TXT;
+const $c = (q) => document.querySelector(q);
+const COVER = !!(TX && TX.cover);
 if (TX) {
   STYLES.forEach((s, i) => { s.name = TX.names[i]; s.cap = TX.caps[i]; });
   document.querySelector('#head .l2').innerHTML = TX.l2;
@@ -117,6 +133,7 @@ if (TX) {
   document.querySelector('#dm').innerHTML = TX.dm;
   document.querySelector('#url').style.display = TX.url ? 'flex' : 'none';
   document.documentElement.lang = window.LANG;
+  if (TX.cover) { document.body.classList.add('cover'); $c('#cover').style.display = 'block'; $c('#ebname').style.display = 'block'; }
 }
 const T0 = 6.0, D = 4.1, TOUT = T0 + D * 10, DURATION = 55.0;
 window.DURATION = DURATION;
@@ -231,15 +248,24 @@ window.seek = function (t) {
     $('#comment .a').style.opacity = ck; $('#comment .a').style.transform = `translateY(${(1 - ck) * 40}px)`;
     $('#comment .b').style.opacity = clamp((ot - 4.1) / 0.2); $('#comment .b').style.transform = `scale(${rk * (1 + Math.sin(ot * 4) * 0.015)})`;
     const dk = ease((ot - 4.9) / 0.4);
-    $('#dm').style.opacity = dk; $('#dm').style.transform = `translateX(-50%) translateY(${(1 - dk) * 30}px)`;
+    $('#dm').style.opacity = dk; $('#dm').style.transform = `${COVER ? '' : 'translateX(-50%) '}translateY(${(1 - dk) * 30}px)`;
     const uk = back((ot - 5.4) / 0.5);
-    $('#url').style.opacity = clamp((ot - 5.4) / 0.2); $('#url').style.transform = `translateX(-50%) scale(${uk * (1 + Math.sin(ot * 5) * 0.02)})`;
+    $('#url').style.opacity = clamp((ot - 5.4) / 0.2); $('#url').style.transform = `${COVER ? '' : 'translateX(-50%) '}scale(${uk * (1 + Math.sin(ot * 5) * 0.02)})`; $('#url').style.transformOrigin = COVER ? 'left center' : 'center';
+    if (COVER) {
+      const ck2 = back((ot - 4.3) / 0.6);
+      $('#cover').style.opacity = clamp((ot - 4.3) / 0.2);
+      $('#cover').style.transform = `translateY(${(1 - ck2) * 120}px) rotate(${-6 + (1 - ck2) * -14 + Math.sin(ot * 1.6) * 1.2}deg) scale(${0.7 + 0.3 * ck2})`;
+      const sk = back((ot - 5.0) / 0.4);
+      $('#cover .stk').style.transform = `rotate(${14 + Math.sin(ot * 3) * 4}deg) scale(${sk})`;
+      const ek = ease((ot - 4.6) / 0.4);
+      $('#ebname').style.opacity = ek; $('#ebname').style.transform = `translateX(${(1 - ek) * 40}px)`;
+    }
   }
 };
 Promise.all([
   document.fonts.load("800 50px 'Bricolage Grotesque'"), document.fonts.load("italic 600 50px 'Fraunces'"),
   document.fonts.load("500 50px 'DM Sans'"), document.fonts.load("700 50px 'Space Mono'"),
-  new Promise((r) => { const im = document.querySelector('#handle img'); im.complete ? r() : (im.onload = im.onerror = r); }),
+  ...['#handle img', '#cover img'].map((q) => new Promise((r) => { const im = document.querySelector(q); im.complete ? r() : (im.onload = im.onerror = r); })),
 ]).then(() => { window.seek(0); window.READY = true; });
 // live preview when opened in a browser
 if (!navigator.webdriver) { const s = performance.now(); (function loop() { if (window.READY) window.seek(((performance.now() - s) / 1000) % DURATION); requestAnimationFrame(loop); })(); }
