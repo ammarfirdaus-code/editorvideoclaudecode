@@ -1,0 +1,234 @@
+{
+ "fps": 30,
+ "scenes": [
+  {
+   "id": "S0",
+   "start": 0.0,
+   "dur": 15.1333,
+   "vo": "vo/s0.wav",
+   "voAt": 0.5,
+   "voDur": 12.049125,
+   "title": null,
+   "caps": [
+    {
+     "t": 0.5,
+     "e": 2.453,
+     "text": "Satu lampu merah."
+    },
+    {
+     "t": 2.453,
+     "e": 4.457,
+     "text": "Enam kenderaan."
+    },
+    {
+     "t": 4.457,
+     "e": 8.855,
+     "text": "Dan seorang pengawal keselamatan yang tak sempat pulang."
+    },
+    {
+     "t": 8.855,
+     "e": 12.35,
+     "text": "Apa sebenarnya berlaku di simpang ini?"
+    }
+   ]
+  },
+  {
+   "id": "S1",
+   "start": 15.1333,
+   "dur": 14.0667,
+   "vo": "vo/s1.wav",
+   "voAt": 2.5,
+   "voDur": 10.760875,
+   "title": "5 DISEMBER",
+   "caps": [
+    {
+     "t": 2.5,
+     "e": 7.344,
+     "text": "Sabtu, lima Disember, kira-kira jam empat petang."
+    },
+    {
+     "t": 7.344,
+     "e": 13.482,
+     "text": "Simpang lampu isyarat Hospital Pantai, Jalan Tun Abdul Razak, Melaka."
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "start": 29.2,
+   "dur": 19.6333,
+   "vo": "vo/s2.wav",
+   "voAt": 2.5,
+   "voDur": 16.325708,
+   "title": "DETIK KEJADIAN",
+   "caps": [
+    {
+     "t": 2.5,
+     "e": 8.937,
+     "text": "Menurut polis, sebuah Lexus RX tiga ratus dipercayai melanggar lampu merah."
+    },
+    {
+     "t": 8.937,
+     "e": 14.583,
+     "text": "Ia kemudian merempuh sebuah motosikal yang baru mula bergerak melintasi simpang."
+    },
+    {
+     "t": 14.583,
+     "e": 18.31,
+     "text": "Rakaman dashcam kejadian tular di media sosial."
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "start": 48.8333,
+   "dur": 18.4,
+   "vo": "vo/s3.wav",
+   "voAt": 2.5,
+   "voDur": 15.085042,
+   "title": "ENAM KENDERAAN",
+   "caps": [
+    {
+     "t": 2.5,
+     "e": 4.277,
+     "text": "Enam kenderaan terlibat."
+    },
+    {
+     "t": 4.277,
+     "e": 6.762,
+     "text": "Tiga kereta, tiga motosikal."
+    },
+    {
+     "t": 6.762,
+     "e": 11.945,
+     "text": "Penunggang berusia empat puluh empat tahun itu meninggal dunia di tempat kejadian."
+    },
+    {
+     "t": 11.945,
+     "e": 14.131,
+     "text": "Dua lagi penunggang cedera."
+    },
+    {
+     "t": 14.131,
+     "e": 17.234,
+     "text": "Pemandu didapati negatif dadah dan alkohol."
+    }
+   ]
+  },
+  {
+   "id": "S4",
+   "start": 67.2333,
+   "dur": 26.4,
+   "vo": "vo/s4.wav",
+   "voAt": 2.5,
+   "voDur": 23.086833,
+   "title": "7 DISEMBER",
+   "caps": [
+    {
+     "t": 2.5,
+     "e": 11.151,
+     "text": "Hari ini, pemandu Lexus itu, seorang pelajar berusia lapan belas tahun, didakwa di Mahkamah Majistret Ayer Keroh."
+    },
+    {
+     "t": 11.151,
+     "e": 13.649,
+     "text": "Dia mengaku tidak bersalah."
+    },
+    {
+     "t": 13.649,
+     "e": 21.024,
+     "text": "Mahkamah membenarkan jamin lima belas ribu ringgit, dengan lesen memandu digantung dan pasport diserahkan."
+    },
+    {
+     "t": 21.024,
+     "e": 24.864,
+     "text": "Kes masih berjalan, biar mahkamah yang menentukan."
+    }
+   ]
+  },
+  {
+   "id": "S5",
+   "start": 93.6333,
+   "dur": 19.9,
+   "vo": "vo/s5.wav",
+   "voAt": 2.5,
+   "voDur": 16.60125,
+   "title": "DIBINA DENGAN AI",
+   "caps": [
+    {
+     "t": 2.5,
+     "e": 14.652,
+     "text": "Video dokumentari ini, dari kajian berita, skrip, visual tiga dimensi, sampai suara latar, saya bina sepenuhnya dengan Claude."
+    },
+    {
+     "t": 14.652,
+     "e": 15.933,
+     "text": "Tiada kamera."
+    },
+    {
+     "t": 15.933,
+     "e": 17.341,
+     "text": "Tiada studio."
+    },
+    {
+     "t": 17.341,
+     "e": 18.707,
+     "text": "Tiada pelakon."
+    }
+   ]
+  },
+  {
+   "id": "S6",
+   "start": 113.5333,
+   "dur": 16.0333,
+   "vo": "vo/s6.wav",
+   "voAt": 2.5,
+   "voDur": 12.725875,
+   "title": "NAK BELAJAR?",
+   "caps": [
+    {
+     "t": 2.5,
+     "e": 13.516,
+     "text": "Kalau anda nak belajar buat video dokumentari isu semasa macam ni, langkah demi langkah ada dalam ebook saya, Buat Video Dokumentari Menggunakan Claude."
+    },
+    {
+     "t": 13.516,
+     "e": 14.56,
+     "text": "Pautan di bio."
+    }
+   ]
+  },
+  {
+   "id": "S7",
+   "start": 129.5666,
+   "dur": 17.9,
+   "vo": "vo/s7.wav",
+   "voAt": 0.8,
+   "voDur": 12.1015,
+   "title": null,
+   "caps": [
+    {
+     "t": 0.8,
+     "e": 2.822,
+     "text": "Al-Fatihah untuk arwah."
+    },
+    {
+     "t": 2.822,
+     "e": 5.333,
+     "text": "Semoga keluarganya diberi kekuatan."
+    },
+    {
+     "t": 5.333,
+     "e": 10.604,
+     "text": "Dan untuk kita semua, lampu merah bermaksud berhenti."
+    },
+    {
+     "t": 10.604,
+     "e": 12.756,
+     "text": "Hati-hati di jalan raya."
+    }
+   ]
+  }
+ ],
+ "total": 147.4666
+}
