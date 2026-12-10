@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>VOQAB logo reveal</title>
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  #stage { position: relative; width: 1920px; height: 1080px; background: #000; overflow: hidden; }
+  #glow { position: absolute; left: 50%; top: 50%; width: 1400px; height: 1400px; margin: -700px 0 0 -700px;
+    border-radius: 50%; background: radial-gradient(circle, rgba(179,94,46,.32) 0%, rgba(179,94,46,.08) 32%, rgba(0,0,0,0) 62%); opacity: 0; }
+  #vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 72%, rgba(0,0,0,.5) 100%); z-index: 50; pointer-events: none; }
+  #logo { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .g { position: absolute; background-size: 100% 100%; will-change: transform, filter, opacity; }
+  .sheen { position: absolute; inset: 0; -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+    background: linear-gradient(105deg, rgba(255,255,255,0) 40%, rgba(224,138,85,.9) 50%, rgba(255,255,255,0) 60%);
+    background-size: 300% 100%; background-repeat: no-repeat; background-position: 100% 0; mix-blend-mode: multiply; }
+  .ring { position: absolute; border: 4px solid #b35e2e; border-radius: 50%; opacity: 0; box-sizing: border-box; }
+  .streak { position: absolute; height: 3px; background: linear-gradient(90deg, rgba(179,94,46,0), #e08a55, rgba(179,94,46,0)); opacity: 0; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="glow"></div>
+  <div id="logo"></div>
+  <div id="vignette"></div>
+</div>
+<script src="vendor/gsap.min.js"></script>
+<script src="layout.js"></script>
+<script>
+const L = window.LAYOUT, stage = document.getElementById('stage'), logo = document.getElementById('logo');
+const S = 1.22;                         // logo scale on 1920x1080
+const cx = 744, cy = 395;               // logo centre in source pixels
+const ox = 960 - cx * S, oy = 540 - cy * S;
+logo.style.transform = `translate(${ox}px,${oy}px) scale(${S})`;
+logo.style.width = L.W + 'px'; logo.style.height = L.H + 'px';
+
+function glyph(g, z) {
+  const d = document.createElement('div');
+  d.className = 'g';
+  Object.assign(d.style, { left: g.x + 'px', top: g.y + 'px', width: g.w + 'px', height: g.h + 'px',
+    backgroundImage: `url(assets/glyphs/${g.name}.png)`, zIndex: z || 1 });
+  logo.appendChild(d);
+  return d;
+}
+const byName = Object.fromEntries(L.letters.map(g => [g.name, g]));
+const el = {};
+for (const n of ['V', 'O', 'A', 'B']) {
+  el[n] = glyph(byName[n], n === 'O' || n === 'A' ? 3 : 2);
+  const sh = document.createElement('div');
+  sh.className = 'sheen';
+  sh.style.webkitMaskImage = sh.style.maskImage = `url(assets/glyphs/${n}.png)`;
+  sh.style.mixBlendMode = 'normal';
+  el[n].appendChild(sh);
+  el[n].sheen = sh;
+}
+// Q in two layers: body and tail (tail = bottom part below the O baseline)
+const Q = byName.Q, cut = 488 - Q.y;
+const qWrap = document.createElement('div');
+Object.assign(qWrap.style, { position: 'absolute', left: Q.x + 'px', top: Q.y + 'px', width: Q.w + 'px', height: Q.h + 'px', zIndex: 5 });
+logo.appendChild(qWrap);
+const qBody = glyph({ ...Q, x: 0, y: 0 }); qWrap.appendChild(qBody);
+const qTail = glyph({ ...Q, x: 0, y: 0 }); qWrap.appendChild(qTail);
+qBody.style.clipPath = `inset(0 0 ${Q.h - cut - 2}px 0)`;
+
+// impact rings + streaks centred on Q
+const qcx = Q.x + Q.w / 2, qcy = Q.y + cut / 2;
+const rings = [0, 1].map(() => {
+  const r = document.createElement('div'); r.className = 'ring';
+  Object.assign(r.style, { left: qcx - 50 + 'px', top: qcy - 50 + 'px', width: '100px', height: '100px', zIndex: 0 });
+  logo.appendChild(r); return r;
+});
+const streaks = [-1, 1].map(s => {
+  const d = document.createElement('div'); d.className = 'streak';
+  Object.assign(d.style, { top: (Q.y + cut - 2) + 'px', width: '900px', left: (s < 0 ? qcx - 900 : qcx) + 'px', zIndex: 0 });
+  logo.appendChild(d); return d;
+});
+const tag = L.tag.map(g => glyph(g, 1));
+const tagMid = (L.tag[0].x + L.tag[L.tag.length - 1].x + L.tag[L.tag.length - 1].w) / 2;
+
+// ---------- timeline ----------
+const push = { k: 1 };
+function applyPush() { const sc = S * push.k; logo.style.transform = `translate(${960 - cx * sc}px,${540 - cy * sc}px) scale(${sc})`; }
+const tl = gsap.timeline({ paused: true });
+const qHome = 0;
+// initial states
+gsap.set([el.V, el.O, el.A, el.B], { opacity: 0 });
+gsap.set(el.O, { x: Q.x - byName.O.x });
+gsap.set(el.A, { x: Q.x - byName.A.x + 30 });
+gsap.set(el.V, { x: Q.x - byName.V.x });
+gsap.set(el.B, { x: Q.x - byName.B.x + 30 });
+gsap.set(qWrap, { y: -900, transformOrigin: '50% 87%' });
+gsap.set(qTail, { clipPath: `inset(${cut}px 100% 0 0)` });
+gsap.set(tag, { opacity: 0 });
+tag.forEach((t, i) => {
+  const mx = L.tag[i].x + L.tag[i].w / 2;
+  gsap.set(t, { x: (mx - tagMid) * 0.55, y: 0 });
+});
+
+// 1. Q drops in, stretches, squashes on landing
+tl.to(qWrap, { y: qHome, duration: 0.55, ease: 'power3.in' }, 0.3)
+  .fromTo(qWrap, { scaleY: 1.25, scaleX: 0.88 }, { scaleY: 1.25, scaleX: 0.88, duration: 0.55 }, 0.3)
+  .to(qWrap, { scaleY: 0.82, scaleX: 1.12, duration: 0.08, ease: 'power2.out' }, 0.85)
+  .to(qWrap, { scaleY: 1, scaleX: 1, duration: 0.7, ease: 'elastic.out(1.1, 0.35)' }, 0.93)
+// 2. impact: rings, streaks, glow
+  .fromTo(rings[0], { opacity: 0.9, scale: 0.3 }, { opacity: 0, scale: 9, duration: 0.9, ease: 'power2.out' }, 0.85)
+  .fromTo(rings[1], { opacity: 0.6, scale: 0.3 }, { opacity: 0, scale: 6, duration: 1.0, ease: 'power2.out' }, 0.95)
+  .fromTo(streaks, { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.25, ease: 'power2.out' }, 0.85)
+  .to(streaks, { opacity: 0, duration: 0.45 }, 1.1)
+  .fromTo('#glow', { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'power2.out' }, 0.85)
+  .to('#glow', { opacity: 0.45, duration: 1.4, ease: 'sine.inOut' }, 1.4)
+// 3. Q tail swooshes in
+  .to(qTail, { clipPath: `inset(${cut}px 0% 0 0)`, duration: 0.45, ease: 'power3.out' }, 1.0)
+// 4. letters slide out from behind Q
+  .to([el.O, el.A], { opacity: 1, duration: 0.3 }, 1.1)
+  .fromTo([el.O, el.A], { filter: 'blur(14px)' }, { x: 0, filter: 'blur(0px)', duration: 0.75, ease: 'expo.out' }, 1.05)
+  .to([el.V, el.B], { opacity: 1, duration: 0.3 }, 1.3)
+  .fromTo([el.V, el.B], { filter: 'blur(18px)' }, { x: 0, filter: 'blur(0px)', duration: 0.85, ease: 'expo.out' }, 1.25)
+// 5. light sweep over white letters
+  .to(['V', 'O', 'A', 'B'].map(n => el[n].sheen), { backgroundPosition: '-50% 0', duration: 0.9, ease: 'power1.inOut', stagger: 0.07 }, 2.15)
+// 6. tagline tracks in from centre
+  .to(tag, { opacity: 1, duration: 0.5, ease: 'power1.out', stagger: { each: 0.03, from: 'center' } }, 2.3)
+  .fromTo(tag, { filter: 'blur(6px)' }, { x: 0, filter: 'blur(0px)', duration: 1.4, ease: 'expo.out', stagger: { each: 0.03, from: 'center' } }, 2.3)
+// 7. slow push-in on the whole logo
+  .fromTo(push, { k: 1 }, { k: 1.035, duration: 4.2, ease: 'sine.inOut', onUpdate: applyPush }, 1.8)
+  .to({}, { duration: 0.01 }, 6.5);
+
+window.DURATION = 6.5;
+window.seek = t => { tl.seek(t, false); applyPush(); };
+document.fonts.ready.then(() => {
+  const imgs = [...new Set([...document.querySelectorAll('.g')].map(d => d.style.backgroundImage.slice(5, -2)))];
+  return Promise.all(imgs.map(src => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = src; })));
+}).then(() => { tl.seek(0); window.READY = true; });
+</script>
+</body>
+</html>
