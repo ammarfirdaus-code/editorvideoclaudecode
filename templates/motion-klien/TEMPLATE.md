@@ -15,7 +15,7 @@ Kalau `enjin/` dalam folder ni masih kosong, salin enjin dari lokasi di atas ke 
 - Tajuk ≥84px, badan ≥40px. Teks emas mesti ada drop-shadow. Peralihan chevron navy.
 
 ## Struktur
-Fasa 1 brief 11 soalan → storyboard (Masa | Visual | Teks | VO) + prompt VO AI Studio (2 kotak) + prompt Suno → tunggu VO dan lagu dari klien → render dengan SFX setiap animasi → CTA.
+Fasa 1 brief 11 soalan → storyboard (Masa | Visual | Teks | VO) + prompt VO AI Studio (2 kotak) + pilihan muzik bebas lesen (bukan Suno) → tunggu VO dari klien → render dengan SFX setiap animasi → CTA.
 
 ## Peraturan khas
 - ~2.2 patah perkataan sesaat. Tanda ketidakkonsistenan dalam bahan klien (nombor telefon, data lapuk).

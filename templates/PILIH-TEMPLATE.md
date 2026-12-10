@@ -21,6 +21,7 @@ Jawab soalan ni ikut urutan. Berhenti di jawapan pertama yang padan, kemudian se
 
 | Untuk / tujuan | Utama | Alternatif |
 |---|---|---|
+| Ammarcreava, video tip / sharing / "branding video" (isi dari ebook) | `stiker-muka` | `kinetik-promo` |
 | airingkas.my, tip step by step | `airingkas-tutorial` | `avatar-tutorial` (kalau nak muka Ammar) |
 | Ammarcreava, update AI terkini, landskap | `edukasi-ai-landskap` | `airingkas-tutorial` (kalau nak potret) |
 | Promo brand, SaaS, kelas, servis | `kinetik-promo` | `motion-klien` |
@@ -37,7 +38,7 @@ Jawab soalan ni ikut urutan. Berhenti di jawapan pertama yang padan, kemudian se
 ## 4. Bajet kredit
 
 - Paling jimat (0 kredit gambar): template yang lukis semua dengan kod (`komik-jualan`, `pop-art-audio`, `berita-3-tema` Kartun/Sinematik, `bekam-papercut`, `airingkas-tutorial`).
-- Guna kredit ElevenLabs: semua yang ada VO ElevenLabs. Gambar AI ElevenLabs mahal, jadi elak kecuali Ammar minta.
+- Suara: Gemini TTS (AI Studio) percuma, guna untuk semua template. ElevenLabs hanya bila Ammar arah. Gambar: Drive dulu, kemudian Codex.
 - Perlukan shot realistik: cadang Seedance (Axcel Studio) atau Google Flow sebagai tambahan, bukan ganti.
 
 ## 5. Format cadangan kepada Ammar
