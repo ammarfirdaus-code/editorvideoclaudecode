@@ -283,12 +283,108 @@ def chiptune():
         add(m, tri(hz(ch[i % 3] + 12), 1.2, 0.25, r=0.6), t); add(m, tri(hz(root - 12), b, 0.25, r=0.5), t)
     return lp(m, 0.6) + dr * 0.55
 
+def marimba(f, d=0.6, amp=1):
+    n = int(d * SR); t = tt(n)
+    return (np.sin(2*np.pi*f*t) + 0.25*np.sin(2*np.pi*4*f*t)*np.exp(-t*30)) * env(n, 0.001, 0.22) * amp
+def whistle(f, d, amp=1):
+    n = int(d * SR); t = tt(n)
+    vib = 1 + 0.006*np.sin(2*np.pi*5.5*t)*np.minimum(1, t/0.15)
+    s = np.sin(2*np.pi*np.cumsum(f*vib)/SR) + 0.08*rng.standard_normal(n)*0.2
+    e = np.minimum(1, t/0.03) * np.minimum(1, (d - t)/0.05).clip(0, 1)
+    return s * e * amp
+def toy(f, d=0.5, amp=1):
+    n = int(d * SR); t = tt(n)
+    return (np.sin(2*np.pi*f*t) + 0.5*np.sin(2*np.pi*3.01*f*t)*np.exp(-t*12)) * env(n, 0.001, 0.25) * amp
+def tamb(): n = int(0.09*SR); x = np.diff(rng.standard_normal(n), prepend=0); return (x*np.exp(-tt(n)*40) + 0.3*np.sin(2*np.pi*6800*tt(n))*np.exp(-tt(n)*30))*0.12
+def shimmer():
+    out = np.zeros(int(1.0*SR))
+    for k, m in enumerate([84, 88, 91, 96]): add(out, glock(hz(m), 0.9, 0.12), k*0.03)
+    return out
+
+def kanak():
+    """F: kids' song, 120 bpm locked to the video grid (every cut lands on a beat). Original tune, C F G C."""
+    b = 0.5; m = np.zeros(N); dr = np.zeros(N); fx = np.zeros(N)
+    H, NM, A1, AR, SL, MO, A2, FI = 0, 3.5, 7.5, 13.5, 21.5, 25.5, 31.5, 34.5
+    CUTS = [1.0, 2.0, 2.5, A1, 8.5, 9.5, 10.5, 11.5, 12.5, AR, 15.0, 16.5, 17.5, 19.0, 20.5, SL, MO, 27.5, 29.5, A2, 32.5, 33.5, FI]
+    chords = {0: (48, [60, 64, 67]), 1: (41, [57, 60, 65]), 2: (43, [55, 59, 62]), 3: (48, [60, 64, 67])}
+    ch_at = lambda t: chords[int(round(t / 2.0 - 0.0001 + 0.0)) % 4 if False else int(t // 2.0) % 4]
+    TUNE = [[72, None, 76, None, 79, 77, 76, None],
+            [77, None, 81, None, 79, 77, 76, 74],
+            [74, None, 79, None, 77, 76, 74, 72],
+            [76, 74, 72, None, 72, None, None, None]]
+    def tune(a, z, inst, g, oct_=0):
+        for i, t in enumerate(np.arange(a, z - 0.01, b/2)):
+            bar = int(t // 2.0) % 4; step = int(round((t % 2.0) / (b/2))) % 8
+            n_ = TUNE[bar][step]
+            if n_ is None: continue
+            # hold length until next note
+            d = b/2
+            for k in range(step + 1, 8):
+                if TUNE[bar][k] is None: d += b/2
+                else: break
+            add(m, inst(hz(n_ + oct_), min(d, 1.0) if inst is whistle else 0.6, g), t)
+    def band(a, z, energy):
+        for t in np.arange(a, z - 0.01, b/2):
+            k = int(round(t / (b/2)))  # 8th index from 0
+            root, ch = ch_at(t)
+            beat = k % 2 == 0; bi = (k // 2) % 4
+            if beat:
+                add(m, tri(hz(root - 12 + (7 if bi in (1, 3) else 0)), 0.4, 0.4*energy, r=0.2), t)  # oom-pah bass
+                if energy > 0.5:
+                    if bi in (0, 2): add(dr, kick(), t, 0.9)
+                    else: add(dr, clap(), t, 1.2); add(dr, snap(), t + 0.01, 0.6)
+            if energy > 0.5: add(dr, tamb(), t, 1.0 if not beat else 0.6)
+            if not beat:  # ukulele off-beat chop
+                for j, n_ in enumerate(ch): add(m, uke_c(n_ - 12, 0.25), t + j*0.01, 0.18*energy)
+            add(m, marimba(hz(ch[k % 3] + 12), 0.4, 0.10*energy), t)
+    def fill(t0):  # 8th-note tom fill over one beat
+        for k, f0 in enumerate([150, 130, 110, 90]): add(dr, tom(f0), t0 + k*0.125, 0.7)
+    # --- sections ---
+    band(H, NM, 0.9); tune(H + 2.0, NM, toy, 0.16, 12)
+    tune(NM, A1, toy, 0.15, 0)                                    # name: soft toy piano, no drums
+    for t in np.arange(NM, A1, 2.0):
+        root, ch = ch_at(t)
+        for n_ in ch: add(m, pad(hz(n_ - 12), 2.3, 0.06), t)
+    fill(A1 - 0.5)
+    band(A1, AR, 1.0); tune(A1, AR, whistle, 0.13, 0); fill(AR - 0.5)
+    for t in np.arange(AR, SL - 0.01, b/2):                       # archive: gentle marimba + shaker
+        root, ch = ch_at(t); k = int(round(t / (b/2)))
+        add(m, marimba(hz([ch[0], ch[2], ch[1], ch[2]][k % 4] + 12), 0.5, 0.11), t)
+        if k % 4 == 0: add(m, tri(hz(root - 12), 0.9, 0.3, r=0.5), t)
+        add(dr, shaker(), t, 0.8)
+    tune(AR + 2.0, SL, toy, 0.12, 0); fill(SL - 0.5)
+    band(SL, MO, 1.0); tune(SL, MO, toy, 0.17, 12)
+    band(MO, FI, 1.0); tune(MO, FI, whistle, 0.13, 0); tune(MO, FI, marimba, 0.12, 12); fill(FI - 0.5)
+    for t in np.arange(FI, 38.0, 2.0):                            # outro
+        root, ch = ch_at(t)
+        for n_ in ch: add(m, pad(hz(n_ - 12), 2.4, 0.07), t)
+        add(m, tri(hz(root - 12), 1.8, 0.3, r=0.9), t)
+    tune(FI, 38.0, toy, 0.15, 0)
+    for j, n_ in enumerate([48, 60, 64, 67, 72]): add(m, toy(hz(n_), 2.5, 0.14), 38.0 + j*0.04)
+    add(m, glock(hz(84), 2.0, 0.12), 38.0)
+    # --- sound effects on the grid ---
+    for t in CUTS: add(dr, kick(), t, 0.5); add(fx, shimmer(), t, 0.35)
+    add(fx, thud(), 0.18, 1.0); add(fx, boing(0.45, 220), 0.2, 0.35)
+    for i in range(4): add(fx, pop(700 + i*90), 0.25 + i*0.0625, 0.55)
+    for i in range(6): add(fx, pop(950 + i*70), 0.5 + i*0.0625, 0.5)
+    add(fx, boing(0.7, 150), 1.0, 0.6); add(fx, sparkle(), 1.05, 0.6)
+    for k in range(6): add(fx, pop(650 + (k % 2)*200), 2.0 + k*0.25, 0.22)   # letters bouncing on the beat
+    add(fx, whoosh(0.3), 3.2, 0.5); add(fx, sparkle(1.0), NM, 0.35); add(fx, whoosh(0.8), A1 - 0.8, 0.5)
+    add(fx, chaching(), SL, 0.8)
+    for i in range(11): add(fx, pop(800 + i*40), SL + i*0.0625, 0.3)
+    for i in range(3): add(fx, whoosh(0.25), 22.2 + i*0.5 - 0.2, 0.35); add(fx, thud(), 22.5 + i*0.5, 0.6)
+    for k in range(16): add(fx, tick(), 22.25 + k*0.0625, 0.5)
+    add(fx, thud(), 24.0, 0.9); add(fx, chaching(), 24.0, 0.7)
+    for t in (MO, 27.5, 29.5): add(fx, whoosh(0.25), t - 0.2, 0.35); add(fx, pop(700), t + 0.5, 0.3)
+    add(fx, sparkle(1.0), 36.0, 0.35)
+    return m + dr * 0.55 + fx * 0.6
+
 import sys
-ALL = {'ceria': ceria, 'sinematik': sinematik, 'lofi': lofi, 'kotakmuzik': kotak_muzik, 'chiptune': chiptune}
+ALL = {'ceria': ceria, 'sinematik': sinematik, 'lofi': lofi, 'kotakmuzik': kotak_muzik, 'chiptune': chiptune, 'kanak': kanak}
 want = sys.argv[1:] or list(ALL)
 sfx = build_sfx()
 for name, fn in [(k, ALL[k]) for k in want]:
-    mix = fn() + sfx * 0.6
+    mix = fn() + (0 if name == 'kanak' else sfx * 0.6)
     fade = int(1.4 * SR); mix[-fade:] *= np.linspace(1, 0, fade)
     mix = mix / np.abs(mix).max() * 0.9
     st = np.stack([mix, np.roll(mix, int(0.011 * SR))], 1)
