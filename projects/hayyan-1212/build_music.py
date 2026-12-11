@@ -2,7 +2,7 @@
 # usage: python3 build_music.py [ceria sinematik lofi kotakmuzik chiptune]  -> music_<name>.wav
 import numpy as np, scipy.io.wavfile as w
 from scipy.signal import lfilter
-SR = 44100; L = 40.0; N = int(L * SR)
+SR = 44100; L = 48.0; N = int(L * SR)
 rng = np.random.default_rng(7)
 # section boundaries (seconds) — keep in step with index.html
 HOOK, NAME, C1, ARCH, SALE, MOM, C2, FIN = 0, 3.3, 7.3, 13.7, 21.3, 25.3, 31.0, 34.4
@@ -304,8 +304,8 @@ def shimmer():
 def kanak():
     """F: kids' song, 120 bpm locked to the video grid (every cut lands on a beat). Original tune, C F G C."""
     b = 0.5; m = np.zeros(N); dr = np.zeros(N); fx = np.zeros(N)
-    H, NM, A1, AR, SL, MO, A2, FI = 0, 3.5, 7.5, 13.5, 21.5, 25.5, 31.5, 34.5
-    CUTS = [1.0, 2.0, 2.5, A1, 8.5, 9.5, 10.5, 11.5, 12.5, AR, 15.0, 16.5, 17.5, 19.0, 20.5, SL, MO, 27.5, 29.5, A2, 32.5, 33.5, FI]
+    H, NM, NB, A1, AR, SL, MO, A2, FI = 0, 3.5, 7.5, 15.5, 21.5, 29.5, 33.5, 39.5, 42.5
+    CUTS = [1.0, 2.0, 2.5, NB, 9.5, 11.5, 13.0, A1, 16.5, 17.5, 18.5, 19.5, 20.5, AR, 23.0, 24.5, 25.5, 27.0, 28.5, SL, MO, 35.5, 37.5, A2, 40.5, 41.5, FI]
     chords = {0: (48, [60, 64, 67]), 1: (41, [57, 60, 65]), 2: (43, [55, 59, 62]), 3: (48, [60, 64, 67])}
     ch_at = lambda t: chords[int(round(t / 2.0 - 0.0001 + 0.0)) % 4 if False else int(t // 2.0) % 4]
     TUNE = [[72, None, 76, None, 79, 77, 76, None],
@@ -345,7 +345,17 @@ def kanak():
     for t in np.arange(NM, A1, 2.0):
         root, ch = ch_at(t)
         for n_ in ch: add(m, pad(hz(n_ - 12), 2.3, 0.06), t)
-    fill(A1 - 0.5)
+    # newborn: tender toy piano tune + pad + soft shaker, builds into a fill
+    for t in np.arange(NB, A1, 2.0):
+        root, ch = ch_at(t)
+        for n_ in ch: add(m, pad(hz(n_ - 12), 2.3, 0.07), t)
+        add(m, tri(hz(root - 12), 1.8, 0.3, r=0.9), t)
+    for t in np.arange(NB, A1 - 0.01, b/2):
+        k = int(round(t / (b/2))); root, ch = ch_at(t)
+        add(m, marimba(hz([ch[0], ch[2], ch[1], ch[2]][k % 4] + 12), 0.5, 0.08), t)
+        if k % 2: add(dr, shaker(), t, 0.7)
+    tune(NB + 2.0, A1, toy, 0.14, 12)
+    fill(NB - 0.5); fill(A1 - 0.5)
     band(A1, AR, 1.0); tune(A1, AR, whistle, 0.13, 0); fill(AR - 0.5)
     for t in np.arange(AR, SL - 0.01, b/2):                       # archive: gentle marimba + shaker
         root, ch = ch_at(t); k = int(round(t / (b/2)))
@@ -355,13 +365,13 @@ def kanak():
     tune(AR + 2.0, SL, toy, 0.12, 0); fill(SL - 0.5)
     band(SL, MO, 1.0); tune(SL, MO, toy, 0.17, 12)
     band(MO, FI, 1.0); tune(MO, FI, whistle, 0.13, 0); tune(MO, FI, marimba, 0.12, 12); fill(FI - 0.5)
-    for t in np.arange(FI, 38.0, 2.0):                            # outro
+    for t in np.arange(FI, L - 2.0, 2.0):                            # outro
         root, ch = ch_at(t)
         for n_ in ch: add(m, pad(hz(n_ - 12), 2.4, 0.07), t)
         add(m, tri(hz(root - 12), 1.8, 0.3, r=0.9), t)
-    tune(FI, 38.0, toy, 0.15, 0)
-    for j, n_ in enumerate([48, 60, 64, 67, 72]): add(m, toy(hz(n_), 2.5, 0.14), 38.0 + j*0.04)
-    add(m, glock(hz(84), 2.0, 0.12), 38.0)
+    tune(FI, L - 2.0, toy, 0.15, 0)
+    for j, n_ in enumerate([48, 60, 64, 67, 72]): add(m, toy(hz(n_), 2.5, 0.14), L - 2.0 + j*0.04)
+    add(m, glock(hz(84), 2.0, 0.12), L - 2.0)
     # --- sound effects on the grid ---
     for t in CUTS: add(dr, kick(), t, 0.5); add(fx, shimmer(), t, 0.35)
     add(fx, thud(), 0.18, 1.0); add(fx, boing(0.45, 220), 0.2, 0.35)
@@ -372,11 +382,11 @@ def kanak():
     add(fx, whoosh(0.3), 3.2, 0.5); add(fx, sparkle(1.0), NM, 0.35); add(fx, whoosh(0.8), A1 - 0.8, 0.5)
     add(fx, chaching(), SL, 0.8)
     for i in range(11): add(fx, pop(800 + i*40), SL + i*0.0625, 0.3)
-    for i in range(3): add(fx, whoosh(0.25), 22.2 + i*0.5 - 0.2, 0.35); add(fx, thud(), 22.5 + i*0.5, 0.6)
-    for k in range(16): add(fx, tick(), 22.25 + k*0.0625, 0.5)
-    add(fx, thud(), 24.0, 0.9); add(fx, chaching(), 24.0, 0.7)
-    for t in (MO, 27.5, 29.5): add(fx, whoosh(0.25), t - 0.2, 0.35); add(fx, pop(700), t + 0.5, 0.3)
-    add(fx, sparkle(1.0), 36.0, 0.35)
+    for i in range(3): add(fx, whoosh(0.25), SL + 0.7 + i*0.5 - 0.2, 0.35); add(fx, thud(), SL + 1.0 + i*0.5, 0.6)
+    for k in range(16): add(fx, tick(), SL + 0.75 + k*0.0625, 0.5)
+    add(fx, thud(), SL + 2.5, 0.9); add(fx, chaching(), SL + 2.5, 0.7)
+    for t in (MO, MO + 2.0, MO + 4.0): add(fx, whoosh(0.25), t - 0.2, 0.35); add(fx, pop(700), t + 0.5, 0.3)
+    add(fx, sparkle(1.0), FI + 1.5, 0.35); add(fx, sparkle(0.8), NB + 0.5, 0.25)
     return m + dr * 0.55 + fx * 0.6
 
 import sys

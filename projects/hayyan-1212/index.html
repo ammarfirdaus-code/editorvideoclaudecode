@@ -42,6 +42,10 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
 #nm .meta{margin-top:44px}
 #nm .date{font-family:Mont;font-weight:700;font-size:34px;color:var(--or2);letter-spacing:.3em;margin-bottom:22px}
 #nm .sub{font-family:Mont;font-size:31px;color:#e8e2dc;text-align:center;line-height:1.5}
+/* newborn */
+.nbshade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,0) 18%,rgba(0,0,0,0) 75%,rgba(0,0,0,.6))}
+#nbLab{position:absolute;left:0;right:0;top:150px;text-align:center;font-family:Mont;font-weight:700;font-size:32px;letter-spacing:.4em;color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.6)}
+#nbCap{position:absolute;left:0;right:0;top:1700px;text-align:center;font-family:Play;font-style:italic;font-size:52px;color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.7)}
 /* archive */
 #arch{background:#000}
 #frame{position:absolute;left:90px;top:430px;width:900px;height:1125px;border-radius:44px;overflow:hidden;background:#111}
@@ -119,6 +123,13 @@ html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
         <div class="sub">Lahir tepat hari 12.12. Setahun penuh senyum,<br>tawa dan kenangan yang kami simpan.</div>
       </div>
     </div>
+  </div>
+  <!-- HARI-HARI PERTAMA -->
+  <div class="layer warm" id="nb">
+    <div id="nbShots"></div>
+    <div class="nbshade"></div>
+    <div id="nbLab">HARI-HARI PERTAMA</div>
+    <div id="nbCap">Pelukan pertama ayah &amp; kakak</div>
   </div>
   <!-- COLOR 1 -->
   <div class="layer warm" id="c1"></div>
@@ -256,8 +267,20 @@ tl.fromTo('#nm .meta', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7,
 tl.to('#nm', { scale: 1.04, duration: 4, ease: 'none' }, 3.5);
 flash(7.5, 0.85);
 
-/* ================= COLOR 1 7.5 → 13.5 ================= */
-showLayer('c1', 7.5, 13.5);
+/* ================= HARI-HARI PERTAMA 7.5 → 15.5 (newborn clips) ================= */
+showLayer('nb', 7.5, 15.5);
+seq('#nbShots', [
+  [null, 2.0, { clip: 'clip3', frames: 62, rate: 1.0, z0: 1.08, blur: 8, drift: 0.97 }],
+  [null, 2.0, { clip: 'clip4', frames: 61, rate: 1.0, z0: 1.08, blur: 8, drift: 0.97 }],
+  ['p24', 1.5, { pos: '45% 40%', x: 100 }],
+  [null, 2.5, { clip: 'clip5', frames: 76, rate: 1.0, z0: 1.08, blur: 8, drift: 0.97 }],
+], 7.5);
+tl.fromTo('#nbLab', { opacity: 0, letterSpacing: '0.8em' }, { opacity: 1, letterSpacing: '0.4em', duration: 0.8, ease: 'power2.out' }, 7.75);
+tl.fromTo('#nbCap', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out' }, 8.0);
+flash(15.5);
+
+/* ================= COLOR 1 15.5 → 21.5 ================= */
+showLayer('c1', 15.5, 21.5);
 seq('#c1', [
   ['p03', 1.0, { pos: '50% 30%' }],
   ['p04', 1.0, { x: 120 }],
@@ -265,13 +288,13 @@ seq('#c1', [
   [null, 1.0, { clip: 'clip1', frames: 27, rate: 0.9, z0: 1.1, drift: 0.97 }],
   ['p02', 1.0, { x: -120, pos: '50% 40%' }],
   ['p11', 1.0, { rot: 4, pos: '50% 45%' }],
-], 7.5);
-flash(13.5);
+], 15.5);
+flash(21.5);
 
-/* ================= ARCHIVE 13.5 → 21.5 (B&W) ================= */
-showLayer('arch', 13.5, 21.5);
+/* ================= ARCHIVE 21.5 → 29.5 (B&W) ================= */
+showLayer('arch', 21.5, 29.5);
 const PORT = { top: 430, height: 1125 }, LAND = { top: 760, height: 675 };
-let ta = 13.5;
+let ta = 21.5;
 [['p12', PORT, 1.5], ['p06', LAND, 1.5], ['p13', PORT, 1.0], ['p17', LAND, 1.5], ['p14', PORT, 1.5], ['p01', PORT, 1.0]].forEach(([p, g, dur], i) => {
   const a = ta, b = ta + dur; ta = b;
   shot('#frame', p, a, b, { f: BW, z0: 1.0, z1: 1.0, blur: 0, drift: 1.06, pos: '50% 40%' });
@@ -280,32 +303,32 @@ let ta = 13.5;
   tl.to('#alabel', { top: g.top - 54, duration: k, ease: 'power3.inOut' }, a - (k ? 0.05 : 0));
   tl.to('#acap', { top: g.top + g.height + 35, duration: k, ease: 'power3.inOut' }, a - (k ? 0.05 : 0));
 });
-tl.fromTo('#frame', { scale: 0.92, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: 'power3.out' }, 13.5);
-tl.fromTo(['#alabel', '#acap'], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.25 }, 13.75);
-flash(21.5);
+tl.fromTo('#frame', { scale: 0.92, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: 'power3.out' }, 21.5);
+tl.fromTo(['#alabel', '#acap'], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.25 }, 21.75);
+flash(29.5);
 
-/* ================= FLASH SALE KENANGAN 21.5 → 25.5 ================= */
-showLayer('sale', 21.5, 25.5);
+/* ================= FLASH SALE KENANGAN 29.5 → 33.5 ================= */
+showLayer('sale', 29.5, 33.5);
 const FS = splitLetters($('#sTop .fs'));
-tl.from(FS, { y: -300, opacity: 0, duration: 0.45, ease: 'bounce.out', stagger: 0.0625 }, 21.5);
-tl.from('#sTop .sk', { opacity: 0, letterSpacing: '0.8em', duration: 0.5 }, 22.0);
-tl.from('#timer', { scale: 0, duration: 0.45, ease: 'back.out(3)' }, 22.0);
-tl.to('#sTop .bolt', { rotation: 14, scale: 1.2, duration: 0.25, yoyo: true, repeat: 11, ease: 'sine.inOut' }, 22.0);
+tl.from(FS, { y: -300, opacity: 0, duration: 0.45, ease: 'bounce.out', stagger: 0.0625 }, 29.5);
+tl.from('#sTop .sk', { opacity: 0, letterSpacing: '0.8em', duration: 0.5 }, 30.0);
+tl.from('#timer', { scale: 0, duration: 0.45, ease: 'back.out(3)' }, 30.0);
+tl.to('#sTop .bolt', { rotation: 14, scale: 1.2, duration: 0.25, yoyo: true, repeat: 11, ease: 'sine.inOut' }, 30.0);
 ['#v1', '#v2', '#v3'].forEach((v, i) => {
-  tl.from(v, { x: i % 2 ? 1100 : -1100, rotation: i % 2 ? 6 : -6, duration: 0.45, ease: 'back.out(1.6)' }, 22.5 + i * 0.5 - 0.3);
-  tl.to(v, { y: -18, duration: 0.25, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 24.0 + (i % 2) * 0.25);
+  tl.from(v, { x: i % 2 ? 1100 : -1100, rotation: i % 2 ? 6 : -6, duration: 0.45, ease: 'back.out(1.6)' }, 30.5 + i * 0.5 - 0.3);
+  tl.to(v, { y: -18, duration: 0.25, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 32.0 + (i % 2) * 0.25);
 });
 const cnt = { v: 0 };
-tl.to(cnt, { v: 365, duration: 1.0, ease: 'power2.out', onUpdate: () => { $('#n365').textContent = Math.round(cnt.v); } }, 22.25);
+tl.to(cnt, { v: 365, duration: 1.0, ease: 'power2.out', onUpdate: () => { $('#n365').textContent = Math.round(cnt.v); } }, 30.25);
 const sec = { v: 59 };
-tl.to(sec, { v: 55, duration: 4, ease: 'none', onUpdate: () => { $('#tsec').textContent = String(Math.ceil(sec.v)).padStart(2, '0'); } }, 21.5);
-tl.from('#sBot', { opacity: 0, y: 20, duration: 0.5 }, 23.5);
-tl.from('#v3 .tag', { scale: 3, opacity: 0, rotation: -20, duration: 0.35, ease: 'back.out(2)' }, 24.0);
-tl.to('#sale', { scale: 1.08, opacity: 0, duration: 0.25, ease: 'power2.in' }, 25.25);
+tl.to(sec, { v: 55, duration: 4, ease: 'none', onUpdate: () => { $('#tsec').textContent = String(Math.ceil(sec.v)).padStart(2, '0'); } }, 29.5);
+tl.from('#sBot', { opacity: 0, y: 20, duration: 0.5 }, 31.5);
+tl.from('#v3 .tag', { scale: 3, opacity: 0, rotation: -20, duration: 0.35, ease: 'back.out(2)' }, 32.0);
+tl.to('#sale', { scale: 1.08, opacity: 0, duration: 0.25, ease: 'power2.in' }, 33.25);
 
-/* ================= MOMEN BERSAMA 25.5 → 31.5 ================= */
-showLayer('mom', 25.5, 31.5);
-[['#pr1', 25.5, 27.5], ['#pr2', 27.5, 29.5], ['#pr3', 29.5, 31.5]].forEach(([id, a, b]) => {
+/* ================= MOMEN BERSAMA 33.5 → 39.5 ================= */
+showLayer('mom', 33.5, 39.5);
+[['#pr1', 33.5, 35.5], ['#pr2', 35.5, 37.5], ['#pr3', 37.5, 39.5]].forEach(([id, a, b]) => {
   tl.set(id, { visibility: 'visible' }, a);
   tl.set(id, { visibility: 'hidden' }, b);
   const panes = document.querySelectorAll(id + ' .pane');
@@ -315,27 +338,27 @@ showLayer('mom', 25.5, 31.5);
   });
   if (id === '#pr3') tl.fromTo(id + ' .bg', { scale: 1.1 }, { scale: 1.0, duration: b - a }, a);
 });
-tl.from('#mom .lab', { opacity: 0, y: -20, duration: 0.5 }, 25.5);
-tl.from('#mcap', { opacity: 0, y: 20, duration: 0.6 }, 26.0);
-flash(31.5, 0.7);
+tl.from('#mom .lab', { opacity: 0, y: -20, duration: 0.5 }, 33.5);
+tl.from('#mcap', { opacity: 0, y: 20, duration: 0.6 }, 34.0);
+flash(39.5, 0.7);
 
-/* ================= COLOR 2 (Cameron) 31.5 → 34.5 ================= */
-showLayer('c2', 31.5, 34.5);
+/* ================= COLOR 2 (Cameron) 39.5 → 42.5 ================= */
+showLayer('c2', 39.5, 42.5);
 seq('#c2', [
   [null, 1.0, { clip: 'clip2', frames: 29, rate: 0.9, z0: 1.12, drift: 0.97 }],
   ['p22', 1.0, { rot: -3 }],
   ['p23', 1.0, { x: -120, pos: '50% 60%' }],
-], 31.5);
+], 39.5);
 
-/* ================= FINAL 34.5 → 40.0 ================= */
-const DUR = 40.0;
-showLayer('fin', 34.5, DUR + 1);
-tl.fromTo('#finShot img', { scale: 1.2, filter: `${COLOR} blur(10px)` }, { scale: 1.06, filter: `${COLOR} blur(0px)`, duration: 0.6, ease: 'power3.out' }, 34.5);
-tl.to('#finShot img', { scale: 1.0, duration: DUR - 35.1, ease: 'none' }, 35.1);
-tl.from(splitLetters($('#ft1')), { opacity: 0, y: 10, duration: 0.4, stagger: 0.0625 }, 35.0);
-tl.fromTo('#ft2', { opacity: 0, filter: 'blur(18px)', scale: 1.1 }, { opacity: 1, filter: 'blur(0px)', scale: 1, duration: 1.0, ease: 'power3.out' }, 36.0);
-tl.fromTo('#ft4', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 1.0, ease: 'power2.out' }, 37.0);
-tl.fromTo('#ft3', { opacity: 0, letterSpacing: '0.6em' }, { opacity: 1, letterSpacing: '0.3em', duration: 1.0, ease: 'power2.out' }, 37.5);
+/* ================= FINAL 42.5 → 48.0 ================= */
+const DUR = 48.0;
+showLayer('fin', 42.5, DUR + 1);
+tl.fromTo('#finShot img', { scale: 1.2, filter: `${COLOR} blur(10px)` }, { scale: 1.06, filter: `${COLOR} blur(0px)`, duration: 0.6, ease: 'power3.out' }, 42.5);
+tl.to('#finShot img', { scale: 1.0, duration: DUR - 43.1, ease: 'none' }, 43.1);
+tl.from(splitLetters($('#ft1')), { opacity: 0, y: 10, duration: 0.4, stagger: 0.0625 }, 43.0);
+tl.fromTo('#ft2', { opacity: 0, filter: 'blur(18px)', scale: 1.1 }, { opacity: 1, filter: 'blur(0px)', scale: 1, duration: 1.0, ease: 'power3.out' }, 44.0);
+tl.fromTo('#ft4', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 1.0, ease: 'power2.out' }, 45.0);
+tl.fromTo('#ft3', { opacity: 0, letterSpacing: '0.6em' }, { opacity: 1, letterSpacing: '0.3em', duration: 1.0, ease: 'power2.out' }, 45.5);
 tl.to('#black', { opacity: 1, duration: 1.2, ease: 'power1.in' }, DUR - 1.2);
 
 tl.to('#grain', { x: 40, y: -30, duration: 0.07, repeat: Math.floor(DUR / 0.07), yoyo: true, ease: 'steps(1)' }, 0);
