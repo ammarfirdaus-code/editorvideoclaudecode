@@ -44,6 +44,48 @@ canvas { position: absolute; inset: 0; }
 #shock { position: absolute; left: 759px; top: 330px; width: 300px; height: 300px; margin: -150px; border-radius: 50%;
   border: 6px solid var(--oren-terang); opacity: 0; }
 #tagwrap { position: absolute; left: 205px; top: 556px; width: 1090px; height: 50px; }
+
+/* Babak 3 BARU: komuniti (konsep layout group Facebook VOQAB, diubah suai ikut brand) */
+@font-face { font-family: Brico; font-weight: 800; src: url(fonts/BricolageGrotesque-800-normal.woff2) format('woff2'); }
+@font-face { font-family: DMS; font-weight: 500; src: url(fonts/DMSans-500-normal.woff2) format('woff2'); }
+@font-face { font-family: Mono; font-weight: 400; src: url(fonts/SpaceMono-400-normal.woff2) format('woff2'); }
+#comm { position: absolute; inset: 0; z-index: 9; opacity: 0; perspective: 1600px; }
+#commcam { position: absolute; inset: 0; transform-origin: 1260px 220px; }
+.card { position: absolute; border-radius: 18px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.08); }
+.card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#phone { position: absolute; left: 1045px; top: 95px; width: 430px; height: 890px; border-radius: 58px; background: #0b0b0b;
+  box-shadow: 0 0 0 10px #1a1a1a, 0 0 0 12px #333, 0 60px 140px rgba(0,0,0,.9), 0 0 120px rgba(178,90,43,.25); overflow: hidden; }
+#screen { position: absolute; inset: 0; border-radius: 58px; overflow: hidden; font-family: DMS; color: #fff; background: #0b0b0b; }
+#status { position: absolute; top: 0; left: 0; right: 0; height: 52px; z-index: 3; display: flex; justify-content: space-between; padding: 16px 34px 0;
+  font: 15px DMS; background: linear-gradient(#000c, transparent); }
+#feed { position: absolute; left: 0; top: 0; width: 100%; }
+#cover { height: 250px; overflow: hidden; position: relative; }
+#cover img { width: 100%; height: 100%; object-fit: cover; }
+.gtitle { font: 800 34px Brico; padding: 20px 22px 4px; }
+.gmeta { font-size: 15px; color: #aaa; padding: 0 22px; }
+.gmeta b { color: #fff; }
+.btns { display: flex; gap: 10px; padding: 16px 22px; }
+.btns div { flex: 1; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+.b1 { background: #262626; } .b2 { background: var(--oren); }
+.chips { display: flex; gap: 8px; padding: 0 22px 14px; }
+.chips span { padding: 8px 14px; border-radius: 20px; background: #1f1f1f; font-size: 14px; white-space: nowrap; }
+.chips span.on { background: #3a2215; color: #f0a070; }
+.post { border-top: 6px solid #161616; padding: 16px 0 0; }
+.phead { display: flex; gap: 12px; align-items: center; padding: 0 22px; }
+.av { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--oren-terang), #4a2210); display: flex; align-items: center; justify-content: center; font: 800 18px Brico; }
+.pname { font-size: 16px; } .pname small { display: block; color: #999; font-size: 12px; }
+.badge { background: #2a2a2a; border-radius: 8px; padding: 2px 8px; font-size: 12px; margin-left: 6px; color: #f0a070; }
+.ptext { padding: 12px 22px; font-size: 19px; font-weight: 500; line-height: 1.25; }
+.grid { display: grid; gap: 4px; }
+.grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.react { display: flex; gap: 22px; padding: 12px 22px 16px; color: #aaa; font-size: 15px; }
+#headline { position: absolute; left: 120px; top: 270px; width: 640px; z-index: 5; }
+#headline .k { font: 400 24px Mono; color: var(--oren-terang); letter-spacing: 6px; }
+#headline .big { font: 700 260px/1 Oswald; color: #fff; letter-spacing: 2px; }
+#headline .big em { font-style: normal; color: var(--oren); }
+#headline .sub { font: 700 76px/1.05 Oswald; color: #fff; letter-spacing: 3px; }
+#headline .m { display: block; overflow: hidden; }
+#headline .m > span { display: inline-block; }
 </style>
 </head>
 <body>
@@ -58,6 +100,48 @@ canvas { position: absolute; inset: 0; }
   <div class="word" id="w2"></div>
   <div class="word" id="w3"></div>
 
+
+  <div id="comm"><div id="commcam">
+    <div class="card" id="c0" style="left:720px;top:70px;width:300px;height:452px"><img src="assets/group/skater.jpg"></div>
+    <div class="card" id="c1" style="left:1560px;top:90px;width:280px;height:422px"><img src="assets/group/hijab.jpg"></div>
+    <div class="card" id="c2" style="left:1600px;top:560px;width:230px;height:344px"><img src="assets/group/hijab-jalan.jpg"></div>
+    <div class="card" id="c3" style="left:740px;top:760px;width:380px;height:170px"><img src="assets/group/ninja.jpg"></div>
+    <div class="card" id="c4" style="left:1500px;top:760px;width:200px;height:298px"><img src="assets/group/prompt-canva.jpg"></div>
+    <div id="headline">
+      <div class="m"><span class="k" id="h0">CREATIVE A.i COMMUNITY</span></div>
+      <div class="m"><span class="big" id="h1"><span id="cnt">0</span><em>K+</em></span></div>
+      <div class="m"><span class="sub" id="h2">KREATOR A.I</span></div>
+      <div class="m"><span class="sub" id="h3" style="color:#8a8a8a;font-size:42px;letter-spacing:4px">BELAJAR · KONGSI · BERKARYA</span></div>
+    </div>
+    <div id="phone"><div id="screen">
+      <div id="status"><span>7:07</span><span>●●● 4G</span></div>
+      <div id="feed">
+        <div id="cover"><img src="assets/group/cover.jpg"></div>
+        <div class="gtitle">VOQAB ›</div>
+        <div class="gmeta">◍ Public group · <b><span id="cnt2">0</span>K</b> members</div>
+        <div class="btns"><div class="b1">Joined ▾</div><div class="b2">+ Invite</div></div>
+        <div class="chips"><span class="on">Featured</span><span>Reels</span><span>Photos</span><span>Events</span></div>
+        <div class="post" id="p1">
+          <div class="phead"><div class="av">V</div><div class="pname">Admin <span class="badge">★ Admin</span><small>AI content · 1d</small></div></div>
+          <div class="ptext">Try CLAUDE free version MCP ke CANVA…</div>
+          <div class="grid" style="grid-template-columns:2fr 1fr;height:330px"><img src="assets/group/skater.jpg"><img src="assets/group/prompt-canva.jpg"></div>
+          <div class="react"><span>👍 11</span><span>💬 3</span><span>↗ Share</span></div>
+        </div>
+        <div class="post" id="p2">
+          <div class="phead"><div class="av">A</div><div class="pname">Ahli VOQAB<small>AI content · 1d</small></div></div>
+          <div class="ptext">COMPOSITION – EXTREME 3-LAYERED DEPTH…</div>
+          <div class="grid" style="grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;height:340px">
+            <img src="assets/group/hijab.jpg" style="grid-row:span 2"><img src="assets/group/hijab-jalan.jpg"><img src="assets/group/hijab-dekat.jpg"></div>
+          <div class="react"><span>👍 9</span><span>💬 2</span><span>↗ Share</span></div>
+        </div>
+        <div class="post" id="p3">
+          <div class="phead"><div class="av">S</div><div class="pname">Ahli VOQAB<small>AI content · 10h</small></div></div>
+          <div class="ptext">Chat gpt + Lightroom…</div>
+          <div class="grid" style="height:200px"><img src="assets/group/ninja.jpg"></div>
+        </div>
+      </div>
+    </div></div>
+  </div></div>
   <div id="cam">
     <div id="stage">
       <div id="glow"></div>
@@ -117,7 +201,7 @@ function drawFX(t) {
     cx.beginPath(); cx.arc(x, y, p.s, 0, 6.28); cx.fill();
   }
   // burst from the Q, 9.55 s
-  const tb = t - 9.55;
+  const tb = t - 14.55;
   if (tb > 0 && tb < 3.2) for (const p of BURST) {
     if (tb > p.l * 1.6) continue;
     const dist = p.v * (1 - Math.exp(-tb * 2.4)) / 2.4;
@@ -127,7 +211,7 @@ function drawFX(t) {
     cx.beginPath(); cx.arc(x, y, p.s, 0, 6.28); cx.fill();
   }
   // ambient dust rising, from 9.6 s
-  const ta = t - 9.6;
+  const ta = t - 14.6;
   if (ta > 0) for (const p of DUST) {
     const y = ((p.y - p.v * t) % 1080 + 1080) % 1080, x = p.x + Math.sin(t * .6 + p.f) * 18;
     cx.globalAlpha = Math.min(1, ta / 1.5) * (.25 + .35 * Math.sin(t * 1.3 + p.f) ** 2) * (t > 19.2 ? Math.max(0, 1 - (t - 19.2) / .8) : 1);
@@ -153,19 +237,56 @@ tl.to('#core', { scale: 1, opacity: 1, duration: 1.2, ease: 'power2.out' }, 0.2)
   .to('#core', { scale: 0, opacity: 0, duration: .2 }, 2.6)
   .fromTo('#flash', { opacity: .9 }, { opacity: 0, duration: .5, ease: 'power2.out' }, 2.6);
 
-// Babak 2 (2.6 - 7.6): 4 perkataan, setiap satu ~1.25 s, masuk ikut huruf, keluar dengan skew + blur
-const wordStart = [2.6, 3.85, 5.1, 6.35];
+// Babak 2 (2.6 - 6.6): 4 perkataan, setiap satu 1.0 s
+const wordStart = [2.6, 3.6, 4.6, 5.6];
 wordStart.forEach((t0, i) => {
   const w = '#w' + i, chars = `${w} .c`;
   tl.set(w, { opacity: 1 }, t0)
-    .fromTo(chars, { yPercent: 110, rotate: 8 }, { yPercent: 0, rotate: 0, duration: .55, ease: 'expo.out', stagger: .035 }, t0)
-    .fromTo(w, { scale: 1.18, letterSpacing: '40px' }, { scale: 1, letterSpacing: '6px', duration: 1.2, ease: 'power3.out' }, t0)
-    .to(w, { skewX: -18, xPercent: i % 2 ? 30 : -30, opacity: 0, filter: 'blur(18px)', duration: .22, ease: 'power3.in' }, t0 + 1.03);
-  tl.fromTo('#ring', { scale: .2, opacity: .9 }, { scale: 1.6, opacity: 0, duration: 1, ease: 'expo.out' }, t0);
+    .fromTo(chars, { yPercent: 110, rotate: 8 }, { yPercent: 0, rotate: 0, duration: .5, ease: 'expo.out', stagger: .03 }, t0)
+    .fromTo(w, { scale: 1.18, letterSpacing: '40px' }, { scale: 1, letterSpacing: '6px', duration: 1.0, ease: 'power3.out' }, t0)
+    .to(w, { skewX: -18, xPercent: i % 2 ? 30 : -30, opacity: 0, filter: 'blur(18px)', duration: .2, ease: 'power3.in' }, t0 + .8);
+  tl.fromTo('#ring', { scale: .2, opacity: .9 }, { scale: 1.6, opacity: 0, duration: .9, ease: 'expo.out' }, t0);
 });
-tl.fromTo('#flash', { opacity: .55 }, { opacity: 0, duration: .35 }, 7.55);
 
-// Babak 3 (7.6 - 10.5): huruf terbang dari kedalaman, Q mendarat terakhir dengan letupan oren
+// Babak 3 BARU (6.6 - 12.6): komuniti VOQAB, telefon dengan layout group + kad karya ahli
+const cnt = { v: 0 };
+const setCnt = () => { const v = Math.round(cnt.v); document.getElementById('cnt').textContent = v; document.getElementById('cnt2').textContent = v; };
+gsap.set('#phone', { rotateY: -28, rotateX: 18, y: 900, scale: .9, transformPerspective: 1600 });
+gsap.set(['#h0', '#h1', '#h2', '#h3'], { yPercent: 110 });
+gsap.set('.card', { opacity: 0 });
+tl.set('#comm', { opacity: 1 }, 6.55)
+  .fromTo('#flash', { opacity: .5 }, { opacity: 0, duration: .35 }, 6.55)
+  .to('#phone', { y: 0, scale: 1, rotateX: 0, rotateY: -10, duration: 1.0, ease: 'expo.out' }, 6.6)
+  .to('#phone', { rotateY: 6, rotateX: -3, duration: 4.4, ease: 'sine.inOut' }, 7.6)
+  .fromTo('#cover img', { scale: 1.5 }, { scale: 1, duration: 1.6, ease: 'expo.out' }, 6.7)
+  .fromTo(['.gtitle', '.gmeta', '.btns', '.chips', '#p1'], { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .6, ease: 'power3.out', stagger: .09 }, 6.95)
+  .to(cnt, { v: 20, duration: 1.4, ease: 'power2.out', onUpdate: setCnt }, 7.0)
+  .to('#h0', { yPercent: 0, duration: .6, ease: 'expo.out' }, 6.9)
+  .to('#h1', { yPercent: 0, duration: .7, ease: 'expo.out' }, 7.0)
+  .to('#h2', { yPercent: 0, duration: .6, ease: 'expo.out' }, 7.25)
+  .to('#h3', { yPercent: 0, duration: .6, ease: 'expo.out' }, 9.3)
+  .fromTo('#h1', { scale: 1.15 }, { scale: 1, duration: .5, ease: 'back.out(3)', transformOrigin: '0% 50%' }, 8.4)
+  // feed skrol dalam telefon
+  .to('#feed', { y: -470, duration: 1.3, ease: 'power3.inOut' }, 8.7)
+  .to('#feed', { y: -940, duration: 1.3, ease: 'power3.inOut' }, 10.1);
+// kad karya ahli terbang keluar dari skrin telefon
+[[0, -22, 7.8], [1, 18, 7.95], [3, -8, 8.1], [2, 12, 8.25], [4, -14, 8.4]].forEach(([i, r, t0]) => {
+  const c = '#c' + i, el = document.querySelector(c);
+  const dx = 1260 - (el.offsetLeft + el.offsetWidth / 2), dy = 540 - (el.offsetTop + el.offsetHeight / 2);
+  tl.fromTo(c, { opacity: 0, x: dx, y: dy, scale: .3, rotate: 0, rotateY: -60, z: -400, filter: 'blur(14px)', transformPerspective: 1600 },
+      { opacity: 1, x: 0, y: 0, scale: 1, rotate: r, rotateY: 0, z: 0, filter: 'blur(0px)', duration: .9, ease: 'expo.out' }, t0)
+    .to(c, { y: (i % 2 ? -1 : 1) * 30, rotate: r * .7, duration: 3.6, ease: 'sine.inOut' }, t0 + .9);
+});
+// selam ke dalam cover (logo 3D) sebagai peralihan ke logo reveal
+tl.to(['#headline'], { x: -200, opacity: 0, filter: 'blur(10px)', duration: .6, ease: 'power3.in' }, 11.6)
+  .to('#feed', { y: 0, duration: .5, ease: 'power3.inOut' }, 11.45)
+  .to('#phone', { rotateY: 0, rotateX: 0, duration: .5, ease: 'power3.inOut' }, 11.45);
+[0, 1, 2, 3, 4].forEach((i) => tl.to('#c' + i, { x: (i === 0 || i === 3 ? -1 : 1) * 900, opacity: 0, filter: 'blur(16px)', duration: .6, ease: 'power3.in' }, 11.7 + i * .03));
+tl.to('#commcam', { scale: 5, x: -300, y: 320, filter: 'blur(6px)', duration: .65, ease: 'power3.in' }, 11.95)
+  .to('#comm', { opacity: 0, duration: .15 }, 12.5)
+  .fromTo('#flash', { opacity: .8 }, { opacity: 0, duration: .45 }, 12.55);
+
+// Babak 4 (12.6 - 15.5): huruf terbang dari kedalaman, Q mendarat terakhir dengan letupan oren
 gsap.set('#stage', { scale: 1.2 });
 const fly = (id, t0, fromX) => {
   tl.fromTo('#L-' + id,
@@ -173,38 +294,38 @@ const fly = (id, t0, fromX) => {
     { opacity: 1, scale: 1, x: 0, y: 0, rotateY: 0, filter: 'blur(0px)', duration: .5, ease: 'expo.in' }, t0);
 };
 gsap.set(['#L-V', '#L-O', '#L-Q', '#L-A', '#L-B', '#tag'], { opacity: 0 });
-fly('V', 7.6, -500); fly('B', 7.6, 500);
-fly('O', 8.15, -260); fly('A', 8.15, 260);
+fly('V', 12.6, -500); fly('B', 12.6, 500);
+fly('O', 13.15, -260); fly('A', 13.15, 260);
 // kamera gegar pada setiap hentakan
 const shake = (t0, amp) => {
   const xs = [amp, -amp * .8, amp * .55, -amp * .3, 0], ys = [-amp * .6, amp * .5, -amp * .3, amp * .15, 0];
   xs.forEach((x, k) => tl.to('#cam', { x, y: ys[k], duration: .045, ease: 'none' }, t0 + k * .045));
 };
-shake(8.1, 18); shake(8.65, 14);
+shake(13.1, 18); shake(13.65, 14);
 // Q: jatuh dari atas, berpusing, mendarat 9.55
 tl.fromTo('#L-Q', { opacity: 0, y: -900, rotate: -25, scale: 1.4, filter: 'blur(10px)' },
-  { opacity: 1, y: 0, rotate: 0, scale: 1, filter: 'blur(0px)', duration: .55, ease: 'power4.in' }, 9.0)
-  .fromTo('#L-Q', { scaleY: .86, scaleX: 1.1 }, { scaleY: 1, scaleX: 1, duration: .5, ease: 'elastic.out(1.2,.4)' }, 9.55)
-  .fromTo('#flash', { opacity: .7 }, { opacity: 0, duration: .45 }, 9.55)
-  .fromTo('#shock', { scale: .3, opacity: 1 }, { scale: 6, opacity: 0, duration: 1.1, ease: 'expo.out' }, 9.55)
-  .fromTo('#glow', { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .8, ease: 'power2.out' }, 9.55);
-shake(9.55, 26);
+  { opacity: 1, y: 0, rotate: 0, scale: 1, filter: 'blur(0px)', duration: .55, ease: 'power4.in' }, 14.0)
+  .fromTo('#L-Q', { scaleY: .86, scaleX: 1.1 }, { scaleY: 1, scaleX: 1, duration: .5, ease: 'elastic.out(1.2,.4)' }, 14.55)
+  .fromTo('#flash', { opacity: .7 }, { opacity: 0, duration: .45 }, 14.55)
+  .fromTo('#shock', { scale: .3, opacity: 1 }, { scale: 6, opacity: 0, duration: 1.1, ease: 'expo.out' }, 14.55)
+  .fromTo('#glow', { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .8, ease: 'power2.out' }, 14.55);
+shake(14.55, 26);
 // huruf lain sedikit "terpelanting" oleh hentakan Q
 ['V', 'O', 'A', 'B'].forEach((id, k) => {
   const dir = k < 2 ? -1 : 1;
-  tl.to('#L-' + id, { x: dir * (k === 0 || k === 3 ? 22 : 34), duration: .12, ease: 'power2.out' }, 9.55)
-    .to('#L-' + id, { x: 0, duration: .7, ease: 'elastic.out(1,.45)' }, 9.67);
+  tl.to('#L-' + id, { x: dir * (k === 0 || k === 3 ? 22 : 34), duration: .12, ease: 'power2.out' }, 14.55)
+    .to('#L-' + id, { x: 0, duration: .7, ease: 'elastic.out(1,.45)' }, 14.67);
 });
 
-// Babak 4 (10.5 - 12.5): kilauan cahaya + tagline
-tl.fromTo('#shine i', { left: -400 }, { left: 1400, duration: 1.1, ease: 'power2.inOut' }, 10.4)
+// Babak 5 (15.4 - 17): kilauan cahaya + tagline
+tl.fromTo('#shine i', { left: -400 }, { left: 1400, duration: 1.1, ease: 'power2.inOut' }, 15.4)
   .fromTo('#tag', { opacity: 0, scaleX: 1.25, filter: 'blur(12px)', clipPath: 'inset(0 50% 0 50%)' },
-    { opacity: 1, scaleX: 1, filter: 'blur(0px)', clipPath: 'inset(0 0% 0 0%)', duration: 1.2, ease: 'expo.out' }, 10.9)
-  .fromTo('#shine i', { left: -400 }, { left: 1400, duration: 1.0, ease: 'power2.inOut' }, 15.2);
+    { opacity: 1, scaleX: 1, filter: 'blur(0px)', clipPath: 'inset(0 0% 0 0%)', duration: 1.2, ease: 'expo.out' }, 15.9)
+  .fromTo('#shine i', { left: -400 }, { left: 1400, duration: 1.0, ease: 'power2.inOut' }, 17.7);
 
-// Babak 5 (12.5 - 20): pegun, tolak masuk perlahan, glow berdenyut, pudar di hujung
-tl.fromTo('#stage', { scale: 1.2 }, { scale: 1.28, duration: 9.5, ease: 'none' }, 10.5)
-  .to('#glow', { opacity: .55, duration: 1.6, ease: 'sine.inOut', yoyo: true, repeat: 4 }, 10.4)
+// Babak 6 (17 - 20): pegun, tolak masuk perlahan, glow berdenyut, pudar di hujung
+tl.fromTo('#stage', { scale: 1.2 }, { scale: 1.26, duration: 4.5, ease: 'none' }, 15.5)
+  .to('#glow', { opacity: .55, duration: 1.6, ease: 'sine.inOut', yoyo: true, repeat: 2 }, 15.4)
   .to('#cam', { opacity: 0, duration: .8, ease: 'power2.in' }, 19.2);
 
 // ---------- seek API (frame-accurate) ----------

@@ -52,24 +52,35 @@ L *= drone_env; R *= drone_env
 
 add(riser(2.6, .6), 0.0)                       # babak 1: tarikan partikel
 add(boom(2.8, 48, 1.0), 2.6)                   # kilat
-for i, t0 in enumerate([2.6, 3.85, 5.1, 6.35]):  # perkataan kinetik
-    add(whoosh(.45, False, .5), t0 - .05, pan=(-.4 if i % 2 else .4))
+for i, t0 in enumerate([2.6, 3.6, 4.6, 5.6]):  # perkataan kinetik
+    add(whoosh(.4, False, .5), t0 - .05, pan=(-.4 if i % 2 else .4))
     add(boom(.9, 70, .45), t0 + .05)
-    for k in range(6): add(tick(.18), t0 + k * .035)
-    add(whoosh(.3, True, .4), t0 + .95, pan=(.5 if i % 2 else -.5))
-add(riser(1.9, .55), 7.6)                      # bina ketegangan sebelum Q
-for t0, p in [(8.1, -.5), (8.1, .5), (8.65, -.3), (8.65, .3)]:  # huruf mendarat
+    for k in range(6): add(tick(.18), t0 + k * .03)
+    add(whoosh(.25, True, .4), t0 + .78, pan=(.5 if i % 2 else -.5))
+# babak komuniti 6.6 - 12.6
+add(whoosh(.9, False, .7), 6.45)               # telefon naik
+add(boom(1.6, 55, .7), 6.6)
+for k in range(28): add(tick(.12 * (1 - k / 40)), 7.0 + 1.4 * (k / 28) ** 1.6)   # kaunter 0 -> 20K
+add(boom(1.0, 80, .4), 8.4)
+for k, t0 in enumerate([7.8, 7.95, 8.1, 8.25, 8.4]):  # kad terbang keluar
+    add(whoosh(.5, False, .35), t0 - .1, pan=(-.6 if k % 2 == 0 else .6))
+add(whoosh(1.0, False, .3), 8.6); add(whoosh(1.0, False, .3), 10.0)  # skrol feed
+add(riser(1.6, .6), 11.0)                      # selam ke cover
+add(whoosh(.7, True, .8), 11.9)
+add(boom(2.0, 50, .9), 12.55)
+# logo reveal 12.6 -
+for t0, p in [(13.1, -.5), (13.1, .5), (13.65, -.3), (13.65, .3)]:
     add(whoosh(.5, True, .45), t0 - .45, pan=p)
     add(boom(1.2, 62, .5), t0, pan=p * .5)
-add(whoosh(.6, True, .7), 9.0)                 # Q jatuh
-add(boom(3.5, 40, 1.4), 9.55)                  # hentakan utama Q
-add(shimmer(3.0, .5), 9.6)
-add(whoosh(1.1, False, .35), 10.4)             # kilauan
-add(shimmer(2.5, .35), 10.9)                   # tagline
-add(whoosh(1.0, False, .25), 15.2)
+add(whoosh(.6, True, .7), 14.0)                # Q jatuh
+add(boom(3.5, 40, 1.4), 14.55)                 # hentakan utama Q
+add(shimmer(3.0, .5), 14.6)
+add(whoosh(1.1, False, .35), 15.4)             # kilauan
+add(shimmer(2.5, .35), 15.9)                   # tagline
+add(whoosh(1.0, False, .25), 17.7)
 # pad hangat 10 - 20 s (Dm9)
 pt = t_all
-pad_env = np.clip((pt - 9.6) / 2.0, 0, 1) * np.clip((20 - pt) / 1.8, 0, 1)
+pad_env = np.clip((pt - 6.6) / 2.0, 0, 1) * (1 - .5 * np.clip((pt - 11.4) / .6, 0, 1) * np.clip((14.6 - pt) / .6, 0, 1)) * np.clip((20 - pt) / 1.8, 0, 1)
 for f in [146.83, 220.0, 261.63, 329.63, 349.23]:
     L += np.sin(2 * np.pi * f * pt) * .05 * pad_env * (.7 + .3 * np.sin(pt * .7 + f))
     R += np.sin(2 * np.pi * f * 1.004 * pt) * .05 * pad_env * (.7 + .3 * np.cos(pt * .6 + f))
