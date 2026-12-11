@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>VOQAB launch: babak halaman group</title>
+<style>
+@font-face { font-family: Inter; font-weight: 400; src: url(fonts/inter-latin-400-normal.woff2); }
+@font-face { font-family: Inter; font-weight: 500; src: url(fonts/inter-latin-500-normal.woff2); }
+@font-face { font-family: Inter; font-weight: 600; src: url(fonts/inter-latin-600-normal.woff2); }
+@font-face { font-family: Inter; font-weight: 700; src: url(fonts/inter-latin-700-normal.woff2); }
+@font-face { font-family: Mont; font-weight: 800; src: url(fonts/montserrat-latin-800-normal.woff2); }
+@font-face { font-family: Outfit; font-weight: 700; src: url(fonts/outfit-latin-700-normal.woff2); }
+:root { --bg: #fafafa; --ink: #0d0d0f; --muted: #8b8f96; --oren: #b35a2b; --line: #ececee; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1080px; overflow: hidden; background: var(--bg); font-family: Inter; color: var(--ink); }
+#root { position: absolute; inset: 0; overflow: hidden; background: var(--bg); }
+#grid { position: absolute; inset: -108px; background-image:
+  linear-gradient(var(--line) 1.5px, transparent 1.5px), linear-gradient(90deg, var(--line) 1.5px, transparent 1.5px);
+  background-size: 108px 108px; background-position: 85px 85px; }
+#fade { position: absolute; inset: 0; pointer-events: none; z-index: 5;
+  background: linear-gradient(var(--bg) 0, rgba(250,250,250,0) 90px, rgba(250,250,250,0) 760px, var(--bg) 860px); }
+#viewport { position: absolute; left: 0; top: 0; width: 1080px; height: 1080px; }
+#col { position: absolute; left: 220px; top: 80px; width: 640px; }
+.card { background: #fff; border-radius: 28px; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 18px 50px rgba(15,15,20,.10), 0 0 0 1px rgba(0,0,0,.05);
+  overflow: hidden; margin-bottom: 28px; }
+#cover { height: 300px; overflow: hidden; }
+#cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gbody { padding: 22px 28px 26px; }
+.gtitle { font: 800 44px/1 Mont; letter-spacing: -.5px; }
+.gtitle span { color: var(--muted); font: 600 30px Inter; margin-left: 6px; }
+.gmeta { margin-top: 10px; font: 500 19px Inter; color: var(--muted); }
+.gmeta b { color: var(--ink); font-weight: 700; }
+.btns { display: flex; gap: 14px; margin-top: 20px; }
+.btn { flex: 1; height: 58px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 10px; font: 600 20px Inter; position: relative; }
+.b1 { background: #eef0f2; } .b2 { background: var(--ink); color: #fff; overflow: hidden; }
+.b2 .ok { position: absolute; inset: 0; background: var(--oren); display: flex; align-items: center; justify-content: center; gap: 10px; opacity: 0; }
+.chips { display: flex; gap: 10px; margin-top: 18px; }
+.chip { padding: 10px 18px; border-radius: 999px; background: #f2f3f5; font: 500 17px Inter; }
+.chip.on { background: #fbeee6; color: var(--oren); }
+.phead { display: flex; align-items: center; gap: 14px; padding: 22px 26px 0; }
+.av { width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, #d77a43, #7a3515); color: #fff; display: flex; align-items: center; justify-content: center; font: 800 22px Mont; }
+.pn { font: 700 19px Inter; } .pn small { display: block; font: 500 15px Inter; color: var(--muted); margin-top: 2px; }
+.badge { display: inline-block; margin-left: 8px; padding: 3px 10px; border-radius: 8px; background: #f2f3f5; font: 600 13px Inter; color: var(--ink); vertical-align: 2px; }
+.ptext { padding: 16px 26px 16px; font: 700 24px/1.25 Inter; }
+.pics { display: grid; gap: 4px; height: 460px; }
+.pics img { width: 100%; height: 100%; min-height: 0; object-fit: cover; display: block; }
+.pics { grid-template-rows: minmax(0,1fr); overflow: hidden; }
+.react { display: flex; gap: 12px; padding: 16px 22px 20px; }
+.rb { white-space: nowrap; display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: #f4f5f6; font: 600 17px Inter; }
+.rb svg { width: 20px; height: 20px; }
+#likeOn { background: #fbeee6; color: var(--oren); }
+#likeOn path { fill: var(--oren); stroke: var(--oren); }
+#label { position: absolute; left: 0; right: 0; top: 896px; text-align: center; font: 700 72px Outfit; letter-spacing: -1px; z-index: 6; }
+#label span, #label2 span { display: inline-block; }
+#label2 { position: absolute; left: 0; right: 0; top: 896px; text-align: center; font: 700 72px Outfit; letter-spacing: -1px; z-index: 6; }
+#likewrap { position: relative; display: inline-flex; }
+#likeOn { position: absolute; left: 0; top: 0; opacity: 0; }
+#cursor { position: absolute; left: 0; top: 0; width: 34px; height: 44px; z-index: 9; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
+</style>
+</head>
+<body>
+<div id="root">
+  <div id="grid"></div>
+  <div id="viewport">
+    <div id="col">
+      <div class="card" id="gcard">
+        <div id="cover"><img src="assets/cover.jpg"></div>
+        <div class="gbody">
+          <div class="gtitle">VOQAB<span>›</span></div>
+          <div class="gmeta">Public group · <b>Komuniti kreatif AI</b></div>
+          <div class="btns">
+            <div class="btn b1">Joined ▾</div>
+            <div class="btn b2" id="invite">+ Invite<div class="ok">Dijemput ✓</div></div>
+          </div>
+          <div class="chips"><span class="chip on">Featured</span><span class="chip">Reels</span><span class="chip">Photos</span><span class="chip">Events</span></div>
+        </div>
+      </div>
+      <div class="card" id="post1">
+        <div class="phead"><div class="av">V</div><div class="pn">Admin VOQAB<span class="badge">★ Admin</span><small>AI content · 1h</small></div></div>
+        <div class="ptext">Try CLAUDE free version MCP ke CANVA…</div>
+        <div class="pics" style="grid-template-columns:2fr 1fr"><img src="assets/skater.jpg"><img src="assets/prompt-canva.jpg" style="object-position:50% 20%"></div>
+        <div class="react">
+          <div id="likewrap"><div class="rb" id="like"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.3-9C1 8.6 3 5 6.5 5c2 0 3.5 1.2 4.5 2.6h2C14 6.2 15.5 5 17.5 5 21 5 23 8.6 21.3 12 19 16.6 12 21 12 21z" fill="none" stroke="#0d0d0f" stroke-width="2"/></svg>Suka 11</div><div class="rb on" id="likeOn"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.3-9C1 8.6 3 5 6.5 5c2 0 3.5 1.2 4.5 2.6h2C14 6.2 15.5 5 17.5 5 21 5 23 8.6 21.3 12 19 16.6 12 21 12 21z"/></svg>Suka 12</div></div>
+          <div class="rb">Komen 3</div><div class="rb">Kongsi</div>
+        </div>
+      </div>
+      <div class="card" id="post2">
+        <div class="phead"><div class="av">A</div><div class="pn">Ahli VOQAB<small>AI content · 1d</small></div></div>
+        <div class="ptext">COMPOSITION – EXTREME 3-LAYERED DEPTH…</div>
+        <div class="pics" style="grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr">
+          <img src="assets/hijab.jpg" style="grid-row:span 2"><img src="assets/hijab-jalan.jpg"><img src="assets/hijab-dekat.jpg"></div>
+        <div class="react"><div class="rb">Suka 9</div><div class="rb">Komen 2</div><div class="rb">Kongsi</div></div>
+      </div>
+      <div class="card" id="post3">
+        <div class="phead"><div class="av">A</div><div class="pn">Ahli VOQAB<small>AI content · 10h</small></div></div>
+        <div class="ptext">Chat gpt + Lightroom…</div>
+        <div class="pics" style="height:300px"><img src="assets/ninja.jpg"></div>
+      </div>
+    </div>
+  </div>
+  <div id="fade"></div>
+  <div id="dark" style="position:absolute;inset:0;background:#0a0b0d;opacity:0;z-index:20"></div>
+  <div id="label"><span id="lab1">Group VOQAB</span></div><div id="label2" class="lab"><span id="lab2">Karya ahli</span></div>
+  <svg id="cursor" viewBox="0 0 34 44"><path d="M3 2 L3 34 L11 27 L17 41 L23 38 L17 25 L28 25 Z" fill="#0d0d0f" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>
+</div>
+<script src="vendor/gsap.min.js"></script>
+<script>
+const FPS = 30, FRAMES = 221, DUR = FRAMES / FPS;   // 7.3667 s = 3 bar muzik (97.5 bpm)
+window.DURATION = DUR;
+gsap.defaults({ immediateRender: false });
+const tl = gsap.timeline({ paused: true });
+const col = document.getElementById('col');
+const yOf = (id) => document.getElementById(id).offsetTop;
+
+// keadaan awal
+gsap.set('#gcard', { opacity: 0, y: 90, scale: .94, transformOrigin: '50% 0%' });
+gsap.set(['#post1', '#post2', '#post3'], { opacity: 0, y: 60 });
+gsap.set('#cursor', { x: 980, y: 1120 });
+gsap.set(['#lab1', '#lab2'], { opacity: 0, y: 30, filter: 'blur(10px)' });
+
+// 0 - 1.0: kad group muncul (cover zoom keluar)
+tl.to('#gcard', { opacity: 1, y: 0, scale: 1, duration: .7, ease: 'expo.out' }, 0)
+  .fromTo('#cover img', { scale: 1.35 }, { scale: 1, duration: 1.4, ease: 'expo.out' }, 0)
+  .fromTo(['.gtitle', '.gmeta', '.btns', '.chips'], { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .5, ease: 'power3.out', stagger: .07 }, .2)
+  .to('#lab1', { opacity: 1, y: 0, filter: 'blur(0px)', duration: .45, ease: 'power3.out' }, .25)
+  .to(['#post1'], { opacity: 1, y: 0, duration: .6, ease: 'expo.out' }, .45);
+
+// 0.6 - 1.7: kursor ke butang Invite, klik
+const inviteX = 220 + 28 + 292 + 14 + 146, inviteY = 80 + 300 + 22 + 44 + 10 + 19 + 20 + 29;
+tl.to('#cursor', { x: inviteX, y: inviteY, duration: .8, ease: 'power3.inOut' }, .6)
+  .to(['#invite', '#cursor'], { scale: .93, duration: .08, ease: 'power2.out' }, 1.42)
+  .to(['#invite', '#cursor'], { scale: 1, duration: .25, ease: 'back.out(3)' }, 1.5)
+  .to('#invite .ok', { opacity: 1, duration: .2 }, 1.48);
+
+// 2.0 - 2.7: skrol ke post 1, label tukar
+const scroll1 = -(yOf('post1') - 40);
+tl.to(col, { y: scroll1, duration: .75, ease: 'power3.inOut' }, 2.0)
+  .to('#cursor', { x: 300, y: 1000, duration: .75, ease: 'power3.inOut' }, 2.0)
+  .to('#lab1', { opacity: 0, y: -30, filter: 'blur(10px)', duration: .25, ease: 'power2.in' }, 2.1)
+  .to('#lab2', { opacity: 1, y: 0, filter: 'blur(0px)', duration: .4, ease: 'power3.out' }, 2.4)
+  .fromTo('#post1 .pics img', { scale: 1.25 }, { scale: 1, duration: 1.6, ease: 'expo.out', stagger: .08 }, 2.0);
+
+// 2.9 - 3.6: kursor tekan Suka (11 -> 12)
+const lw = document.getElementById('likewrap');
+const likeTop = lw.offsetTop + lw.offsetHeight / 2; // offsetParent = #col
+const likeScroll = -(likeTop - 600);
+tl.to(col, { y: likeScroll, duration: .6, ease: 'power2.inOut' }, 2.85)
+  .to('#cursor', { x: 220 + lw.offsetLeft + 60, y: 80 + 600 - 6, duration: .6, ease: 'power3.inOut' }, 2.85)
+  .to(['#likewrap', '#cursor'], { scale: .9, duration: .08 }, 3.5)
+  .to('#likeOn', { opacity: 1, duration: .1 }, 3.55)
+  .to(['#likewrap', '#cursor'], { scale: 1, duration: .35, ease: 'back.out(4)' }, 3.58)
+  .fromTo('#likeOn svg', { scale: 1.8 }, { scale: 1, duration: .4, ease: 'back.out(3)' }, 3.55);
+
+// 4.0 - 5.0: skrol ke post 2, gambar masuk ikut giliran
+tl.to('#post2', { opacity: 1, y: 0, duration: .5, ease: 'power2.out' }, 3.8)
+  .to(col, { y: -(yOf('post2') - 40), duration: .85, ease: 'power3.inOut' }, 4.0)
+  .to('#cursor', { x: 900, y: 1150, duration: .7, ease: 'power2.in' }, 4.0)
+  .fromTo('#post2 .pics img', { scale: 1.3, opacity: .2 }, { scale: 1, opacity: 1, duration: 1.0, ease: 'expo.out', stagger: .12 }, 4.25);
+
+// 5.6 - 6.6: skrol ke post 3
+tl.to('#post3', { opacity: 1, y: 0, duration: .5, ease: 'power2.out' }, 5.3)
+  .to(col, { y: -(yOf('post3') - 120), duration: .85, ease: 'power3.inOut' }, 5.55)
+  .fromTo('#post3 .pics img', { scale: 1.3 }, { scale: 1.05, duration: 1.6, ease: 'expo.out' }, 5.7);
+
+// 6.75 - 7.37: keluar (zum masuk + kabur) sebelum potong ke "Dan semua yang"
+tl.to('#viewport', { scale: 1.12, filter: 'blur(6px)', opacity: 0, duration: .55, ease: 'power3.in', transformOrigin: '50% 45%' }, 6.8)
+  .to('#lab2', { opacity: 0, filter: 'blur(10px)', duration: .4, ease: 'power2.in' }, 6.9)
+  .to('#dark', { opacity: 1, duration: .35, ease: 'power2.in' }, 7.0);
+// grid bergerak perlahan sepanjang babak
+tl.fromTo('#grid', { y: 0 }, { y: -54, duration: DUR, ease: 'none' }, 0);
+
+window.seek = (t) => { tl.seek(t, false); };
+document.fonts.ready.then(() => Promise.all([...document.images].map(i => i.decode()))).then(() => { window.seek(0); window.READY = true; });
+</script>
+</body>
+</html>
