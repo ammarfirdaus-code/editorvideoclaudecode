@@ -18,4 +18,4 @@ Bina semula:
 node render.js                       # -> renders/babak-group.mp4   (--stills 1,3.5 untuk semak)
 python3 cantum.py <voqab-launch-v11.mp4>   # -> renders/2026-12-11_voqab-launch-v11_dengan-group.mp4
 ```
-Audio: 3 bar muzik sebelum titik sisip diulang (diredam lowpass) + klik/whoosh UI baru; selebihnya audio asal.
+Audio: 3 bar muzik sebelum titik sisip diulang (diredam lowpass) + bunyi klik kursor sahaja (tiada bunyi slide); selebihnya audio asal.

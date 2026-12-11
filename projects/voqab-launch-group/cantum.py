@@ -1,5 +1,5 @@
 # Sisip babak group ke dalam voqab-launch-v11.mp4 pada frame 915 (30.5 s, potongan putih -> "Dan").
-# Audio: ulang 3 bar muzik sebelum titik sisip (bunyi diredam sikit) + klik/whoosh UI ikut gerakan.
+# Audio: ulang 3 bar muzik sebelum titik sisip (bunyi diredam sikit) + bunyi klik kursor sahaja.
 import subprocess, sys, numpy as np, wave
 SRC = sys.argv[1]; SEG = 'renders/babak-group.mp4'; OUT = 'renders/2026-12-11_voqab-launch-v11_dengan-group.mp4'
 SR = 48000; FPS = 30; P_F = 915; L_F = 221
@@ -25,10 +25,9 @@ def whoosh(d=.6, g=.18):
     return np.stack([out, out], 1)
 def add(sig, at):
     i = int(at * SR); j = min(len(loop), i + len(sig)); loop[i:j] += sig[:j - i]
-add(whoosh(.7, .2), 0.0); add(click(.4), 1.44); add(click(.25), 1.52)
-for t0 in (2.0, 2.85, 4.0, 5.55): add(whoosh(.8, .16), t0)
+# klik sahaja (tiada bunyi slide/whoosh)
+add(click(.4), 1.44); add(click(.25), 1.52)
 add(click(.45), 3.52); add(click(.25), 3.6)
-add(whoosh(.5, .22), 6.85)
 f = int(.015 * SR); ramp = np.linspace(0, 1, f)[:, None]
 loop[:f] *= ramp; loop[-f:] *= ramp[::-1]
 pre = a[:p].copy(); pre[-f:] *= ramp[::-1]
