@@ -1,5 +1,5 @@
 # Procedural royalty-free scores + SFX synced to index.html (40s cut).
-# usage: python3 build_music.py            -> music_ceria.wav, music_sinematik.wav
+# usage: python3 build_music.py [ceria sinematik lofi kotakmuzik chiptune]  -> music_<name>.wav
 import numpy as np, scipy.io.wavfile as w
 from scipy.signal import lfilter
 SR = 44100; L = 40.0; N = int(L * SR)
@@ -174,8 +174,120 @@ def sinematik():
         add(m, piano(hz([67, 72, 76, 79, 76, 72][i % 6]), 1.8, 0.13), t)
     return m + dr * 0.55
 
+
+def rhodes(f, d=1.5, amp=1):
+    n = int(d * SR); t = tt(n)
+    s = np.sin(2*np.pi*f*t + 1.2*np.sin(2*np.pi*f*t)*np.exp(-t*3)) + 0.3*np.sin(2*np.pi*2*f*t)*np.exp(-t*4)
+    trem = 1 + 0.15*np.sin(2*np.pi*4.5*t)
+    return s * env(n, 0.004, 0.9) * trem * amp
+def square(f, d, amp=1, duty=0.5, r=0.12):
+    n = int(d * SR); t = tt(n); ph = (f*t) % 1
+    return np.where(ph < duty, 1.0, -1.0) * env(n, 0.002, r) * amp
+def tri(f, d, amp=1, r=0.2):
+    n = int(d * SR); t = tt(n); ph = (f*t) % 1
+    return (4*np.abs(ph - 0.5) - 1) * env(n, 0.002, r) * amp
+def nkick(): n = int(0.12*SR); t = tt(n); f = 180*np.exp(-t*30) + 40; return np.sign(np.sin(2*np.pi*np.cumsum(f)/SR))*np.exp(-t*25)*0.6
+def nsnare(): n = int(0.1*SR); return np.sign(rng.standard_normal(n))*np.exp(-tt(n)*30)*0.25
+def vinyl(n):
+    x = lp(rng.standard_normal(n), 0.05)*0.02
+    cr = np.zeros(n); idx = rng.integers(0, n, int(n/SR*6)); cr[idx] = rng.uniform(-0.3, 0.3, len(idx))
+    return x + cr
+
+def lofi():
+    """C: lofi chill, 84 bpm swing, Rhodes 7th chords (Fmaj7 Em7 Dm7 Cmaj7)."""
+    bpm = 84; b = 60 / bpm; m = np.zeros(N); dr = np.zeros(N)
+    prog = [(41, [64, 69, 72, 76]), (40, [62, 67, 71, 74]), (38, [60, 65, 69, 72]), (36, [59, 64, 67, 71])]
+    ch_at = lambda t: prog[int(t / (4*b)) % 4]
+    def keys(a, z, g):
+        for t in np.arange(a, z, 2*b):
+            root, ch = ch_at(t)
+            for k, n_ in enumerate(ch): add(m, rhodes(hz(n_ - 12), 2*b + 0.3, 0.09*g), t + k*0.015)
+            add(m, tri(hz(root - 12), 2*b, 0.35*g, r=0.8), t)
+    def beat(a, z):
+        for i, t in enumerate(np.arange(a, z - 0.05, b/2)):
+            sw = 0.06 if i % 2 else 0
+            if i % 8 in (0, 5): add(dr, kick(), t + sw, 0.8)
+            if i % 4 == 2: add(dr, lp(clap(), 0.4), t, 1.3)
+            add(dr, hat(), t + sw, 0.6)
+    def melody(a, z, g):
+        mot = [76, None, 74, 72, None, 74, 69, None]
+        for i, t in enumerate(np.arange(a, z - 0.1, b/2)):
+            n_ = mot[i % 8]
+            if n_ and (i // 8) % 2 == 0: add(m, rhodes(hz(n_), 1.0, 0.09*g), t + (0.06 if i % 2 else 0))
+    keys(HOOK, NAME, 0.8); beat(HOOK + 0.9, NAME)
+    keys(NAME, C1, 1.0); melody(NAME + 0.3, C1, 0.8)
+    keys(C1, ARCH, 1.0); beat(C1, ARCH); melody(C1, ARCH, 1.0)
+    keys(ARCH, SALE, 1.0); melody(ARCH, SALE, 0.7)
+    keys(SALE, FIN, 1.0); beat(SALE, FIN); melody(MOM, FIN, 1.0)
+    keys(FIN, L - 0.5, 0.9); melody(FIN + 0.5, L - 2, 0.7)
+    out = lp(m + dr * 0.6, 0.35)
+    return out + vinyl(N)
+
+def kotak_muzik():
+    """D: music-box waltz 3/4, 138 bpm, G major (G Em C D), lullaby feel."""
+    bpm = 138; b = 60 / bpm; bar = 3*b; m = np.zeros(N); dr = np.zeros(N)
+    prog = [(43, [67, 71, 74]), (40, [64, 67, 71]), (36, [60, 64, 67]), (38, [62, 66, 69])]
+    ch_at = lambda t: prog[int(t / (2*bar)) % 4]
+    tune = [[2, 1, 0], [1, 2, None], [0, 1, 2], [2, None, 1]]  # chord-tone index per beat, original
+    def box(a, z, g, oct_=12):
+        for i, t in enumerate(np.arange(a, z - 0.05, b)):
+            root, ch = ch_at(t); bi = i % 3; row = tune[(i // 3) % 4]
+            if bi == 0: add(m, glock(hz(root - 12 + oct_), 1.4, 0.16*g), t)
+            else: add(m, glock(hz(ch[bi] - 12 + oct_), 0.8, 0.07*g), t)
+            if row[bi] is not None: add(m, glock(hz(ch[row[bi]] + oct_), 1.6, 0.13*g), t)
+    def strings(a, z, g):
+        for t in np.arange(a, z, 2*bar):
+            root, ch = ch_at(t)
+            for n_ in ch: add(m, pad(hz(n_ - 12), min(2*bar + 0.5, z - t + 0.3), 0.06*g), t)
+            add(m, pad(hz(root - 24), min(2*bar + 0.5, z - t + 0.3), 0.1*g), t)
+    def soft_beat(a, z):
+        for i, t in enumerate(np.arange(a, z - 0.05, b)):
+            if i % 3 == 0: add(dr, kick(), t, 0.5)
+            else: add(dr, shaker(), t, 1.0)
+    box(HOOK, NAME, 1.0); soft_beat(HOOK + 0.5, NAME)
+    box(NAME, C1, 0.9); strings(NAME, C1, 1.0)
+    box(C1, ARCH, 1.0); strings(C1, ARCH, 0.8); soft_beat(C1, ARCH)
+    box(ARCH, SALE, 0.8, 24); strings(ARCH, SALE, 1.0)
+    box(SALE, FIN, 1.0); strings(SALE, FIN, 0.7); soft_beat(SALE, FIN)
+    box(FIN, L - 1.0, 0.9); strings(FIN, L - 0.5, 1.1)
+    return m + dr * 0.5
+
+def chiptune():
+    """E: bouncy 8-bit toy-pop, 128 bpm, C major (C Am F G)."""
+    bpm = 128; b = 60 / bpm; m = np.zeros(N); dr = np.zeros(N)
+    prog = [(48, [60, 64, 67]), (45, [57, 60, 64]), (41, [57, 60, 65]), (43, [55, 59, 62])]
+    ch_at = lambda t: prog[int(t / (4*b)) % 4]
+    lead = [2, 1, 2, 0, None, 1, 2, 1, 0, None, 2, 2, 1, 0, 1, None]  # 16ths-ish motif on 8ths, original
+    def part(a, z, g, full=True):
+        for i, t in enumerate(np.arange(a, z - 0.05, b/2)):
+            root, ch = ch_at(t)
+            add(m, tri(hz(root - 12 + (12 if i % 2 else 0)), b/2, 0.35*g, r=0.15), t)
+            arp = [ch[0], ch[1], ch[2], ch[1]]
+            add(m, square(hz(arp[i % 4] + 12), b/4, 0.05*g, duty=0.25, r=0.05), t)
+            add(m, square(hz(arp[(i+2) % 4] + 12), b/4, 0.04*g, duty=0.25, r=0.05), t + b/4)
+            if full:
+                li = lead[i % 16]
+                if li is not None: add(m, square(hz(ch[li] + 24), b/2, 0.06*g, duty=0.5, r=0.12), t)
+                if i % 4 == 0: add(dr, nkick(), t)
+                if i % 4 == 2: add(dr, nsnare(), t)
+    part(HOOK, NAME, 1.0)
+    for i, t in enumerate(np.arange(NAME, C1, b)):  # gentle 8-bit arp
+        root, ch = ch_at(t); add(m, tri(hz(ch[i % 3] + 12), b, 0.25, r=0.4), t)
+    part(C1, ARCH, 1.0)
+    for i, t in enumerate(np.arange(ARCH, SALE, b/2)):
+        root, ch = ch_at(t); add(m, tri(hz([ch[0], ch[2], ch[1], ch[2]][i % 4] + 12), b, 0.22, r=0.5), t)
+        if i % 8 == 0: add(m, tri(hz(root - 12), 4*b, 0.25, r=1.5), t)
+    part(SALE, FIN, 1.0)
+    for i, t in enumerate(np.arange(FIN, L - 1.0, b)):
+        root, ch = prog[0] if t < 37 else prog[3] if t < 38 else prog[0]
+        add(m, tri(hz(ch[i % 3] + 12), 1.2, 0.25, r=0.6), t); add(m, tri(hz(root - 12), b, 0.25, r=0.5), t)
+    return lp(m, 0.6) + dr * 0.55
+
+import sys
+ALL = {'ceria': ceria, 'sinematik': sinematik, 'lofi': lofi, 'kotakmuzik': kotak_muzik, 'chiptune': chiptune}
+want = sys.argv[1:] or list(ALL)
 sfx = build_sfx()
-for name, fn in [('ceria', ceria), ('sinematik', sinematik)]:
+for name, fn in [(k, ALL[k]) for k in want]:
     mix = fn() + sfx * 0.6
     fade = int(1.4 * SR); mix[-fade:] *= np.linspace(1, 0, fade)
     mix = mix / np.abs(mix).max() * 0.9
