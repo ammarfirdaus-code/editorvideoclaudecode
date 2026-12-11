@@ -32,23 +32,29 @@ const fps = args.includes('--fps') ? +args[args.indexOf('--fps') + 1] : 30;
   }
 
   const silent = path.join(dir, 'silent.mp4');
-  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
-    '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', String(fps), silent], { stdio: ['pipe', 'inherit', 'inherit'] });
-  const frames = Math.ceil(duration * fps);
-  for (let i = 0; i < frames; i++) {
-    await page.evaluate((t) => window.seek(t), i / fps);
-    await page.evaluate(() => window.waitImages());
-    const buf = await page.screenshot({ type: 'jpeg', quality: 92 });
-    if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
-    if (i % 150 === 0) console.log(`frame ${i}/${frames}`);
+  if (!(args.includes('--remix') && fs.existsSync(silent))) {
+    const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
+      '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', String(fps), silent], { stdio: ['pipe', 'inherit', 'inherit'] });
+    const frames = Math.ceil(duration * fps);
+    for (let i = 0; i < frames; i++) {
+      await page.evaluate((t) => window.seek(t), i / fps);
+      await page.evaluate(() => window.waitImages());
+      const buf = await page.screenshot({ type: 'jpeg', quality: 92 });
+      if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
+      if (i % 150 === 0) console.log(`frame ${i}/${frames}`);
+    }
+    ff.stdin.end();
+    await new Promise((r) => ff.on('close', r));
   }
-  ff.stdin.end();
-  await new Promise((r) => ff.on('close', r));
   await browser.close();
 
-  const out = path.join(dir, 'hayyan-thalhah-1212.mp4');
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', silent, '-i', path.join(dir, 'music.wav'),
-    '-filter_complex', '[1:a]loudnorm=I=-14:TP=-1.5:LRA=11[a]',
-    '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out]);
-  console.log('done', out);
+  // one MP4 per music_<name>.wav
+  for (const f of fs.readdirSync(dir).filter((f) => /^music_.+\.wav$/.test(f))) {
+    const tag = f.slice(6, -4);
+    const out = path.join(dir, `hayyan-thalhah-1212-${tag}.mp4`);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', silent, '-i', path.join(dir, f),
+      '-filter_complex', '[1:a]loudnorm=I=-14:TP=-1.5:LRA=11[a]',
+      '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out]);
+    console.log('done', out);
+  }
 })();
