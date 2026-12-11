@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220">
+  <path d="M68 62 C68 26 132 26 132 62" fill="none" stroke="#EE4D2D" stroke-width="12" stroke-linecap="round"/>
+  <path d="M28 62 H172 L162 196 Q161 210 147 210 H53 Q39 210 38 196 Z" fill="#EE4D2D"/>
+  <text x="100" y="178" text-anchor="middle" font-family="Montserrat, Arial" font-weight="700" font-size="118" fill="#fff">S</text>
+</svg>
