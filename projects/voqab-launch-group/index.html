@@ -105,7 +105,7 @@ html, body { width: 1080px; height: 1080px; overflow: hidden; background: var(--
 </div>
 <script src="vendor/gsap.min.js"></script>
 <script>
-const FPS = 30, FRAMES = 221, DUR = FRAMES / FPS;   // 7.3667 s = 3 bar muzik (97.5 bpm)
+const FPS = 30, FRAMES = 236, DUR = FRAMES / FPS;   // 7.8667 s = 4 bar muzik (~122 bpm)
 window.DURATION = DUR;
 gsap.defaults({ immediateRender: false });
 const tl = gsap.timeline({ paused: true });
@@ -165,12 +165,12 @@ tl.to('#post2', { opacity: 1, y: 0, duration: .5, ease: 'power2.out' }, 3.8)
 // 5.6 - 6.6: skrol ke post 3
 tl.to('#post3', { opacity: 1, y: 0, duration: .5, ease: 'power2.out' }, 5.3)
   .to(col, { y: -(yOf('post3') - 120), duration: .85, ease: 'power3.inOut' }, 5.55)
-  .fromTo('#post3 .pics img', { scale: 1.3 }, { scale: 1.05, duration: 1.6, ease: 'expo.out' }, 5.7);
+  .fromTo('#post3 .pics img', { scale: 1.3 }, { scale: 1.02, duration: 2.2, ease: 'expo.out' }, 5.7);
 
 // 6.75 - 7.37: keluar (zum masuk + kabur) sebelum potong ke "Dan semua yang"
-tl.to('#viewport', { scale: 1.12, filter: 'blur(6px)', opacity: 0, duration: .55, ease: 'power3.in', transformOrigin: '50% 45%' }, 6.8)
-  .to('#lab2', { opacity: 0, filter: 'blur(10px)', duration: .4, ease: 'power2.in' }, 6.9)
-  .to('#dark', { opacity: 1, duration: .35, ease: 'power2.in' }, 7.0);
+tl.to('#viewport', { scale: 1.12, filter: 'blur(6px)', opacity: 0, duration: .55, ease: 'power3.in', transformOrigin: '50% 45%' }, 7.3)
+  .to('#lab2', { opacity: 0, filter: 'blur(10px)', duration: .4, ease: 'power2.in' }, 7.4)
+  .to('#dark', { opacity: 1, duration: .35, ease: 'power2.in' }, 7.5);
 // grid bergerak perlahan sepanjang babak
 tl.fromTo('#grid', { y: 0 }, { y: -54, duration: DUR, ease: 'none' }, 0);
 
