@@ -305,7 +305,7 @@ def kanak():
     """F: kids' song, 120 bpm locked to the video grid (every cut lands on a beat). Original tune, C F G C."""
     b = 0.5; m = np.zeros(N); dr = np.zeros(N); fx = np.zeros(N)
     H, NM, NB, A1, AR, SL, MO, A2, FI = 0, 3.5, 7.5, 15.5, 21.5, 29.5, 33.5, 39.5, 42.5
-    CUTS = [1.0, 2.0, 2.5, NB, 9.5, 11.5, 13.0, A1, 16.5, 17.5, 18.5, 19.5, 20.5, AR, 23.0, 24.5, 25.5, 27.0, 28.5, SL, MO, 35.5, 37.5, A2, 40.5, 41.5, FI]
+    CUTS = [1.0, 2.0, 2.5, NB, 9.5, 11.5, 13.0, A1, 17.0, 18.5, 19.5, 20.5, AR, 23.0, 24.5, 25.5, 27.0, 28.5, SL, MO, 35.5, 37.5, A2, 40.5, 41.5, FI]
     chords = {0: (48, [60, 64, 67]), 1: (41, [57, 60, 65]), 2: (43, [55, 59, 62]), 3: (48, [60, 64, 67])}
     ch_at = lambda t: chords[int(round(t / 2.0 - 0.0001 + 0.0)) % 4 if False else int(t // 2.0) % 4]
     TUNE = [[72, None, 76, None, 79, 77, 76, None],
